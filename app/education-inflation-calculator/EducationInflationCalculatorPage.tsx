@@ -10,6 +10,7 @@ import {
   Sparkles, DollarSign, Users, ChevronDown,
 } from "lucide-react"
 import FAQ from "@/components/faq"
+import { CPI_CODES, dataThroughLine } from "@/lib/data-coverage"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
 
@@ -1868,7 +1869,7 @@ export default function EducationInflationCalculatorPage() {
                   </li>
                 ))}
               </ul>
-              <p className="text-sm text-gray-500 mt-4">Last Updated: June 2026</p>
+              <p className="text-sm text-gray-500 mt-4">{CPI_CODES.map((code) => dataThroughLine(code)).join(" ")}</p>
             </div>
 
           </div>

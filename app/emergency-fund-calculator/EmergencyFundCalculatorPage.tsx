@@ -24,6 +24,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { trackEvent } from "@/lib/analytics"
+import { dataThroughLine } from "@/lib/data-coverage"
 import AdBanner from "@/components/ad-banner"
 import ErrorBoundary from "@/components/error-boundary"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
@@ -698,7 +699,7 @@ Remember: Some emergency fund is always better than no emergency fund. Start whe
                 </div>
 
                 <div className="text-center text-sm text-gray-600 dark:text-gray-400">
-                  <strong>Last Updated:</strong> February 2026 | <strong>Update Frequency:</strong> Monthly
+                  {dataThroughLine("USD")}
                 </div>
               </CardContent>
             </Card>

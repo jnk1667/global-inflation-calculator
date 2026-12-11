@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { trackEvent } from "@/lib/analytics"
+import { currencyFreshness, dataThroughLine } from "@/lib/data-coverage"
 import AdBanner from "@/components/ad-banner"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
@@ -1010,14 +1011,15 @@ In today's economic landscape, understanding how inflation affects your salary i
         throw new Error("From year must be before to year.")
       }
 
-      // Updated validation for NZD (starts from 1967)
-      const minYear = currency === "NZD" ? 1967 : currency === "EUR" ? 1999 : 1913
+      const coverage = currencyFreshness(currency)
+      const minYear = coverage?.earliestYear ?? 1913
+      const maxYear = coverage?.latestYear ?? new Date().getFullYear()
       if (fromYearValue < minYear) {
         throw new Error(`Data for ${currency} is only available from ${minYear} onwards.`)
       }
 
-      if (toYearValue > 2026) {
-        throw new Error("Data is only available up to 2026.")
+      if (toYearValue > maxYear) {
+        throw new Error(`Data is only available up to ${maxYear}.`)
       }
 
       let inflationData
@@ -1278,9 +1280,8 @@ In today's economic landscape, understanding how inflation affects your salary i
                           placeholder="2000"
                           value={fromYear}
                           onChange={(e) => setFromYear(e.target.value)}
-                          min={currency === "NZD" ? "1967" : currency === "EUR" ? "1999" : "1913"}
-                          // Updated max year for input
-                          max="2026"
+                          min={String(currencyFreshness(currency)?.earliestYear ?? 1913)}
+                          max={String(currencyFreshness(currency)?.latestYear ?? new Date().getFullYear())}
                         />
                       </div>
                       <div className="space-y-2">
@@ -1290,9 +1291,8 @@ In today's economic landscape, understanding how inflation affects your salary i
                           type="number"
                           value={toYear}
                           onChange={(e) => setToYear(e.target.value)}
-                          min="1914"
-                          // Updated max year for input
-                          max="2026"
+                          min={String(currencyFreshness(currency)?.earliestYear ?? 1913)}
+                          max={String(currencyFreshness(currency)?.latestYear ?? new Date().getFullYear())}
                         />
                       </div>
                     </div>
@@ -2206,9 +2206,10 @@ In today's economic landscape, understanding how inflation affects your salary i
 
                       <div className="text-center">
                         {/* CHANGE */}
+                        <p className="text-sm text-gray-600 dark:text-gray-400">{dataThroughLine(currency)}</p>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          <strong>Last Updated:</strong> January 2026 | <strong>Data Coverage:</strong> 1913-2026 |{" "}
-                          <strong>Update Frequency:</strong> Monthly
+                          <strong>Data coverage:</strong> {currencyFreshness(currency)?.earliestYear ?? 1913}–
+                          {currencyFreshness(currency)?.latestYear ?? ""}
                         </p>
                         {/* </CHANGE> */}
                         <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">

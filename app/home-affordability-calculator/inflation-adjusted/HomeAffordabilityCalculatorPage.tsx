@@ -25,6 +25,7 @@ import {
 import Link from "next/link"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
+import { dataThroughLine } from "@/lib/data-coverage"
 
 const AdBanner = lazy(() => import("@/components/ad-banner"))
 const FAQ = lazy(() => import("@/components/faq"))
@@ -1118,7 +1119,7 @@ export default function HomeAffordabilityCalculatorPage() {
                   </li>
                 ))}
               </ul>
-              <p className="text-sm text-gray-400 dark:text-gray-600 mt-4">Last Updated: February 2026</p>
+              <p className="text-sm text-gray-400 dark:text-gray-600 mt-4">{dataThroughLine("USD")}</p>
             </div>
           </div>
           <div className="border-t border-gray-700 dark:border-gray-600 mt-8 pt-8 text-center text-gray-400 dark:text-gray-500">

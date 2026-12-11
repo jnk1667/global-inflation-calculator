@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { JsonLd } from "@/components/json-ld"
 import GlobalCompoundInterestPage from "./GlobalCompoundInterestPage"
+import { currencyFreshness, inflationRateNumber, inflationRatePhrase } from "@/lib/data-coverage"
 
 export const metadata: Metadata = {
   title: "Global Compound Interest Calculator | 8 Currencies",
@@ -141,7 +142,7 @@ export default function Page() {
         "@type": "Dataset",
         name: "Bureau of Labor Statistics Consumer Price Index - Multi-Currency",
         description:
-          "Official inflation data for USD (2.8%), GBP (3.5%), EUR (2.5%), CAD (3.0%), AUD (3.5%), CHF (1.5%), JPY (1.0%), and NZD (2.5%) as of February 2026. Historical data from 1913-2026 for USD, multi-decade data for other currencies.",
+          `Official 12-month inflation rates: ${inflationRatePhrase()}.`,
         url: "https://www.bls.gov/cpi/",
         creator: {
           "@type": "Organization",
@@ -216,7 +217,7 @@ export default function Page() {
         name: "How does inflation affect compound interest?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Inflation reduces the purchasing power of your investment returns. While compound interest grows your money nominally (the dollar amount increases), inflation erodes what those dollars can actually buy. For example, with 7% investment returns and 2.8% inflation, your real return is only 4.2%. Our calculator shows both nominal returns (what you see in your account) and real returns (adjusted for inflation using official BLS data) so you understand your true purchasing power growth.",
+          text: `Inflation reduces the purchasing power of your investment returns. While compound interest grows your money nominally, inflation erodes what those units can buy. For example, with 7% investment returns and ${inflationRateNumber("USD")}% US inflation, the simple real return is ${(7 - inflationRateNumber("USD")).toFixed(1)}%. The calculator shows nominal returns and real returns from the official price index.`,
         },
       },
       {
@@ -224,7 +225,7 @@ export default function Page() {
         name: "What is the difference between nominal and real returns?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Nominal returns are the actual percentage gains you see in your investment account (e.g., 7% annual growth). Real returns are what remain after adjusting for inflation - your actual purchasing power increase. If you earn 7% but inflation is 2.8%, your real return is approximately 4.2%. Real returns tell you how much wealthier you've actually become. With 2.8% USD inflation as of February 2026, a $100,000 investment earning 7% nominally only gains $4,200 in real purchasing power annually, not $7,000.",
+          text: `Nominal returns are the percentage gains in the account. Real returns are what remain after inflation. If you earn 7% and US inflation is ${inflationRateNumber("USD")}% (${currencyFreshness("USD")?.latestPeriod}), the simple gap is ${(7 - inflationRateNumber("USD")).toFixed(1)} percentage points, about $${Math.round(100000 * ((7 - inflationRateNumber("USD")) / 100)).toLocaleString("en-US")} of purchasing power on $100,000 rather than $7,000.`,
         },
       },
       {
@@ -232,7 +233,7 @@ export default function Page() {
         name: "Which currency offers the best compound interest growth with inflation considered?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Swiss Franc (CHF) and Japanese Yen (JPY) historically preserve purchasing power best with inflation rates of 1.5% and 1.0% respectively as of February 2026. However, investment returns also matter - USD offers higher nominal investment returns (10.5% S&P 500 average) that can overcome its 2.8% inflation. The optimal currency depends on your investment strategy: CHF/JPY for capital preservation with lower inflation erosion, or USD/EUR for higher growth potential accepting higher inflation. Our calculator lets you compare all 8 currencies to find your best option.",
+          text: `Latest 12-month inflation rates are ${inflationRatePhrase()}. Investment returns matter as well as the inflation rate. Compare the currencies in the calculator rather than assuming an older ranking still holds.`,
         },
       },
       {
@@ -240,7 +241,7 @@ export default function Page() {
         name: "How do I calculate compound interest with monthly contributions and inflation?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "The formula is: FV = P(1+r)^t + PMT × [((1+r)^t - 1) / r], then adjust for inflation using: Real FV = Nominal FV / (1 + inflation)^t. Where P = principal, r = annual return rate, t = years, PMT = monthly contribution. For example: $10,000 initial + $500/month for 20 years at 7% returns = $282,000 nominal. With 2.8% inflation, the real value is $159,000 in today's purchasing power - a 44% reduction. Our calculator handles all this math automatically using official BLS inflation data for accurate real return calculations across 8 currencies.",
+          text: "The formula is: FV = P(1+r)^t + PMT × [((1+r)^t - 1) / r], then adjust for inflation using: Real FV = Nominal FV / (1 + inflation)^t. Where P = principal, r = annual return rate, t = years, PMT = monthly contribution. For example: $10,000 initial + $500/month for 20 years at 7% returns = $282,000 nominal. The real value divides that nominal result by inflation over the same years, using the official index for the selected currency. Our calculator handles all this math automatically using official BLS inflation data for accurate real return calculations across 8 currencies.",
         },
       },
       {

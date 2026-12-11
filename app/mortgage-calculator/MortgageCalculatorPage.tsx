@@ -20,6 +20,7 @@ import {
   DollarSignIcon,
 } from "lucide-react"
 import Link from "next/link"
+import { dataThroughLine } from "@/lib/data-coverage"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
 
@@ -283,6 +284,7 @@ This calculator uses official data from:
           </Label>
           <InfoIcon className="h-4 w-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
         </div>
+        <p className="text-center text-sm text-gray-600 dark:text-gray-300 mb-6">{dataThroughLine("USD")}</p>
 
         {/* Explanation alert for inflation adjustment - uses opacity to prevent CLS */}
         <div style={{ minHeight: inflationAdjusted ? "auto" : "0", overflow: "hidden", transition: "min-height 0.2s ease-out" }}>

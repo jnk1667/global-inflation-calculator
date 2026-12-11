@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { JsonLd } from "@/components/json-ld"
 import ChartsPage from "./ChartsPage"
+import { CPI_CODES, dataThroughLine } from "@/lib/data-coverage"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -273,6 +274,13 @@ export default function Page() {
       <JsonLd id="schema-article" data={articleSchema} />
       <JsonLd id="schema-dataset" data={datasetSchema} />
       <JsonLd id="schema-faq" data={faqSchema} />
+      <section aria-label="Inflation data freshness" className="container mx-auto px-4 pt-28 max-w-4xl text-sm text-gray-700 dark:text-gray-200">
+        <ul className="space-y-1">
+          {CPI_CODES.map((code) => (
+            <li key={code}>{dataThroughLine(code)}</li>
+          ))}
+        </ul>
+      </section>
       <ChartsPage />
 
       <noscript>

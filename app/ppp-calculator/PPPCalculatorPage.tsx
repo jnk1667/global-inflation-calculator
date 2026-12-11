@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import { dataLastUpdatedDateLabel, dataThroughLine } from "@/lib/data-coverage"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -128,7 +129,7 @@ Despite these limitations, PPP remains the most practical tool available for com
 
 ---
 
-*Last Updated: March 2026*`
+*Last updated: ${dataLastUpdatedDateLabel}. ${dataThroughLine("USD")}*`
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatAmount(value: number, countryCode: string, pppRate: number): string {

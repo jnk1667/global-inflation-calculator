@@ -46,7 +46,15 @@ Calculator pages read JSON in `public/data`. Those files are assembled from offi
 - FAOSTAT and the US Energy Information Administration for food and energy series
 - US College Scorecard for student-loan context
 
-`public/data/last-updated.json` and each currency file's `earliest`, `latest`, and `lastUpdated` fields drive the homepage year range and last-updated label. Refreshing the JSON files updates that copy. The fetch scripts under `scripts/` are manual; this app does not run a scheduled data refresh by itself.
+`public/data/last-updated.json` and each currency file's `earliest`, `latest`, and `lastUpdated` fields drive the homepage year range and the "Data through" note. Refreshing the JSON files updates that copy.
+
+Refresh the eight CPI series, the matching files in `public/data/measures/`, and `last-updated.json` with:
+
+```bash
+pnpm data:update
+```
+
+The command uses keyless public files only (FRED `fredgraph.csv` and the BLS API v1 for US CPI-U, Eurostat `prc_hicp_minr`, the ONS time-series CSV, Statistics Canada vector `v41690973`, the ABS Data API, the Swiss FSO LIK workbook, the Statistics Bureau of Japan Statistics Dashboard, and the Stats NZ CPI CSV). No FRED or statistics-office API key is required. Completed years are annual averages of the published index. The current year stores the latest published index, not a forecast; `last-updated.json` records that period and the source. Nothing in this repo runs the command on a schedule. A later change can run it from a GitHub Action after the monthly CPI releases (the US release after the December 2026 refresh is 13 January 2027) and open a pull request with the updated JSON.
 
 ## Admin
 

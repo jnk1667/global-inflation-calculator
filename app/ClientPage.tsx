@@ -22,7 +22,7 @@ import {
   getMeasureDescription,
   getDataQualityScore,
 } from "@/lib/inflation-measures"
-import { coverageEnd, coverageStart, dataLastUpdatedDateLabel, dataLastUpdatedLabel } from "@/lib/data-coverage"
+import { coverageEnd, coverageStart, currencyFreshness, dataLastUpdatedDateLabel, dataThroughLine } from "@/lib/data-coverage"
 
 // Lazy load heavy components for better performance
 const SimpleLineChart = lazy(() => import("@/components/simple-line-chart"))
@@ -442,7 +442,7 @@ export default function ClientPage() {
   const loadingControllerRef = useRef<AbortController | null>(null)
 
   const currentYear = new Date().getFullYear()
-  const maxYear = currentYear + 1 // Updated to include the latest projected year
+  const maxYear = currencyFreshness(selectedCurrency)?.latestYear ?? coverageEnd
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.globalinflationcalculator.com/"
 
   // Track page view
@@ -1283,9 +1283,12 @@ export default function ClientPage() {
                         </div>
 
                         {/* Info text */}
-                        <div className="text-center text-[10px] text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-gray-800 p-1.5 rounded mt-2">
-                          💡 Drag the slider or tap the year buttons above • Data available from {minYear} to{" "}
-                          {currentCurrencyData?.endYear ?? coverageEnd} • Updated {dataLastUpdatedLabel}
+                        <div className="text-center text-sm text-gray-700 dark:text-gray-200 bg-yellow-50 dark:bg-gray-800 p-3 rounded mt-2">
+                          <p>{dataThroughLine(selectedCurrency)}</p>
+                          <p className="mt-1 text-yellow-700 dark:text-yellow-400">
+                            Drag the slider or tap the year buttons above. Data available from {minYear} to{" "}
+                            {currentCurrencyData?.endYear ?? coverageEnd}.
+                          </p>
                         </div>
                       </div>
                     </CardContent>

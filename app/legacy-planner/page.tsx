@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { JsonLd } from "@/components/json-ld"
 import LegacyPlannerPage from "./LegacyPlannerPage"
+import { inflationRatePhrase } from "@/lib/data-coverage"
 
 export const metadata: Metadata = {
   title: "Legacy Planner | Multi-Generation Wealth Tool",
@@ -166,7 +167,7 @@ export default function LegacyPlannerPageWrapper() {
         "@type": "Dataset",
         name: "Bureau of Labor Statistics Consumer Price Index - Multi-Currency",
         description:
-          "Official inflation data for USD (2.8%), GBP (3.5%), EUR (2.5%), CAD (3.0%), AUD (3.5%), CHF (1.5%), JPY (1.0%), and NZD (2.5%) as of February 2026, used to calculate inflation-adjusted inheritance values across generations and currencies.",
+          `Official 12-month inflation rates: ${inflationRatePhrase()}. Used to calculate inflation-adjusted inheritance values across generations and currencies.`,
         url: "https://www.bls.gov/cpi/",
         creator: {
           "@type": "Organization",

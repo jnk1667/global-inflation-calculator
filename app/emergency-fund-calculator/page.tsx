@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { JsonLd } from "@/components/json-ld"
 import EmergencyFundCalculatorPage from "./EmergencyFundCalculatorPage"
+import { currencyFreshness } from "@/lib/data-coverage"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -200,7 +201,7 @@ export default function EmergencyFundCalculatorRoute() {
         "@type": "Dataset",
         name: "Consumer Price Index for Inflation Adjustment",
         description:
-          "U.S. Bureau of Labor Statistics Consumer Price Index (CPI-U) data through February 2026, used to calculate inflation-adjusted emergency fund targets and maintain real purchasing power over time.",
+          `U.S. Bureau of Labor Statistics Consumer Price Index (CPI-U) data through ${currencyFreshness("USD")?.latestPeriod}, used to calculate inflation-adjusted emergency fund targets and maintain real purchasing power over time.`,
         url: "https://www.bls.gov/cpi/",
         creator: {
           "@type": "Organization",

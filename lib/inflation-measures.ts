@@ -187,6 +187,19 @@ export function getEarliestAvailableYear(measureData: InflationMeasureData, requ
   return requestedYear
 }
 
+// A year is "actual" when it is a finished official average, "partial" when it is
+// the latest published index for a year that is still in progress, and
+// "projection" only when the file explicitly marks a forecast. 2025 is actual
+// full-year data. The current year is partial published data, not a forecast,
+// and calculations include it.
+export function classifyYearObservation(
+  entry: { is_projection?: boolean; is_partial?: boolean } | undefined,
+): "actual" | "partial" | "projection" {
+  if (entry?.is_projection) return "projection"
+  if (entry?.is_partial) return "partial"
+  return "actual"
+}
+
 // 🧮 CALCULATION FUNCTIONS
 export function calculateInflationForMeasure(
   measureData: InflationMeasureData,

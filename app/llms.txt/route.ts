@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { dataLastUpdatedDateLabel } from "@/lib/data-coverage"
 
 export async function GET(request: NextRequest) {
   const plainTextContent = `# Global Inflation Calculator - llms.txt
@@ -854,7 +855,7 @@ The Global Inflation Calculator (https://www.globalinflationcalculator.com) is a
 
 ---
 
-Last Updated: July 2026
+Last Updated: ${dataLastUpdatedDateLabel}
 Version: 2.1
 Maintained by: Global Inflation Calculator Team`
 
@@ -957,7 +958,7 @@ Maintained by: Global Inflation Calculator Team`
     <h1>🤖 AI Documentation & Site Guide</h1>
     <p><strong>Purpose:</strong> This page provides machine-readable documentation for AI assistants, language models, and search engines to understand the Global Inflation Calculator platform.</p>
     <p><strong>Format:</strong> llms.txt - A standardized format for AI-friendly site documentation</p>
-    <p><strong>Last Updated:</strong> ${new Date().toLocaleDateString()}</p>
+    <p><strong>Last Updated:</strong> ${dataLastUpdatedDateLabel}</p>
   </div>
   <pre>${plainTextContent}</pre>
 </body>

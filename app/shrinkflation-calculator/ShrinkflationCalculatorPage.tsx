@@ -8,6 +8,7 @@ import { AlertTriangle, TrendingUp, Package, DollarSign, Info, ChevronDown, Chev
 import FAQ from "@/components/faq"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
+import { dataLastUpdatedDateLabel } from "@/lib/data-coverage"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -914,7 +915,7 @@ export default function ShrinkflationCalculatorPage() {
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-gray-500 mt-4">Last Updated: March 2026</p>
+            <p className="text-sm text-gray-500 mt-4">Last updated: {dataLastUpdatedDateLabel}</p>
           </div>
 
         </div>

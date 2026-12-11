@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { JsonLd } from "@/components/json-ld"
 import dynamic from "next/dynamic"
+import { currencyFreshness } from "@/lib/data-coverage"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -100,7 +101,7 @@ export default function Page() {
     "@type": "Dataset",
     name: "Personal Budget Planning and Inflation Dataset",
     description:
-      "Comprehensive dataset combining U.S. inflation rates (2.8% as of February 2026), Treasury savings rates, median household income data, and consumer spending patterns from BLS and Federal Reserve for effective 50/30/20 budget planning.",
+      `Comprehensive dataset combining U.S. inflation (${currencyFreshness("USD")?.annualRate} as of ${currencyFreshness("USD")?.latestPeriod}), Treasury savings rates, median household income data, and consumer spending patterns from BLS and the Federal Reserve for 50/30/20 budget planning.`,
     url: "https://www.globalinflationcalculator.com/budget-calculator",
     creator: {
       "@type": "Organization",
@@ -126,7 +127,7 @@ export default function Page() {
         "@type": "Dataset",
         name: "Bureau of Labor Statistics Consumer Price Index",
         description:
-          "Official U.S. inflation data showing 2.8% annual rate as of February 2026, used to calculate inflation-adjusted budget projections and ensure purchasing power maintenance across spending categories over time.",
+          `Official U.S. inflation data showing a ${currencyFreshness("USD")?.annualRate} 12-month rate as of ${currencyFreshness("USD")?.latestPeriod}, used to calculate inflation-adjusted budget projections.`,
         url: "https://www.bls.gov/cpi/",
         creator: {
           "@type": "Organization",

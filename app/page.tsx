@@ -7,7 +7,9 @@ import {
   coverageEnd,
   coverageStart,
   currencyCoverage,
+  CPI_CODES,
   dataLastUpdatedIso,
+  dataThroughLine,
   supportedCurrenciesSentence,
 } from "@/lib/data-coverage"
 import { getSiteUrl } from "@/lib/site-url"
@@ -249,6 +251,13 @@ export default function Home() {
       <JsonLd id="schema-article" data={articleSchema} />
       <JsonLd id="schema-dataset" data={datasetSchema} />
       <JsonLd id="schema-faq" data={faqSchema} />
+      <section aria-label="Inflation data freshness" className="container mx-auto px-4 pt-28 max-w-4xl text-sm text-gray-700 dark:text-gray-200">
+        <ul className="space-y-1">
+          {CPI_CODES.map((code) => (
+            <li key={code}>{dataThroughLine(code)}</li>
+          ))}
+        </ul>
+      </section>
       {/* Interactive calculator - client component */}
       <ClientPage />
 

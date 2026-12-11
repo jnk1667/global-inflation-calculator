@@ -1,41 +1,211 @@
 {
   "currency": "GBP",
   "measure": "cpih",
-  "source": "UK Office for National Statistics (ONS) - Consumer Prices Index including owner occupiers' housing costs",
-  "last_updated": "2026-04-29T00:00:00Z",
+  "source": "UK Office for National Statistics (ONS)",
+  "last_updated": "2026-12-11T15:25:05.899Z",
   "data": {
-    "1996": { "index_value": 75.8, "inflation_factor": 0.6583, "year_over_year_change": null },
-    "1997": { "index_value": 78.4, "inflation_factor": 0.6809, "year_over_year_change": 3.4 },
-    "1998": { "index_value": 81.0, "inflation_factor": 0.7035, "year_over_year_change": 3.3 },
-    "1999": { "index_value": 82.5, "inflation_factor": 0.7165, "year_over_year_change": 1.9 },
-    "2000": { "index_value": 84.7, "inflation_factor": 0.7356, "year_over_year_change": 2.7 },
-    "2001": { "index_value": 86.1, "inflation_factor": 0.7478, "year_over_year_change": 1.7 },
-    "2002": { "index_value": 87.9, "inflation_factor": 0.7634, "year_over_year_change": 2.1 },
-    "2003": { "index_value": 90.0, "inflation_factor": 0.7817, "year_over_year_change": 2.4 },
-    "2004": { "index_value": 91.7, "inflation_factor": 0.7965, "year_over_year_change": 1.9 },
-    "2005": { "index_value": 93.2, "inflation_factor": 0.8096, "year_over_year_change": 1.6 },
-    "2006": { "index_value": 95.3, "inflation_factor": 0.8278, "year_over_year_change": 2.3 },
-    "2007": { "index_value": 97.7, "inflation_factor": 0.8487, "year_over_year_change": 2.5 },
-    "2008": { "index_value": 101.2, "inflation_factor": 0.8791, "year_over_year_change": 3.6 },
-    "2009": { "index_value": 102.8, "inflation_factor": 0.893, "year_over_year_change": 1.6 },
-    "2010": { "index_value": 106.2, "inflation_factor": 0.9226, "year_over_year_change": 3.3 },
-    "2011": { "index_value": 110.8, "inflation_factor": 0.9626, "year_over_year_change": 4.3 },
-    "2012": { "index_value": 113.0, "inflation_factor": 0.9817, "year_over_year_change": 2.0 },
-    "2013": { "index_value": 115.2, "inflation_factor": 1.0009, "year_over_year_change": 1.9 },
-    "2014": { "index_value": 116.8, "inflation_factor": 1.0148, "year_over_year_change": 1.4 },
-    "2015": { "index_value": 117.0, "inflation_factor": 1.0165, "year_over_year_change": 0.2 },
-    "2016": { "index_value": 118.6, "inflation_factor": 1.0304, "year_over_year_change": 1.4 },
-    "2017": { "index_value": 121.7, "inflation_factor": 1.0574, "year_over_year_change": 2.6 },
-    "2018": { "index_value": 124.4, "inflation_factor": 1.0809, "year_over_year_change": 2.2 },
-    "2019": { "index_value": 126.8, "inflation_factor": 1.1017, "year_over_year_change": 1.9 },
-    "2020": { "index_value": 127.1, "inflation_factor": 1.1043, "year_over_year_change": 0.2 },
-    "2021": { "index_value": 130.1, "inflation_factor": 1.1304, "year_over_year_change": 2.4 },
-    "2022": { "index_value": 142.2, "inflation_factor": 1.2356, "year_over_year_change": 9.3 },
-    "2023": { "index_value": 151.8, "inflation_factor": 1.3191, "year_over_year_change": 6.8 },
-    "2024": { "index_value": 154.2, "inflation_factor": 1.34, "year_over_year_change": 1.6 },
-    "2025": { "index_value": 157.1, "inflation_factor": 1.3652, "year_over_year_change": 1.9 }
+    "1988": {
+      "index_value": 48.2,
+      "inflation_factor": 1,
+      "year_over_year_change": null
+    },
+    "1989": {
+      "index_value": 51,
+      "inflation_factor": 1.058091,
+      "year_over_year_change": 5.81
+    },
+    "1990": {
+      "index_value": 55.1,
+      "inflation_factor": 1.143154,
+      "year_over_year_change": 8.04
+    },
+    "1991": {
+      "index_value": 59.2,
+      "inflation_factor": 1.228216,
+      "year_over_year_change": 7.44
+    },
+    "1992": {
+      "index_value": 61.9,
+      "inflation_factor": 1.284232,
+      "year_over_year_change": 4.56
+    },
+    "1993": {
+      "index_value": 63.5,
+      "inflation_factor": 1.317427,
+      "year_over_year_change": 2.58
+    },
+    "1994": {
+      "index_value": 64.9,
+      "inflation_factor": 1.346473,
+      "year_over_year_change": 2.2
+    },
+    "1995": {
+      "index_value": 66.6,
+      "inflation_factor": 1.381743,
+      "year_over_year_change": 2.62
+    },
+    "1996": {
+      "index_value": 68.5,
+      "inflation_factor": 1.421162,
+      "year_over_year_change": 2.85
+    },
+    "1997": {
+      "index_value": 70,
+      "inflation_factor": 1.452282,
+      "year_over_year_change": 2.19
+    },
+    "1998": {
+      "index_value": 71.3,
+      "inflation_factor": 1.479253,
+      "year_over_year_change": 1.86
+    },
+    "1999": {
+      "index_value": 72.6,
+      "inflation_factor": 1.506224,
+      "year_over_year_change": 1.82
+    },
+    "2000": {
+      "index_value": 73.4,
+      "inflation_factor": 1.522822,
+      "year_over_year_change": 1.1
+    },
+    "2001": {
+      "index_value": 74.6,
+      "inflation_factor": 1.547718,
+      "year_over_year_change": 1.63
+    },
+    "2002": {
+      "index_value": 75.7,
+      "inflation_factor": 1.570539,
+      "year_over_year_change": 1.47
+    },
+    "2003": {
+      "index_value": 76.7,
+      "inflation_factor": 1.591286,
+      "year_over_year_change": 1.32
+    },
+    "2004": {
+      "index_value": 77.8,
+      "inflation_factor": 1.614108,
+      "year_over_year_change": 1.43
+    },
+    "2005": {
+      "index_value": 79.4,
+      "inflation_factor": 1.647303,
+      "year_over_year_change": 2.06
+    },
+    "2006": {
+      "index_value": 81.4,
+      "inflation_factor": 1.688797,
+      "year_over_year_change": 2.52
+    },
+    "2007": {
+      "index_value": 83.3,
+      "inflation_factor": 1.728216,
+      "year_over_year_change": 2.33
+    },
+    "2008": {
+      "index_value": 86.2,
+      "inflation_factor": 1.788382,
+      "year_over_year_change": 3.48
+    },
+    "2009": {
+      "index_value": 87.9,
+      "inflation_factor": 1.823651,
+      "year_over_year_change": 1.97
+    },
+    "2010": {
+      "index_value": 90.1,
+      "inflation_factor": 1.869295,
+      "year_over_year_change": 2.5
+    },
+    "2011": {
+      "index_value": 93.6,
+      "inflation_factor": 1.941909,
+      "year_over_year_change": 3.88
+    },
+    "2012": {
+      "index_value": 96,
+      "inflation_factor": 1.991701,
+      "year_over_year_change": 2.56
+    },
+    "2013": {
+      "index_value": 98.2,
+      "inflation_factor": 2.037344,
+      "year_over_year_change": 2.29
+    },
+    "2014": {
+      "index_value": 99.6,
+      "inflation_factor": 2.06639,
+      "year_over_year_change": 1.43
+    },
+    "2015": {
+      "index_value": 100,
+      "inflation_factor": 2.074689,
+      "year_over_year_change": 0.4
+    },
+    "2016": {
+      "index_value": 101,
+      "inflation_factor": 2.095436,
+      "year_over_year_change": 1
+    },
+    "2017": {
+      "index_value": 103.6,
+      "inflation_factor": 2.149378,
+      "year_over_year_change": 2.57
+    },
+    "2018": {
+      "index_value": 106,
+      "inflation_factor": 2.19917,
+      "year_over_year_change": 2.32
+    },
+    "2019": {
+      "index_value": 107.8,
+      "inflation_factor": 2.236515,
+      "year_over_year_change": 1.7
+    },
+    "2020": {
+      "index_value": 108.9,
+      "inflation_factor": 2.259336,
+      "year_over_year_change": 1.02
+    },
+    "2021": {
+      "index_value": 111.6,
+      "inflation_factor": 2.315353,
+      "year_over_year_change": 2.48
+    },
+    "2022": {
+      "index_value": 120.5,
+      "inflation_factor": 2.5,
+      "year_over_year_change": 7.97
+    },
+    "2023": {
+      "index_value": 128.6,
+      "inflation_factor": 2.66805,
+      "year_over_year_change": 6.72
+    },
+    "2024": {
+      "index_value": 132.9,
+      "inflation_factor": 2.757261,
+      "year_over_year_change": 3.34
+    },
+    "2025": {
+      "index_value": 138,
+      "inflation_factor": 2.863071,
+      "year_over_year_change": 3.84
+    },
+    "2026": {
+      "index_value": 144.6,
+      "inflation_factor": 3,
+      "year_over_year_change": 3.7,
+      "is_partial": true,
+      "is_projection": false,
+      "partial_method": "latest_published_period",
+      "latest_period": "2026-10",
+      "notes": "Latest published October 2026 index. Not a full-year average and not a forecast."
+    }
   },
-  "earliest_year": "1996",
-  "latest_year": "2025",
-  "total_years": 30
+  "earliest_year": "1988",
+  "latest_year": "2026",
+  "total_years": 39
 }
