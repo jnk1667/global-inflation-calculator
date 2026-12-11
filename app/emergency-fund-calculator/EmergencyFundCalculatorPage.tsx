@@ -81,8 +81,8 @@ const EmergencyFundCalculatorPage: React.FC = () => {
   useEffect(() => {
     try {
       const latestYear = treasuryData.latest_year
-      const latestData = treasuryData.data[latestYear]
-      const savingsBondsI = treasuryData.savings_bonds.series_i.data[latestYear]
+      const latestData = treasuryData.data[latestYear as keyof typeof treasuryData.data]
+      const savingsBondsI = treasuryData.savings_bonds.series_i.data[latestYear as keyof typeof treasuryData.savings_bonds.series_i.data]
 
       setCurrentTreasuryRates({
         highYieldSavings: latestData.treasury_bills_3m, // HYSA rates track 3-month T-Bills

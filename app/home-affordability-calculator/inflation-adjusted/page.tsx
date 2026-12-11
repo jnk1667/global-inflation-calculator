@@ -33,21 +33,14 @@ export const metadata: Metadata = {
       "Find your true max home price after factoring income, down payment, debts, and inflation since 2000. Multi-currency support for US, UK, EU, Canada, Australia.",
     url: pageUrl,
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Home+Affordability+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Inflation-Adjusted Home Affordability Calculator",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",
     title: "Inflation-Adjusted Home Affordability Calculator",
     description:
       "Find your true max home price after inflation since 2000. Multi-currency support for US, UK, EU, Canada, Australia.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Home+Affordability+Calculator`],
+    
   },
 }
 
@@ -90,7 +83,7 @@ export default function Page() {
       "Calculate your true maximum home purchase price factoring in income, debts, rates, and inflation since 2000. Includes country-specific lending rules for US, UK, Canada, Australia, Eurozone, Switzerland, Japan, and New Zealand.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-image.png`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

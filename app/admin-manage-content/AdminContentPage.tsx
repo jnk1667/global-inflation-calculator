@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -86,15 +86,10 @@ interface AboutContentItem {
   }>
 }
 
-/**
- * Returns headers for all admin API write calls.
- * NEXT_PUBLIC_ADMIN_SECRET is the client-safe token the browser sends to
- * the API routes. The routes then verify it against the server-only ADMIN_SECRET.
- */
+/** JSON headers for admin writes. The httpOnly session cookie is sent automatically. */
 function getAdminHeaders(): HeadersInit {
   return {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${process.env.NEXT_PUBLIC_ADMIN_SECRET ?? ""}`,
   }
 }
 
@@ -390,16 +385,49 @@ The key to successful multi-generational wealth planning lies in balancing growt
     }
   }
 
-  // Authentication
-  const handleLogin = () => {
-    const envPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      try {
+        const response = await fetch("/api/admin/session")
+        const body = (await response.json()) as { authenticated?: boolean }
+        if (!cancelled && body.authenticated) {
+          setIsAuthenticated(true)
+          void loadAllContent()
+        }
+      } catch {
+        // Stay on the login form when the session check cannot run.
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+    // Restore an existing server session once when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-    if (password && envPassword && password === envPassword) {
+  const handleLogin = async () => {
+    setError("")
+    if (!password) {
+      setError("Enter the admin password.")
+      return
+    }
+
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      })
+      if (!response.ok) {
+        setError("Invalid password.")
+        return
+      }
+      setPassword("")
       setIsAuthenticated(true)
-      setError("")
-      loadAllContent()
-    } else {
-      setError("Invalid password.")
+      void loadAllContent()
+    } catch {
+      setError("Could not sign in. Try again.")
     }
   }
 
@@ -421,7 +449,6 @@ The key to successful multi-generational wealth planning lies in balancing growt
       const contentData  = contentJson.data  ?? []
       const settingsData = settingsJson.data ?? null
       const faqData      = Array.isArray(faqJson) ? faqJson : []
-      const statsData    = null // usage_stats not shown in admin for now
 
       // Transform contentData into a map
       const contentMap: Record<string, string> = {}
@@ -455,6 +482,8 @@ The key to successful multi-generational wealth planning lies in balancing growt
         student_loan_methodology: contentMap["student_loan_methodology"] || "",
         privacy_content: contentMap["privacy_content"] || "",
         terms_content: contentMap["terms_content"] || "",
+        legacy_planner_title: "",
+        legacy_planner_content: "",
       })
 
       // Load Legacy Planner Content
@@ -491,21 +520,6 @@ The key to successful multi-generational wealth planning lies in balancing growt
       // Process FAQs
       if (faqData) {
         setFaqs(faqData)
-      }
-
-      // Process usage stats
-      if (statsData) {
-        const totalCalcs = statsData.reduce((sum: number, stat: any) => sum + (stat.calculations || 0), 0)
-        const monthlyCalcs = statsData
-          .slice(0, 30)
-          .reduce((sum: number, stat: any) => sum + (stat.calculations || 0), 0)
-
-        setUsageStats({
-          total_calculations: totalCalcs,
-          monthly_calculations: monthlyCalcs,
-          popular_currencies: ["USD", "EUR", "GBP", "CAD", "AUD"],
-          popular_years: [2020, 2010, 2000, 1990, 1980],
-        })
       }
 
       // Load About Content with proper social_links handling

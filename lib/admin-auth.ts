@@ -1,42 +1,27 @@
 /**
- * Server-side admin authentication helper.
+ * Server-side admin authentication.
  *
- * Uses ADMIN_SECRET — a server-only env var (no NEXT_PUBLIC_ prefix).
- * This value is NEVER sent to the browser. API routes call requireAdminAuth()
- * before performing any write operation.
- *
- * The AdminContentPage sends this secret as a Bearer token via the
- * NEXT_PUBLIC_ADMIN_SECRET env var, which is a separate, lower-privilege
- * token only used for client→API communication (not direct DB access).
+ * The browser never receives ADMIN_PASSWORD or ADMIN_SESSION_SECRET.
+ * Login compares the submitted password on the server and sets an httpOnly
+ * HMAC-signed session cookie. Write routes call requireAdminAuth().
  */
 
 import { NextResponse } from "next/server"
+import { adminSessionSecret, hasValidAdminSession } from "@/lib/admin-session"
 
 /**
- * Validates the Authorization header on incoming API requests.
- * Returns null if auth passes, or a 401 NextResponse if it fails.
- *
- * Usage in any write API route:
- *   const authError = requireAdminAuth(request)
- *   if (authError) return authError
+ * Returns null when the request has a valid admin session cookie.
+ * Returns a 401/500 response otherwise.
  */
 export function requireAdminAuth(request: Request): NextResponse | null {
-  const secret = process.env.ADMIN_SECRET
-
-  if (!secret) {
-    console.error("[admin-auth] ADMIN_SECRET environment variable is not set")
+  if (!adminSessionSecret()) {
+    console.error("[admin-auth] ADMIN_SESSION_SECRET environment variable is not set")
     return NextResponse.json({ error: "Server misconfiguration" }, { status: 500 })
   }
 
-  const authHeader = request.headers.get("authorization")
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!hasValidAdminSession(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const token = authHeader.slice(7) // strip "Bearer "
-  if (token !== secret) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
-
-  return null // auth passed
+  return null
 }

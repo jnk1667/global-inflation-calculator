@@ -33,14 +33,7 @@ export const metadata: Metadata = {
       "Read the Terms of Service for Global Inflation Calculator — covering usage rights, data accuracy disclaimers, AI access policy, third-party data sources, and legal guidelines for all 20+ free financial calculators.",
     url: `${siteUrl}/terms`,
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Global Inflation Calculator Terms of Service",
-      },
-    ],
+    
     locale: "en_US",
     type: "website",
   },

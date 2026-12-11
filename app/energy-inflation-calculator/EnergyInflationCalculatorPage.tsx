@@ -1,20 +1,8 @@
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-  BarChart,
-  Bar,
-  Cell,
-  Legend,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceLine, BarChart, Bar, Cell, Legend } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import Link from "next/link"
 import { Zap, Flame, Car, TrendingUp, TrendingDown, Info, BookOpen, BarChart3 } from "lucide-react"
 import FAQ from "@/components/faq"

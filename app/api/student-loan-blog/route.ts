@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
 import { requireAdminAuth } from "@/lib/admin-auth"
-
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+import { getServiceClient } from "@/lib/supabase"
 
 export async function GET() {
   try {
+    const supabase = getServiceClient()
     const { data, error } = await supabase.from("student_loan_blog").select("*").eq("id", "main").single()
 
     if (error) throw error
@@ -30,6 +29,7 @@ export async function PUT(request: Request) {
     const body = await request.json()
     const { title, content, methodology } = body
 
+    const supabase = getServiceClient()
     const { data, error } = await supabase
       .from("student_loan_blog")
       .upsert({

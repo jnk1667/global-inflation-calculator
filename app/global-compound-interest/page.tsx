@@ -25,14 +25,7 @@ export const metadata: Metadata = {
     url: "https://www.globalinflationcalculator.com/global-compound-interest",
     type: "website",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-compound-interest.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Global Compound Interest Calculator with Inflation Adjustment",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -40,7 +33,7 @@ export const metadata: Metadata = {
     title: "Global Compound Interest Calculator with Inflation",
     description:
       "Calculate real returns with inflation adjustment across 8 currencies using official BLS data. Free calculator with monthly contributions.",
-    images: ["https://www.globalinflationcalculator.com/og-compound-interest.jpg"],
+    
   },
   alternates: {
     canonical: "https://www.globalinflationcalculator.com/global-compound-interest",
@@ -93,7 +86,7 @@ export default function Page() {
       "Comprehensive compound interest calculator showing how inflation erodes investment returns across 8 currencies. Calculate real purchasing power using official BLS inflation data from 1913-2026.",
     image: {
       "@type": "ImageObject",
-      url: "https://www.globalinflationcalculator.com/og-compound-interest.jpg",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
     },

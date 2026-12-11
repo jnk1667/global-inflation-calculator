@@ -10,24 +10,13 @@ import { JsonLd } from "@/components/json-ld"
 import { ExternalScripts } from "@/components/external-scripts"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics } from "@vercel/analytics/next"
+import { coverageEnd, coverageStart } from "@/lib/data-coverage"
+import { getSiteUrl } from "@/lib/site-url"
 
 const inter = Inter({ subsets: ["latin"], display: "swap", preload: true })
 
 function getMetadataBaseUrl(): URL {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim()
-  const fallbackUrl = "https://www.globalinflationcalculator.com"
-
-  // If no site URL is provided, use fallback
-  if (!siteUrl) {
-    return new URL(fallbackUrl)
-  }
-
-  // Try to construct URL, fallback if invalid
-  try {
-    return new URL(siteUrl)
-  } catch {
-    return new URL(fallbackUrl)
-  }
+  return new URL(getSiteUrl())
 }
 
 export const metadata: Metadata = {
@@ -36,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | Global Inflation Calculator",
   },
   description:
-    "Free inflation calculator for USD, GBP, EUR, CAD, AUD and more. Calculate purchasing power, real wages, and historical inflation from 1913 to 2026 using official government data.",
+    `Free inflation calculator for USD, GBP, EUR, CAD, AUD and more. Calculate purchasing power, real wages, and historical inflation from ${coverageStart} to ${coverageEnd} using official government data.`,
   keywords: [
     "inflation calculator",
     "purchasing power",
@@ -67,26 +56,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Global Inflation Calculator - USD, GBP, EUR & More",
     description:
-      "Free inflation calculator for USD, GBP, EUR, CAD, AUD and more. Calculate purchasing power and real wages from 1913 to 2026 with official CPI data.",
-    url: "https://www.globalinflationcalculator.com/",
+      `Free inflation calculator for USD, GBP, EUR, CAD, AUD and more. Calculate purchasing power and real wages from ${coverageStart} to ${coverageEnd} with official CPI data.`,
+    url: `${getSiteUrl()}/`,
     siteName: "Global Inflation Calculator",
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Global Inflation Calculator - Calculate Purchasing Power Across 8 Currencies",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Global Inflation Calculator - USD, GBP, EUR & More",
-    description:
-      "Free inflation calculator for USD, GBP, EUR, CAD, AUD and more. Historical CPI data from 1913 to 2026.",
-    images: ["https://www.globalinflationcalculator.com/og-image.png"],
+    description: `Free inflation calculator for USD, GBP, EUR, CAD, AUD and more. Historical CPI data from ${coverageStart} to ${coverageEnd}.`,
   },
   robots: {
     index: true,

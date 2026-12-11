@@ -8,17 +8,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { RefreshCw, TrendingUp, Info } from "lucide-react"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  ReferenceLine,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer, ReferenceLine } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 
 // Countries available in BIS property price data
 const BIS_COUNTRIES = [
@@ -49,6 +40,7 @@ interface BISSeries {
   country: string
   countryName: string
   frequency: string
+  seriesKey?: string
   observations: BISSeriesObs[]
 }
 

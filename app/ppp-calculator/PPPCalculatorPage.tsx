@@ -27,17 +27,8 @@ import MarkdownRenderer from "@/components/markdown-renderer"
 import ErrorBoundary from "@/components/error-boundary"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  ReferenceLine,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer, ReferenceLine } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 
 // ─── Countries ────────────────────────────────────────────────────────────────
 const SUPPORTED_COUNTRIES = [
@@ -601,7 +592,6 @@ export default function PPPCalculatorPage() {
                               strokeWidth={2}
                               dot={false}
                               connectNulls
-                              strokeDasharray={(d: {isProjection?: boolean}) => d?.isProjection ? "5 5" : undefined}
                             />
                           </LineChart>
                         </ResponsiveContainer>

@@ -1,6 +1,13 @@
-import { createClient } from "@supabase/supabase-js"
+import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import type { Database } from "@/lib/database.types"
 
-let supabaseClient: ReturnType<typeof createClient> | null = null
+let supabaseClient: SupabaseClient<Database> | null = null
+let serviceClient: SupabaseClient<Database> | null = null
+
+function bindClientMethod<T>(client: T, prop: keyof T) {
+  const value = client[prop]
+  return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(client) : value
+}
 
 export const getSupabaseClient = () => {
   if (supabaseClient) return supabaseClient
@@ -12,14 +19,14 @@ export const getSupabaseClient = () => {
     throw new Error("Supabase environment variables are not set")
   }
 
-  supabaseClient = createClient(supabaseUrl, supabaseAnonKey)
+  supabaseClient = createClient<Database>(supabaseUrl, supabaseAnonKey)
   return supabaseClient
 }
 
-export const supabase = new Proxy({} as ReturnType<typeof createClient>, {
-  get: (target, prop) => {
+export const supabase = new Proxy({} as SupabaseClient<Database>, {
+  get: (_target, prop) => {
     const client = getSupabaseClient()
-    return client[prop as keyof typeof client]
+    return bindClientMethod(client, prop as keyof SupabaseClient<Database>)
   },
 })
 
@@ -27,8 +34,13 @@ export function createClientFunction() {
   return getSupabaseClient()
 }
 
-// Server-side client for admin operations
-export const createServerClient = () => {
+/**
+ * Service-role client. Created on first use so `next build` can import API
+ * routes when Supabase env vars are absent.
+ */
+export function getServiceClient() {
+  if (serviceClient) return serviceClient
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
@@ -36,8 +48,14 @@ export const createServerClient = () => {
     throw new Error("Supabase server environment variables are not set")
   }
 
-  return createClient(supabaseUrl, serviceRoleKey)
+  serviceClient = createClient<Database>(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  return serviceClient
 }
+
+// Server-side client for admin operations
+export const createServerClient = () => getServiceClient()
 
 // Type definitions
 export interface FAQ {

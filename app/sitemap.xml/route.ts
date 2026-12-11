@@ -1,7 +1,8 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
+import { getSiteUrl } from "@/lib/site-url"
 
-export async function GET(request: NextRequest) {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.globalinflationcalculator.com"
+export async function GET() {
+  const baseUrl = getSiteUrl()
   const now = new Date().toISOString().split("T")[0]
 
   const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] = [

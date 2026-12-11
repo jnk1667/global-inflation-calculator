@@ -36,14 +36,7 @@ export const metadata: Metadata = {
     url: "https://www.globalinflationcalculator.com/legacy-planner",
     type: "website",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/placeholder.svg?height=630&width=1200&text=Legacy+Planner",
-        width: 1200,
-        height: 630,
-        alt: "Legacy Planner - Multi-Generation Wealth Planning Calculator",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",
@@ -51,7 +44,7 @@ export const metadata: Metadata = {
     title: "Legacy Planner: Multi-Generation Wealth Planning Calculator",
     description:
       "Plan your family's financial legacy across generations. Calculate how inflation affects inheritance and estate planning.",
-    images: ["https://www.globalinflationcalculator.com/placeholder.svg?height=630&width=1200&text=Legacy+Planner"],
+    
   },
   alternates: {
     canonical: "https://www.globalinflationcalculator.com/legacy-planner",
@@ -117,7 +110,7 @@ export default function LegacyPlannerPageWrapper() {
       "Comprehensive guide to legacy planning and multi-generational wealth transfer. Calculate how inflation and healthcare costs affect inheritance across generations with official BLS inflation data.",
     image: {
       "@type": "ImageObject",
-      url: "https://www.globalinflationcalculator.com/og-image.png",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
     },

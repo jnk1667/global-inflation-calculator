@@ -508,7 +508,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
   useEffect(() => {
     try {
       const latestYear = treasuryData.latest_year
-      const latestData = treasuryData.data[latestYear]
+      const latestData = treasuryData.data[latestYear as keyof typeof treasuryData.data]
 
       setCurrentTreasuryRates({
         conservative: latestData.treasury_bonds_30y, // 30-year Treasury for ultra-conservative
@@ -531,10 +531,11 @@ Successful retirement planning requires a multi-faceted approach that considers 
           const latestYear = getLatestAvailableYear(cpiData, currentYear)
           const latestData = cpiData.data[latestYear.toString()]
 
-          if (latestData?.year_over_year_change !== null && latestData?.year_over_year_change !== undefined) {
+          const yearOverYear = latestData?.year_over_year_change
+          if (typeof yearOverYear === "number") {
             setData((prev) => ({
               ...prev,
-              inflationRate: latestData.year_over_year_change,
+              inflationRate: yearOverYear,
             }))
           }
         }

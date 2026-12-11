@@ -14,14 +14,7 @@ export const metadata: Metadata = {
       "Calculate your personal dateflation rate. Dating costs rose 12.5% in the US in a single year — outpacing general inflation 4:1. See your annual extra dating spend and CPI comparison across 5 currencies.",
     url: "https://www.globalinflationcalculator.com/dateflation-calculator",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-dateflation-calculator.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Dateflation Calculator — Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
     type: "website",
   },
@@ -30,7 +23,7 @@ export const metadata: Metadata = {
     title: "Dateflation Calculator | Dating Costs Rising Fast",
     description:
       "US dating costs rose 12.5% in a single year — far outpacing general inflation. Calculate your personal dateflation rate across 5 currencies.",
-    images: ["https://www.globalinflationcalculator.com/og-dateflation-calculator.jpg"],
+    
   },
   alternates: {
     canonical: "https://www.globalinflationcalculator.com/dateflation-calculator",
@@ -145,7 +138,7 @@ export default function DateflationCalculatorRoute() {
       "A comprehensive guide to understanding and calculating dateflation — the hidden inflation in the cost of going on dates. Covers survey data from the US, UK, Canada, Australia, and Japan, with a free interactive calculator comparing personal date cost increases to official eating-out CPI benchmarks.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-dateflation-calculator.jpg`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

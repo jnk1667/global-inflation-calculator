@@ -111,7 +111,7 @@ export default function SubscriptionInflationCalculatorRoute() {
     },
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-subscription-inflation.png`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

@@ -31,21 +31,14 @@ export const metadata: Metadata = {
       "Calculate mortgage payments and home affordability across decades. Compare house price-to-income ratios using real Case-Shiller and median income data from 1987 to today.",
     url: `${siteUrl}/mortgage-calculator`,
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Mortgage+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Mortgage Calculator - Compare Home Prices Across Decades",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",
     title: "Mortgage Calculator - Historical Analysis",
     description:
       "Calculate mortgage payments from 1987 to today. See how house price-to-income ratios have changed over decades.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Mortgage+Calculator`],
+    
   },
 }
 
@@ -90,7 +83,7 @@ export default function Page() {
       "Comprehensive guide to calculating mortgage affordability using Case-Shiller Home Price Index and median income data from 1987-2026. Analyze how home affordability has changed over nearly 40 years.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-image.png`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

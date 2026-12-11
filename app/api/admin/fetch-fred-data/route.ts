@@ -12,9 +12,11 @@ export async function POST(request: Request) {
   try {
     console.log("[v0] FRED data fetch API called")
 
-    const body = await request.json()
     const authError = requireAdminAuth(request)
     if (authError) return authError
+
+    const body = await request.json()
+    const currency = typeof body?.currency === "string" ? body.currency : ""
 
     if (!currency || !FRED_SERIES[currency as keyof typeof FRED_SERIES]) {
       return NextResponse.json({ error: "Invalid currency. Supported: DKK, SEK, PLN" }, { status: 400 })

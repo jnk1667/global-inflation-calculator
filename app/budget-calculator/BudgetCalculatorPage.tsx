@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts"
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import {
   DollarSign,
   Home,
@@ -114,8 +115,8 @@ export default function BudgetCalculatorPage() {
   useEffect(() => {
     try {
       const latestYear = treasuryData.latest_year
-      const latestData = treasuryData.data[latestYear]
-      const savingsBondsI = treasuryData.savings_bonds.series_i.data[latestYear]
+      const latestData = treasuryData.data[latestYear as keyof typeof treasuryData.data]
+      const savingsBondsI = treasuryData.savings_bonds.series_i.data[latestYear as keyof typeof treasuryData.savings_bonds.series_i.data]
 
       setCurrentTreasuryRates({
         highYieldSavings: latestData.treasury_bills_3m,
@@ -443,7 +444,9 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
                         cx="50%"
                         cy="50%"
                         labelLine={false}
-                        label={({ name, percentage }) => `${name.split(" ")[0]} ${percentage}%`}
+                        label={(entry: { name?: string; payload?: { percentage?: number } }) =>
+                          `${String(entry.name ?? "").split(" ")[0]} ${entry.payload?.percentage ?? ""}%`
+                        }
                         outerRadius={80}
                         fill="#8884d8"
                         dataKey="value"

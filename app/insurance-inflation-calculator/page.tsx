@@ -31,21 +31,14 @@ export const metadata: Metadata = {
       "See how your health insurance premiums will grow over the next 5, 10, or 20 years. Compare medical inflation to regular inflation with accurate projections.",
     url: `${siteUrl}/insurance-inflation-calculator`,
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Insurance+Inflation+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Insurance Inflation Calculator - Health Insurance Premium Forecast",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",
     title: "Insurance Inflation Calculator",
     description:
       "Calculate insurance premium increases with medical inflation projections. Plan for healthcare costs over decades.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Insurance+Inflation+Calculator`],
+    
   },
 }
 
@@ -92,7 +85,7 @@ export default function Page() {
       "Calculate how health insurance premiums will increase over time with medical inflation. Project 5, 10, or 20-year costs based on age, family size, region, and plan type across 8 currencies.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-image.png`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

@@ -4,21 +4,8 @@ import { useState, useEffect, useMemo } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  AreaChart,
-  Area,
-  ComposedChart,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer, BarChart, Bar, AreaChart, Area, ComposedChart } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import { Camera } from "lucide-react"
 import html2canvas from "html2canvas"
 import CurrencyComparisonChart from "@/components/currency-comparison-chart"
@@ -721,7 +708,7 @@ export default function ChartsPage() {
 
   // Cost of Living Chart - NEW ADDITION
   const calculateCostOfLivingData = () => {
-    const costOfLivingData = []
+    const costOfLivingData: Array<Record<string, string | number>> = []
 
     // Get all years from PCE data
     const years = Object.keys(pceData.data).map(Number).sort()
@@ -1180,14 +1167,14 @@ export default function ChartsPage() {
                   <div className="bg-white dark:bg-gray-700 p-3 rounded">
                     <div className="font-semibold text-blue-600">Purchasing Power</div>
                     <div className="text-2xl font-bold">
-                      {costOfLivingData[costOfLivingData.length - 1]?.purchasingPower.toFixed(1) || "N/A"}%
+                      {(costOfLivingData[costOfLivingData.length - 1]?.purchasingPower as number | undefined)?.toFixed(1) || "N/A"}%
                     </div>
                     <div className="text-xs text-gray-500">Of 1959 dollar</div>
                   </div>
                   <div className="bg-white dark:bg-gray-700 p-3 rounded">
                     <div className="font-semibold text-purple-600">Dollars Needed</div>
                     <div className="text-2xl font-bold">
-                      ${costOfLivingData[costOfLivingData.length - 1]?.dollarsNeeded.toFixed(2) || "N/A"}
+                      ${(costOfLivingData[costOfLivingData.length - 1]?.dollarsNeeded as number | undefined)?.toFixed(2) || "N/A"}
                     </div>
                     <div className="text-xs text-gray-500">For $1 of 1959 goods</div>
                   </div>

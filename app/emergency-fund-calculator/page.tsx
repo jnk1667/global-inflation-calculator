@@ -43,14 +43,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}/emergency-fund-calculator`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Emergency+Fund+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Emergency Fund Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -58,7 +51,7 @@ export const metadata: Metadata = {
     title: "Emergency Fund Calculator - Financial Security Planning",
     description:
       "Calculate how much you need in emergency savings for 3-6 months of expenses with inflation adjustment.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Emergency+Fund+Calculator`],
+    
   },
   robots: {
     index: true,
@@ -115,7 +108,7 @@ export default function EmergencyFundCalculatorRoute() {
       "Comprehensive guide to calculating emergency fund needs with inflation adjustment. Plan for recession using real BLS salary data and Treasury interest rates for optimal savings strategies.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-image.png`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

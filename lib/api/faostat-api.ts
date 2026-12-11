@@ -132,7 +132,7 @@ export async function fetchFAOSTATConsumerPrices(opts?: {
   const { countries, startYear = 2000, endYear, baseUrl } = opts ?? {}
   const raw = await loadFAOSTATData(baseUrl)
 
-  const filtered = raw.countries.filter((c) => {
+  const filtered = (raw.countries ?? []).filter((c) => {
     if (countries && !countries.includes(c.iso3 as FAOSTATCountryCode)) return false
     return true
   })

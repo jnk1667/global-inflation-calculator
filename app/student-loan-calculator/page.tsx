@@ -46,21 +46,14 @@ export const metadata: Metadata = {
     url: `${siteUrl}/student-loan-calculator`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Student+Loan+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Student Loan Repayment Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: "Student Loan Calculator - Compare Repayment Plans",
     description: "Calculate student loan payments and total interest costs. Compare federal and private loan options.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Student+Loan+Calculator`],
+    
   },
   robots: {
     index: true,
@@ -117,7 +110,7 @@ export default function StudentLoanCalculator() {
       "Comprehensive guide to calculating student loan payments with real BLS salary data by occupation and College Scorecard earnings by major. Compare federal and private loan repayment plans.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-image.png`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

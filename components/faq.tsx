@@ -13,9 +13,17 @@ interface FAQItem {
   tags: string[]
 }
 
+interface StaticFAQ {
+  id?: string
+  question: string
+  answer: string
+}
+
 interface FAQProps {
   category?: string
   limit?: number
+  title?: string
+  items?: StaticFAQ[]
 }
 
 const defaultFAQs: FAQItem[] = [
@@ -61,9 +69,10 @@ const defaultFAQs: FAQItem[] = [
   },
 ]
 
-export default function FAQ({ category, limit }: FAQProps) {
+export default function FAQ({ category, limit, title, items }: FAQProps) {
+  const heading = title || "Frequently Asked Questions"
   const [faqs, setFaqs] = useState<FAQItem[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!items)
   const [error, setError] = useState<string | null>(null)
   
   // Stabilize category and limit to prevent unnecessary refetches
@@ -78,7 +87,23 @@ export default function FAQ({ category, limit }: FAQProps) {
     stableLimit.current = limit
   }
 
+  const staticItemsKey = items?.map((item) => `${item.id ?? ""}:${item.question}:${item.answer}`).join("\n") ?? ""
+
   useEffect(() => {
+    if (items) {
+      setFaqs(
+        items.map((item, index) => ({
+          id: item.id || String(index),
+          question: item.question,
+          answer: item.answer,
+          category: category || "general",
+          tags: [],
+        })),
+      )
+      setLoading(false)
+      return
+    }
+
     const loadFAQs = async () => {
       try {
         setLoading(true)
@@ -124,8 +149,9 @@ export default function FAQ({ category, limit }: FAQProps) {
     }
 
     loadFAQs()
-    // Only refetch if stabilized values actually changed
-  }, [stableCategory.current, stableLimit.current])
+    // staticItemsKey tracks the FAQ copy. The items array itself is often inline.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category, limit, staticItemsKey])
 
   if (loading) {
     return (
@@ -133,7 +159,7 @@ export default function FAQ({ category, limit }: FAQProps) {
         <div>
           <h3 className="flex items-center gap-2 text-lg font-semibold mb-2">
             <HelpCircle className="h-5 w-5" />
-            Frequently Asked Questions
+            {heading}
           </h3>
           <p className="text-sm text-muted-foreground mb-4">Common questions about inflation and our calculator</p>
         </div>
@@ -155,7 +181,7 @@ export default function FAQ({ category, limit }: FAQProps) {
         <div>
           <h3 className="flex items-center gap-2 text-lg font-semibold mb-2">
             <HelpCircle className="h-5 w-5" />
-            Frequently Asked Questions
+            {heading}
           </h3>
           <p className="text-sm text-muted-foreground mb-4">Common questions about inflation and our calculator</p>
         </div>
@@ -173,7 +199,7 @@ export default function FAQ({ category, limit }: FAQProps) {
         <div>
           <h3 className="flex items-center gap-2 text-lg font-semibold mb-2">
             <HelpCircle className="h-5 w-5" />
-            Frequently Asked Questions
+            {heading}
           </h3>
           <p className="text-sm text-muted-foreground mb-4">Common questions about inflation and our calculator</p>
         </div>

@@ -10,18 +10,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Car, DollarSign, TrendingUp, Fuel, InfoIcon, Calculator, PiggyBank } from "lucide-react"
 import Link from "next/link"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
 import { supabase } from "@/lib/supabase"
@@ -121,7 +111,7 @@ Auto loans are one of the most common forms of consumer debt in America, with mi
     loadEssayContent()
   }, [])
 
-  const [pieData, setPieData] = useState([])
+  const [pieData, setPieData] = useState<{ name: string; value: number; color: string }[]>([])
 
   useEffect(() => {
     if (results) {

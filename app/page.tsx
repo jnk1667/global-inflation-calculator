@@ -3,6 +3,20 @@ import type { Metadata } from "next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import Link from "next/link"
 import { JsonLd } from "@/components/json-ld"
+import {
+  coverageEnd,
+  coverageStart,
+  currencyCoverage,
+  dataLastUpdatedIso,
+  supportedCurrenciesSentence,
+} from "@/lib/data-coverage"
+import { getSiteUrl } from "@/lib/site-url"
+
+const siteUrl = getSiteUrl()
+const yearRange = `${coverageStart} to ${coverageEnd}`
+const currencyCoverageText = currencyCoverage
+  .map((currency) => `${currency.code} (${currency.start}-${currency.end})`)
+  .join(", ")
 
 const webAppSchema = {
   "@context": "https://schema.org",
@@ -12,8 +26,8 @@ const webAppSchema = {
   operatingSystem: "Web Browser",
   browserRequirements: "Requires JavaScript. Requires HTML5.",
   description:
-    "Calculate historical inflation and purchasing power changes across 8 major currencies from 1913-2026 using official government data.",
-  url: "https://globalinflationcalculator.com",
+    `Calculate historical inflation and purchasing power changes across 8 major currencies from ${yearRange} using official government data.`,
+  url: siteUrl,
   aggregateRating: {
     "@type": "AggregateRating",
     ratingValue: "4.9",
@@ -33,31 +47,31 @@ const articleSchema = {
   "@type": "Article",
   headline: "Global Inflation Calculator - Understanding Inflation and Purchasing Power",
   description:
-    "Comprehensive guide to calculating historical inflation and purchasing power across 8 major currencies from 1913-2026 using official government data.",
+    `Comprehensive guide to calculating historical inflation and purchasing power across 8 major currencies from ${yearRange} using official government data.`,
   image: {
     "@type": "ImageObject",
-    url: "https://globalinflationcalculator.com/og-image.png",
+    url: `${siteUrl}/opengraph-image`,
     width: 1200,
     height: 630,
   },
   author: {
     "@type": "Organization",
     name: "Global Inflation Calculator",
-    url: "https://globalinflationcalculator.com",
+    url: siteUrl,
   },
   publisher: {
     "@type": "Organization",
     name: "Global Inflation Calculator",
     logo: {
       "@type": "ImageObject",
-      url: "https://globalinflationcalculator.com/favicon-96x96.png",
+      url: `${siteUrl}/favicon-96x96.png`,
     },
   },
   datePublished: "2024-01-01T00:00:00Z",
-  dateModified: "2026-04-29T00:00:00Z",
+  dateModified: dataLastUpdatedIso,
   mainEntityOfPage: {
     "@type": "WebPage",
-    "@id": "https://globalinflationcalculator.com/",
+    "@id": `${siteUrl}/`,
   },
 }
 
@@ -66,8 +80,8 @@ const datasetSchema = {
   "@type": "Dataset",
   name: "Historical Inflation Data - Multi-Currency CPI Database",
   description:
-    "Comprehensive historical inflation data covering USD (1913-2025), GBP (1947-2025), EUR (1996-2025), CAD (1913-2025), AUD (1948-2025), CHF (1913-2025), JPY (1946-2025), and NZD (1960-2025).",
-  url: "https://globalinflationcalculator.com/",
+    `Comprehensive historical inflation data covering ${currencyCoverageText}.`,
+  url: `${siteUrl}/`,
   creator: {
     "@type": "Organization",
     name: "Global Inflation Calculator",
@@ -76,7 +90,7 @@ const datasetSchema = {
     "@type": "DataCatalog",
     name: "Global Inflation Calculator Data Repository",
   },
-  temporalCoverage: "1913/2025",
+  temporalCoverage: `${coverageStart}/${coverageEnd}`,
   spatialCoverage: {
     "@type": "Place",
     name: "Global",
@@ -94,7 +108,7 @@ const datasetSchema = {
     {
       "@type": "DataDownload",
       encodingFormat: "application/json",
-      contentUrl: "https://globalinflationcalculator.com/data/inflation-calculator.json",
+      contentUrl: `${siteUrl}/data/inflation-calculator.json`,
     },
   ],
   license: "https://creativecommons.org/licenses/by/4.0/",
@@ -102,7 +116,7 @@ const datasetSchema = {
     {
       "@type": "Dataset",
       name: "US Bureau of Labor Statistics CPI Data",
-      description: "Official Consumer Price Index data for all urban consumers (CPI-U) including historical inflation rates, price indices, and cost of living measurements from 1913 to present.",
+      description: `Official Consumer Price Index data for all urban consumers (CPI-U) including historical inflation rates, price indices, and cost of living measurements from ${yearRange}.`,
       url: "https://www.bls.gov/cpi/",
       creator: {
         "@type": "Organization",
@@ -171,7 +185,7 @@ const faqSchema = {
       name: "Which currencies are supported?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "We support 8 major world currencies: US Dollar (USD) from 1913, British Pound (GBP) from 1947, Euro (EUR) from 1996, Canadian Dollar (CAD) from 1913, Australian Dollar (AUD) from 1948, Swiss Franc (CHF) from 1913, Japanese Yen (JPY) from 1946, and New Zealand Dollar (NZD) from 1960.",
+        text: supportedCurrenciesSentence,
       },
     },
     {
@@ -179,7 +193,7 @@ const faqSchema = {
       name: "What's the difference between CPI and other inflation measures?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "CPI (Consumer Price Index) measures price changes in a basket of consumer goods and services. Core CPI excludes volatile food and energy prices. PCE (Personal Consumption Expenditures) is the Fed's preferred measure and covers a broader range of goods. PPI (Producer Price Index) measures wholesale prices. Each measure serves different purposes in economic analysis.",
+        text: "CPI (Consumer Price Index) measures price changes in a basket of consumer goods and services. Core CPI is a separate index that excludes food and energy, not headline CPI minus those components. PCE (Personal Consumption Expenditures) is the Fed's preferred measure and covers a broader range of goods. PPI (Producer Price Index) measures wholesale prices. Each measure serves different purposes in economic analysis.",
       },
     },
     {
@@ -194,35 +208,23 @@ const faqSchema = {
 }
 
 export const metadata: Metadata = {
-  title: "Inflation Calculator | USD, GBP, EUR & 8 Currencies — 1913 to 2026",
-  description:
-    "Free inflation calculator for USD, GBP, EUR, CAD, AUD, CHF, JPY and NZD. Calculate purchasing power, dollar inflation, and real wages from 1913 to 2026 with official CPI data.",
+  title: `Inflation Calculator | USD, GBP, EUR & 8 Currencies — ${yearRange}`,
+  description: `Free inflation calculator for USD, GBP, EUR, CAD, AUD, CHF, JPY and NZD. Calculate purchasing power, dollar inflation, and real wages from ${yearRange} with official CPI data.`,
   openGraph: {
-    title: "Inflation Calculator | USD, GBP, EUR & 8 Currencies — 1913 to 2026",
-    description:
-      "Free inflation calculator for USD, GBP, EUR, CAD, AUD, CHF, JPY and NZD. Calculate purchasing power, dollar inflation, and real wages from 1913 to 2026 with official CPI data.",
-    url: "https://www.globalinflationcalculator.com/",
+    title: `Inflation Calculator | USD, GBP, EUR & 8 Currencies — ${yearRange}`,
+    description: `Free inflation calculator for USD, GBP, EUR, CAD, AUD, CHF, JPY and NZD. Calculate purchasing power, dollar inflation, and real wages from ${yearRange} with official CPI data.`,
+    url: `${siteUrl}/`,
     siteName: "Global Inflation Calculator",
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Global Inflation Calculator — Calculate USD, GBP, EUR Inflation from 1913 to 2026",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Inflation Calculator | USD, GBP, EUR & 8 Currencies — 1913 to 2026",
-    description:
-      "Free inflation calculator for USD, GBP, EUR, CAD, AUD and more. Official CPI data from 1913 to 2026.",
-    images: ["https://www.globalinflationcalculator.com/og-image.png"],
+    title: `Inflation Calculator | USD, GBP, EUR & 8 Currencies — ${yearRange}`,
+    description: `Free inflation calculator for USD, GBP, EUR, CAD, AUD and more. Official CPI data from ${yearRange}.`,
   },
   alternates: {
-    canonical: "https://www.globalinflationcalculator.com/",
+    canonical: `${siteUrl}/`,
   },
 }
 
@@ -260,7 +262,7 @@ export default function Home() {
               <CardContent>
                 <p className="mb-4">
                   Calculate how inflation affects your money over time across different currencies. See real purchasing
-                  power changes from 1913 to 2025.
+                  power changes from {coverageStart} to {coverageEnd}.
                 </p>
 
                 <nav aria-label="Main navigation">
@@ -367,21 +369,18 @@ export default function Home() {
                 <section className="mt-6" aria-label="Supported currencies">
                   <h3 className="font-semibold mb-2">Supported Currencies:</h3>
                   <ul className="space-y-1">
-                    <li>🇺🇸 USD - US Dollar (1913-2025)</li>
-                    <li>🇬🇧 GBP - British Pound (1947-2025)</li>
-                    <li>🇪🇺 EUR - Euro (1996-2025)</li>
-                    <li>🇨🇦 CAD - Canadian Dollar (1913-2025)</li>
-                    <li>🇦🇺 AUD - Australian Dollar (1948-2025)</li>
-                    <li>🇨🇭 CHF - Swiss Franc (1913-2025)</li>
-                    <li>🇯🇵 JPY - Japanese Yen (1946-2025)</li>
-                    <li>🇳🇿 NZD - New Zealand Dollar (1960-2025)</li>
+                    {currencyCoverage.map((currency) => (
+                      <li key={currency.code}>
+                        {currency.flag} {currency.code} - {currency.name} ({currency.start}-{currency.end})
+                      </li>
+                    ))}
                   </ul>
                 </section>
 
                 <section className="mt-6" aria-label="Key features">
                   <h3 className="font-semibold mb-2">Key Features:</h3>
                   <ul className="space-y-1">
-                    <li>• Historical inflation calculation from 1913-2025</li>
+                    <li>• Historical inflation calculation from {coverageStart}-{coverageEnd}</li>
                     <li>• Multi-currency support across 8 major currencies</li>
                     <li>• Purchasing power comparison over time</li>
                     <li>• Interactive charts and visualizations</li>
@@ -477,8 +476,8 @@ function MethodologyContent() {
               <div className="border-l-4 border-green-500 pl-4">
                 <h4 className="font-semibold">Core CPI - Weight: 20%</h4>
                 <p className="text-sm">
-                  CPI excluding volatile food and energy prices. Calculated as: Core CPI = CPI - (Food Component +
-                  Energy Component)
+                  Core CPI is a separate price index that excludes food and energy. Those categories are left out
+                  of the basket. It is not headline CPI minus the food and energy components.
                 </p>
               </div>
 

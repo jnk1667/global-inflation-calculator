@@ -1,11 +1,8 @@
-import { createClient } from "@supabase/supabase-js"
-
-const getServerClient = () =>
-  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+import { getServiceClient } from "@/lib/supabase"
 
 export async function GET() {
   try {
-    const supabase = getServerClient()
+    const supabase = getServiceClient()
     // Fetch insurance inflation blog content from seo_content table
     const { data, error } = await supabase
       .from("seo_content")

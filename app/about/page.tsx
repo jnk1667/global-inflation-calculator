@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { JsonLd } from "@/components/json-ld"
 import AboutClientPage from "./AboutClientPage"
 import Link from "next/link"

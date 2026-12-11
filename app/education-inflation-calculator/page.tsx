@@ -42,14 +42,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}${PAGE_PATH}`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/og-education-inflation-calculator.jpg`,
-        width: 1200,
-        height: 630,
-        alt: "Education Inflation Calculator — Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -57,7 +50,7 @@ export const metadata: Metadata = {
     title: "Education Inflation Calculator 2026",
     description:
       "Compare tuition rises to Education CPI. 8 currencies, real data from BLS, ONS, Eurostat, Stats Canada, ABS, MEXT, Swiss FSO, and Stats NZ.",
-    images: [`${siteUrl}/og-education-inflation-calculator.jpg`],
+    
   },
   robots: {
     index: true,
@@ -165,7 +158,7 @@ export default function EducationInflationCalculatorRoute() {
       "A comprehensive education cost inflation calculator comparing tuition rises to official Education CPI across 8 currencies (1990–2025). Uses data from BLS CUSR0000SAE1, ONS D7C5, Eurostat HICP CP10, Statistics Canada Table 18-10-0004-01, ABS CPI 6401.0, Swiss FSO, Statistics Bureau of Japan, Stats NZ Group 11, and NCES IPEDS.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-education-inflation-calculator.jpg`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

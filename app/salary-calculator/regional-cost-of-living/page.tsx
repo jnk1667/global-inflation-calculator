@@ -210,14 +210,7 @@ export const metadata: Metadata = {
       "Compare cost of living across 80+ global cities side by side. Housing, utilities, food & transport costs from official sources — BLS, ONS, Eurostat, Statistics Canada.",
     url: "https://www.globalinflationcalculator.com/salary-calculator/regional-cost-of-living",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-regional-comparison.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Cost of Living Comparison — Compare 80+ Global Cities Side by Side",
-      },
-    ],
+    
     locale: "en_US",
     type: "website",
   },
@@ -226,7 +219,7 @@ export const metadata: Metadata = {
     title: "Cost of Living Comparison | Compare 80+ Cities Worldwide",
     description:
       "Compare cost of living by city across 80+ global cities. Housing, utilities, food & transport costs with official government data.",
-    images: ["https://www.globalinflationcalculator.com/og-regional-comparison.jpg"],
+    
   },
   alternates: {
     canonical: "https://www.globalinflationcalculator.com/salary-calculator/regional-cost-of-living",

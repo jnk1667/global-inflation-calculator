@@ -16,14 +16,7 @@ export const metadata: Metadata = {
       "Free salary inflation and wage inflation calculator. Adjust your salary for CPI from 1913 to 2026 across 8 currencies and see your real purchasing power.",
     url: "https://www.globalinflationcalculator.com/salary-calculator",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-salary-calculator.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Salary Inflation Calculator — Real Wage Purchasing Power Adjuster",
-      },
-    ],
+    
     locale: "en_US",
     type: "website",
   },
@@ -32,7 +25,7 @@ export const metadata: Metadata = {
     title: "Salary Inflation Calculator | Real Wage & Purchasing Power Adjuster",
     description:
       "Free salary inflation calculator. Adjust your wages for CPI 1913–2026 across USD, GBP, EUR, CAD, AUD and more.",
-    images: ["https://www.globalinflationcalculator.com/og-salary-calculator.jpg"],
+    
   },
   alternates: {
     canonical: "https://www.globalinflationcalculator.com/salary-calculator",
@@ -80,7 +73,7 @@ export default function SalaryCalculatorPageRoute() {
       "Comprehensive guide to calculating inflation-adjusted salaries and real wages from 1913-2026. Compare nominal vs real purchasing power using official BLS Consumer Price Index data.",
     image: {
       "@type": "ImageObject",
-      url: "https://www.globalinflationcalculator.com/og-salary-calculator.jpg",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
     },

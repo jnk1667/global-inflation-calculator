@@ -42,14 +42,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://www.globalinflationcalculator.com/budget-calculator",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-budget-calculator.jpg",
-        width: 1200,
-        height: 630,
-        alt: "50/30/20 Budget Calculator - Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -57,7 +50,7 @@ export const metadata: Metadata = {
     title: "50/30/20 Budget Calculator - Simple Budgeting Tool",
     description:
       "Split your income: 50% needs, 30% wants, 20% savings. Free budget calculator with inflation adjustment.",
-    images: ["https://www.globalinflationcalculator.com/og-budget-calculator.jpg"],
+    
   },
   alternates: {
     canonical: "https://www.globalinflationcalculator.com/budget-calculator",
@@ -77,7 +70,7 @@ export default function Page() {
       "Comprehensive guide to the 50/30/20 budget rule with inflation-adjusted planning. Split your income into 50% needs, 30% wants, and 20% savings using official BLS and Federal Reserve data.",
     image: {
       "@type": "ImageObject",
-      url: "https://www.globalinflationcalculator.com/og-budget-calculator.jpg",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
     },

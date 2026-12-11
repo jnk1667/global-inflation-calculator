@@ -14,14 +14,7 @@ export const metadata: Metadata = {
       "Free purchasing power parity (PPP) calculator. Compare real cost of living and salary value across 200+ countries using official IMF and World Bank data.",
     url: "https://www.globalinflationcalculator.com/ppp-calculator",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-ppp-calculator.jpg",
-        width: 1200,
-        height: 630,
-        alt: "PPP Calculator — Purchasing Power Parity Comparison Across Countries",
-      },
-    ],
+    
     locale: "en_US",
     type: "website",
   },
@@ -30,7 +23,7 @@ export const metadata: Metadata = {
     title: "PPP Calculator | Purchasing Power Parity — Compare Costs Across Countries",
     description:
       "Free PPP calculator. Compare purchasing power parity and real cost of living across 200+ countries with official IMF data.",
-    images: ["https://www.globalinflationcalculator.com/og-ppp-calculator.jpg"],
+    
   },
   alternates: {
     canonical: "https://www.globalinflationcalculator.com/ppp-calculator",
@@ -78,7 +71,7 @@ export default function PPPCalculatorRoute() {
       "Comprehensive guide to calculating and comparing purchasing power parity across 200+ countries using World Bank and OECD data from 1990-2023 with sector-specific breakdowns.",
     image: {
       "@type": "ImageObject",
-      url: "https://www.globalinflationcalculator.com/og-ppp-calculator.jpg",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
     },

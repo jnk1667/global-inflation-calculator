@@ -42,14 +42,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}/auto-loan-calculator`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Auto+Loan+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Auto Loan Calculator with Inflation Analysis",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -57,7 +50,7 @@ export const metadata: Metadata = {
     title: "Auto Loan Calculator | Inflation-Adjusted Car Costs",
     description:
       "Calculate car payments and see true ownership costs with inflation analysis. Real data from FRED and EIA.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Auto+Loan+Calculator`],
+    
   },
   robots: {
     index: true,
@@ -116,7 +109,7 @@ export default function Page() {
       "Comprehensive guide to calculating auto loan payments with inflation analysis. Understand how car price inflation and gas costs have changed from 1985-2026 using Federal Reserve and EIA data.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-image.png`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

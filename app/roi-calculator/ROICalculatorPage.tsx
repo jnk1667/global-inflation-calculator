@@ -25,16 +25,9 @@ import {
   Home,
   BookOpen,
 } from "lucide-react"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer } from "recharts"
+import { Tooltip as RechartsTooltip } from "@/components/loose-tooltip"
+import { Tooltip } from "@/components/loose-tooltip"
 import AdBanner from "@/components/ad-banner"
 import FAQ from "@/components/faq"
 import { treasuryData } from "@/lib/treasury-data"
@@ -105,7 +98,7 @@ export default function ROICalculatorPage() {
   useEffect(() => {
     try {
       const latestYear = treasuryData.latest_year
-      const latestData = treasuryData.data[latestYear]
+      const latestData = treasuryData.data[latestYear as keyof typeof treasuryData.data]
 
       setCurrentTreasuryRates({
         bills_3m: latestData.treasury_bills_3m,

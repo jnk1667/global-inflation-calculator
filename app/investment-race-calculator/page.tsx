@@ -49,14 +49,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}${PAGE_PATH}`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/og-investment-race-calculator.jpg`,
-        width: 1200,
-        height: 630,
-        alt: "Investment Race Calculator — Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -64,7 +57,7 @@ export const metadata: Metadata = {
     title: "Investment Race Calculator 2026 | Which Asset Beat Inflation?",
     description:
       "S&P 500 vs gold vs Bitcoin vs housing vs bonds. Compare real returns with official inflation data for 8 currencies.",
-    images: [`${siteUrl}/og-investment-race-calculator.jpg`],
+    
   },
   robots: {
     index: true,
@@ -142,7 +135,7 @@ export default function InvestmentRaceCalculatorRoute() {
       "A comprehensive multi-asset investment comparison calculator showing real, inflation-adjusted returns of S&P 500, gold, Bitcoin, housing, government bonds, and savings accounts. Uses official CPI data for 8 currencies covering 2000–2025.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-investment-race-calculator.jpg`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

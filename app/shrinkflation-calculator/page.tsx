@@ -14,14 +14,7 @@ export const metadata: Metadata = {
       "Reveal hidden price increases in smaller package sizes. Enter old vs new weight & price — instantly see the true inflation %, annual extra cost, and comparison to official food CPI. Multi-currency support.",
     url: "https://www.globalinflationcalculator.com/shrinkflation-calculator",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-shrinkflation-calculator.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Shrinkflation Calculator - Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
     type: "website",
   },
@@ -30,7 +23,7 @@ export const metadata: Metadata = {
     title: "Free Shrinkflation Calculator 2026 | Hidden Price Increases Revealed",
     description:
       "Calculate the true inflation hidden in smaller grocery packages. Compare to official food CPI across 8 currencies.",
-    images: ["https://www.globalinflationcalculator.com/og-shrinkflation-calculator.jpg"],
+    
   },
   alternates: {
     canonical: "https://www.globalinflationcalculator.com/shrinkflation-calculator",
@@ -176,7 +169,7 @@ export default function ShrinkflationCalculatorRoute() {
   "A comprehensive guide to understanding and calculating shrinkflation — the hidden inflation caused by manufacturers reducing package sizes while keeping or raising prices. Includes a free interactive calculator with official food CPI benchmarking across 8 currencies.",
   image: {
   "@type": "ImageObject",
-  url: `${siteUrl}/og-image.png`,
+  url: `${siteUrl}/opengraph-image`,
   width: 1200,
   height: 630,
   },

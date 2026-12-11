@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useCallback, useMemo, useEffect } from "react"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell } from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceLine, Cell } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import Link from "next/link"
 import { AlertTriangle, TrendingDown, Star, DollarSign, Info, BookOpen, ChevronRight } from "lucide-react"
 import FAQ from "@/components/faq"
@@ -14,6 +15,7 @@ interface FoodCpiData {
   foodInflation: Record<string, number>
   generalInflation: Record<string, number>
   foodCpiIndex: Record<string, number>
+  generalCpiIndex?: Record<string, number>
 }
 
 interface FaostatData {
@@ -43,6 +45,7 @@ type QualityUnit =
   | "count"       // item count (e.g. thread count, pieces in pack)
   | "minutes"     // service duration (e.g. 60-min massage → 50-min)
   | "grams"       // ingredient weight (e.g. meat content in ready meal)
+  | "ml"          // volume (e.g. drink size)
   | "custom"      // any user-defined unit
 
 const QUALITY_UNIT_LABELS: Record<QualityUnit, string> = {
@@ -51,6 +54,7 @@ const QUALITY_UNIT_LABELS: Record<QualityUnit, string> = {
   count:   "Count (e.g. thread count 400 → 280)",
   minutes: "Duration in minutes (e.g. 60-min service → 45-min)",
   grams:   "Ingredient weight in grams (e.g. 80g meat → 55g meat)",
+  ml:      "Volume in millilitres",
   custom:  "Custom unit",
 }
 
@@ -229,7 +233,7 @@ export default function SkimpflationCalculatorPage() {
     const ppy = parseInt(purchasesPerYear, 10)
 
     if (!oq || !nq || !op || !np || oq <= 0 || nq <= 0 || op <= 0 || np <= 0) return null
-    if (ny <= oy) return { yearError: true } as { yearError: boolean }
+    if (ny <= oy) return { yearError: true as const }
 
     // Quality-adjusted price: what you'd pay at old quality per unit
     // Effective inflation = how much more you pay per quality-unit
@@ -269,7 +273,7 @@ export default function SkimpflationCalculatorPage() {
     const excessOverFood = foodCpiOverPeriod !== null ? effectiveInflation - foodCpiOverPeriod : null
 
     return {
-      yearError: false,
+      yearError: false as const,
       effectiveInflation,
       priceOnlyInflation,
       qualityDegradation,
@@ -293,8 +297,8 @@ export default function SkimpflationCalculatorPage() {
   // ─── Chart data ────────────────────────────────────────────────────────────
 
   const chartData = useMemo(() => {
-    if (!results || (results as { yearError: boolean }).yearError) return []
-    const r = results as Exclude<typeof results, { yearError: boolean } | null>
+    if (!results || results.yearError) return []
+    const r = results
     const bars = [
       { name: "Effective\nSkimpflation", value: parseFloat(r.effectiveInflation.toFixed(1)), fill: "#d97706" },
       { name: "Price Only\nChange",      value: parseFloat(r.priceOnlyInflation.toFixed(1)), fill: "#f59e0b" },
@@ -538,14 +542,14 @@ export default function SkimpflationCalculatorPage() {
           </div>
         )
 
-        if ((results as { yearError: boolean }).yearError) return (
+        if (results.yearError) return (
           <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-200 dark:border-red-800 p-5 mb-6 flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-red-500 shrink-0" />
             <p className="text-sm text-red-700 dark:text-red-300">The &quot;Current&quot; year must be later than the &quot;Original&quot; year.</p>
           </div>
         )
 
-        const r        = results as Exclude<typeof results, { yearError: boolean } | null>
+        const r        = results
         const severity = getSeverity(r.effectiveInflation)
 
         return (

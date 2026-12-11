@@ -26,14 +26,7 @@ export const metadata: Metadata = {
       "Calculate retirement needs with lifestyle maintenance, crisis analysis, and healthcare cost projections. Compare generational retirement requirements.",
     url: "/retirement-calculator",
     type: "website",
-    images: [
-      {
-        url: "/placeholder.svg?height=630&width=1200&text=Retirement+Calculator",
-        width: 1200,
-        height: 630,
-        alt: "Comprehensive Retirement Planning Calculator",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",
@@ -88,7 +81,7 @@ export default function Page() {
       "Comprehensive retirement planning with lifestyle maintenance, crisis analysis, healthcare cost projections, and generational comparisons. Calculate retirement needs with inflation-adjusted projections.",
     image: {
       "@type": "ImageObject",
-      url: "https://www.globalinflationcalculator.com/og-image.png",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
     },

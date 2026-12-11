@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useCallback, useMemo, useEffect } from "react"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell } from "recharts"
+import { useState, useCallback, useMemo, useEffect, type JSX } from "react"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceLine, Cell } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import Link from "next/link"
 import { AlertTriangle, TrendingUp, Package, DollarSign, Info, ChevronDown, ChevronUp, BookOpen } from "lucide-react"
 import FAQ from "@/components/faq"
@@ -14,6 +15,7 @@ interface FoodCpiData {
   foodInflation: Record<string, number>
   generalInflation: Record<string, number>
   foodCpiIndex: Record<string, number>
+  generalCpiIndex?: Record<string, number>
 }
 
 interface FaostatData {
@@ -128,7 +130,7 @@ export default function ShrinkflationCalculatorPage() {
     const ppy = parseInt(purchasesPerYear, 10)
 
     if (!ow || !nw || !op || !np || ow <= 0 || nw <= 0 || op <= 0 || np <= 0) return null
-    if (ny <= oy) return { yearError: true } as { yearError: boolean }
+    if (ny <= oy) return { yearError: true as const }
 
     const oldPricePerUnit = op / ow
     const newPricePerUnit = np / nw
@@ -158,8 +160,8 @@ export default function ShrinkflationCalculatorPage() {
         if (startIdx && endIdx) {
           foodCpiOverPeriod = ((endIdx / startIdx) - 1) * 100
         }
-        const gStartIdx = countryData.generalCpiIndex[String(oy)]
-        const gEndIdx   = countryData.generalCpiIndex[String(ny)]
+        const gStartIdx = countryData.generalCpiIndex?.[String(oy)]
+        const gEndIdx   = countryData.generalCpiIndex?.[String(ny)]
         if (gStartIdx && gEndIdx) {
           generalCpiOverPeriod = ((gEndIdx / gStartIdx) - 1) * 100
         }
@@ -169,7 +171,7 @@ export default function ShrinkflationCalculatorPage() {
     const excessOverFood = foodCpiOverPeriod !== null ? effectiveInflation - foodCpiOverPeriod : null
 
     return {
-      yearError: false,
+      yearError: false as const,
       effectiveInflation,
       priceOnlyInflation,
       sizeReduction,

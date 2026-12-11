@@ -19,13 +19,13 @@ export interface InflationMeasureData {
 }
 
 export interface MeasureWeights {
-  cpi: number
-  core_cpi: number
+  cpi?: number
+  core_cpi?: number
   chained_cpi?: number
   pce?: number
   core_pce?: number
-  ppi: number
-  gdp_deflator: number
+  ppi?: number
+  gdp_deflator?: number
   [key: string]: number | undefined
 }
 

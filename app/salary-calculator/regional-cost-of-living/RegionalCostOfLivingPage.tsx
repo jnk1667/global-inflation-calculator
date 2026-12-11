@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo, lazy, Suspense } from "react"
+import { useState, useEffect, useMemo, lazy, Suspense, type JSX } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,7 +21,6 @@ import Link from "next/link"
 import AdBanner from "@/components/ad-banner"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
-import type { JSX } from "react/jsx-runtime"
 
 const FAQ = lazy(() => import("@/components/faq"))
 

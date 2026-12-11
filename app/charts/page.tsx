@@ -35,21 +35,14 @@ export const metadata: Metadata = {
     url: "https://www.globalinflationcalculator.com/charts",
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: "https://www.globalinflationcalculator.com/og-charts.png",
-        width: 1200,
-        height: 630,
-        alt: "Historical Inflation Charts — Inflation Rate by Year for USD, GBP, EUR and more",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",
     title: "Inflation Charts | Historical Inflation Rate by Year — 8 Currencies",
     description:
       "Interactive historical inflation charts for USD, GBP, EUR and more. Inflation rate by year from 1913 to 2026.",
-    images: ["https://www.globalinflationcalculator.com/og-charts.png"],
+    
   },
   robots: {
     index: true,
@@ -116,7 +109,7 @@ export default function Page() {
       "Interactive inflation charts and analytics across 8 currencies from 1913-2025. Visualize purchasing power erosion, currency stability, healthcare inflation, and historical trends.",
     image: {
       "@type": "ImageObject",
-      url: "https://www.globalinflationcalculator.com/og-charts.png",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
     },

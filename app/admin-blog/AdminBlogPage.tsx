@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,7 +23,6 @@ interface BlogContent {
 function getAdminHeaders(): HeadersInit {
   return {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${process.env.NEXT_PUBLIC_ADMIN_SECRET ?? ""}`,
   }
 }
 
@@ -47,15 +46,48 @@ export default function AdminBlogPage() {
 
   const [keywordInput, setKeywordInput] = useState("")
 
-  // Authentication
-  const handleLogin = () => {
-    const envPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD
-    if (password && envPassword && password === envPassword) {
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      try {
+        const response = await fetch("/api/admin/session")
+        const body = (await response.json()) as { authenticated?: boolean }
+        if (!cancelled && body.authenticated) {
+          setIsAuthenticated(true)
+          void loadPosts()
+        }
+      } catch {
+        // Stay on the login form when the session check cannot run.
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleLogin = async () => {
+    setError("")
+    if (!password) {
+      setError("Enter the admin password.")
+      return
+    }
+
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      })
+      if (!response.ok) {
+        setError("Invalid password. Please check your credentials.")
+        return
+      }
+      setPassword("")
       setIsAuthenticated(true)
-      setError("")
-      loadPosts()
-    } else {
-      setError("Invalid password. Please check your credentials.")
+      void loadPosts()
+    } catch {
+      setError("Could not sign in. Try again.")
     }
   }
 
@@ -453,7 +485,7 @@ export default function AdminBlogPage() {
                 <div className="space-y-2">
                   <Label>Meta Description</Label>
                   <Textarea
-                    value={newPost.meta_description}
+                    value={newPost.meta_description ?? ""}
                     onChange={(e) => setNewPost({ ...newPost, meta_description: e.target.value })}
                     rows={2}
                     placeholder="SEO meta description..."

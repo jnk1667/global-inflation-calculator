@@ -48,7 +48,7 @@ const articleSchema = {
     "Calculate your personal lifestyle inflation rate. See how much of your income growth has gone to lifestyle creep vs real price inflation, with category breakdowns across 8 currencies.",
   image: {
     "@type": "ImageObject",
-    url: `${siteUrl}/og-image.png`,
+    url: `${siteUrl}/opengraph-image`,
     width: 1200,
     height: 630,
   },
@@ -332,21 +332,14 @@ export const metadata: Metadata = {
     siteName: "Global Inflation Calculator",
     type: "website",
     locale: "en_US",
-    images: [
-      {
-        url: `${siteUrl}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "Lifestyle Inflation Calculator — Track Creep & Real Costs",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",
     title: "Lifestyle Inflation Calculator — Track Creep & Real Costs",
     description:
       "See exactly how much of your income growth is going to lifestyle creep vs real price inflation. Free, with category breakdowns and projections.",
-    images: [`${siteUrl}/og-image.png`],
+    
   },
   robots: {
     index: true,

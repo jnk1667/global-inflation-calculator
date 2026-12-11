@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useMemo, useEffect } from "react"
+import { type JSX,  useState, useCallback, useMemo, useEffect } from "react"
 import {
   PlusCircle,
   Trash2,

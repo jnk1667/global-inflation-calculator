@@ -47,14 +47,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}${PAGE_PATH}`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/og-sneakflation-calculator.jpg`,
-        width: 1200,
-        height: 630,
-        alt: "Sneakflation Calculator — Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -62,7 +55,7 @@ export const metadata: Metadata = {
     title: "Free Sneakflation Calculator 2026 | Hidden Fees Exposed",
     description:
       "Track every airline fee, bank charge, streaming price hike, gym surcharge, and removed perk. See your true annual fee burden across 8 currencies.",
-    images: [`${siteUrl}/og-sneakflation-calculator.jpg`],
+    
   },
   robots: {
     index: true,
@@ -265,7 +258,7 @@ export default function SneakflationCalculatorRoute() {
   "A comprehensive guide to understanding and calculating sneakflation — the hidden inflation caused by companies adding new fees, raising existing ones, or quietly removing previously included benefits while keeping the headline price unchanged. Includes a free interactive multi-row fee tracker for 8 currencies with annual totals, historical estimates, and 5-year projections.",
   image: {
   "@type": "ImageObject",
-  url: `${siteUrl}/og-image.png`,
+  url: `${siteUrl}/opengraph-image`,
   width: 1200,
   height: 630,
   },

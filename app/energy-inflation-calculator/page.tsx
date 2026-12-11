@@ -44,14 +44,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}${PAGE_PATH}`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/og-energy-inflation-calculator.jpg`,
-        width: 1200,
-        height: 630,
-        alt: "Energy Inflation Calculator — Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -59,7 +52,7 @@ export const metadata: Metadata = {
     title: "Energy Inflation Calculator 2026 | Electricity & Fuel Price Rise",
     description:
       "Compare electricity, petrol, and fuel price inflation to general CPI. 8 currencies, 2000–2025 data.",
-    images: [`${siteUrl}/og-energy-inflation-calculator.jpg`],
+    
   },
   robots: {
     index: true,
@@ -137,7 +130,7 @@ export default function EnergyInflationCalculatorRoute() {
       "A comprehensive energy price inflation calculator showing how electricity, petrol, and fuel prices have risen compared to general CPI across 8 currencies from 2000 to 2025. Uses official data from EIA, ONS, Eurostat, METI, ABS, and other national statistics agencies.",
     image: {
       "@type": "ImageObject",
-      url: `${siteUrl}/og-energy-inflation-calculator.jpg`,
+      url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },

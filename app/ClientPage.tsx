@@ -22,6 +22,7 @@ import {
   getMeasureDescription,
   getDataQualityScore,
 } from "@/lib/inflation-measures"
+import { coverageEnd, coverageStart, dataLastUpdatedDateLabel, dataLastUpdatedLabel } from "@/lib/data-coverage"
 
 // Lazy load heavy components for better performance
 const SimpleLineChart = lazy(() => import("@/components/simple-line-chart"))
@@ -1011,7 +1012,7 @@ export default function ClientPage() {
             "@type": "WebApplication",
             name: "Global Inflation Calculator",
             description:
-              "Calculate historical inflation and purchasing power across multiple currencies from 1913 to present",
+              `Calculate historical inflation and purchasing power across multiple currencies from ${coverageStart} to ${coverageEnd}`,
             url: siteUrl,
             applicationCategory: "FinanceApplication",
             operatingSystem: "Web Browser",
@@ -1030,7 +1031,7 @@ export default function ClientPage() {
               availability: "https://schema.org/InStock",
             },
             featureList: [
-              "Historical inflation calculation from 1913-2025",
+              `Historical inflation calculation from ${coverageStart}-${coverageEnd}`,
               "Multi-currency support (USD, GBP, EUR, CAD, AUD, CHF, JPY, NZD)",
               "Purchasing power comparison",
               "Interactive charts and visualizations",
@@ -1114,7 +1115,7 @@ export default function ClientPage() {
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
               Calculate how inflation affects your money over time across different currencies. See real purchasing
-              power changes from 1913 to {currentYear}.
+              power changes from {coverageStart} to {coverageEnd}.
             </p>
           </div>
 
@@ -1284,7 +1285,7 @@ export default function ClientPage() {
                         {/* Info text */}
                         <div className="text-center text-[10px] text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-gray-800 p-1.5 rounded mt-2">
                           💡 Drag the slider or tap the year buttons above • Data available from {minYear} to{" "}
-                          {currentYear} • Updated February 2026
+                          {currentCurrencyData?.endYear ?? coverageEnd} • Updated {dataLastUpdatedLabel}
                         </div>
                       </div>
                     </CardContent>
@@ -1657,8 +1658,8 @@ export default function ClientPage() {
                             <div className="border-l-4 border-green-500 pl-4">
                               <h4 className="font-semibold text-gray-900 dark:text-white">Core CPI - Weight: 20%</h4>
                               <p className="text-sm text-gray-700 dark:text-gray-200">
-                                CPI excluding volatile food and energy prices. Calculated as: Core CPI = CPI - (Food
-                                Component + Energy Component)
+                                Core CPI is a separate price index that excludes food and energy. Those categories are
+                                left out of the basket. It is not headline CPI minus the food and energy components.
                               </p>
                             </div>
 
@@ -1946,7 +1947,8 @@ export default function ClientPage() {
               <div>
                 <h3 className="text-xl font-semibold mb-4">Global Inflation Calculator</h3>
                 <p className="text-gray-300 dark:text-gray-50 mb-6">
-                  Track inflation across major world currencies with historical data from 1913 to {currentYear}.
+                  Track inflation across major world currencies with historical data from {coverageStart} to{" "}
+                  {coverageEnd}.
                 </p>
                 <div className="flex gap-4 mb-8">
                   <a
@@ -2178,7 +2180,9 @@ export default function ClientPage() {
                     </Link>
                   </li>
                 </ul>
-                <p className="text-sm text-gray-400 dark:text-gray-600 mt-4">Last Updated: February 2026</p>
+                <p className="text-sm text-gray-400 dark:text-gray-600 mt-4">
+                  Last Updated: {dataLastUpdatedDateLabel}
+                </p>
               </div>
             </div>
             <div className="border-t border-gray-700 dark:border-gray-600 mt-8 pt-8 text-center text-gray-400 dark:text-gray-500">

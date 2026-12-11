@@ -1,17 +1,8 @@
 "use client"
 
-import { useState, useMemo, useEffect, useCallback } from "react"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-  Legend,
-} from "recharts"
+import { type JSX,  useState, useMemo, useEffect, useCallback } from "react"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceLine, Legend } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import Link from "next/link"
 import {
   TrendingUp,

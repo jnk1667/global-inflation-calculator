@@ -52,7 +52,7 @@ export default function AboutClientPage() {
       })
 
       if (data) {
-        setAboutContent(data)
+        setAboutContent(data as AboutContent[])
       }
     } catch (error) {
       console.error("Failed to load about content:", error)

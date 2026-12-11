@@ -45,7 +45,7 @@ const articleSchema = {
     "Calculate your real net worth with inflation adjustment across 8 major global currencies. Track assets and liabilities, see purchasing power erosion over time, and project future wealth.",
   image: {
     "@type": "ImageObject",
-    url: "https://www.globalinflationcalculator.com/og-image.png",
+    url: "https://www.globalinflationcalculator.com/opengraph-image",
     width: 1200,
     height: 630,
   },
@@ -271,14 +271,7 @@ export const metadata: Metadata = {
       "Track assets and liabilities across 8 currencies. See your real net worth after inflation and project future wealth with growth rate scenarios.",
     url: "/global-net-worth-calculator",
     type: "website",
-    images: [
-      {
-        url: "/placeholder.svg?height=630&width=1200&text=Global+Net+Worth+Calculator",
-        width: 1200,
-        height: 630,
-        alt: "Global Net Worth Calculator — Inflation-Adjusted Wealth Tracker",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",

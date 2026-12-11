@@ -66,23 +66,26 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
 
     for (const pattern of patterns) {
       const regex = new RegExp(pattern.regex)
-      let match
+      let match: RegExpExecArray | null = regex.exec(text)
 
-      while ((match = regex.exec(text)) !== null) {
+      while (match) {
+        const current = match
         // Skip if this match overlaps with an existing match
         const overlaps = matches.some(
           (m) =>
-            (match.index >= m.start && match.index < m.end) || (regex.lastIndex > m.start && regex.lastIndex <= m.end),
+            (current.index >= m.start && current.index < m.end) ||
+            (regex.lastIndex > m.start && regex.lastIndex <= m.end),
         )
 
         if (!overlaps) {
           matches.push({
-            start: match.index,
+            start: current.index,
             end: regex.lastIndex,
-            content: match[1],
+            content: current[1],
             tag: pattern.tag,
           })
         }
+        match = regex.exec(text)
       }
     }
 

@@ -1,12 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { type JSX,  useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Area, AreaChart } from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer, Area, AreaChart } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import { TrendingUp, DollarSign, Calculator, AlertCircle, Info, BookOpen } from "lucide-react"
 import FAQ from "@/components/faq"
 import { treasuryData } from "@/lib/treasury-data"
@@ -176,8 +177,6 @@ export default function GlobalCompoundInterestPage() {
     const inflationRateDecimal = inflationRate / 100
 
     const dataPoints: ChartDataPoint[] = []
-    let currentValue = principal
-    let totalContributions = principal
 
     // Calculate for each year
     for (let year = 0; year <= years; year++) {

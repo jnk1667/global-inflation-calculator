@@ -1103,7 +1103,11 @@ In today's economic landscape, understanding how inflation affects your salary i
       }
 
       setResult(calculationResult)
-      trackEvent("salary_calculation", "calculator", `${currency}_${fromYearValue}_${toYearValue}`, salaryValue)
+      trackEvent("salary_calculation", {
+        category: "calculator",
+        label: `${currency}_${fromYearValue}_${toYearValue}`,
+        value: salaryValue,
+      })
     } catch (err: any) {
       setError(err.message)
     } finally {

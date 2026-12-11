@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
-
-const getServerClient = () =>
-  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+import { getServiceClient } from "@/lib/supabase"
 
 export async function GET() {
   try {
-    const supabase = getServerClient()
+    const supabase = getServiceClient()
     const { data, error } = await supabase
       .from("seo_content")
       .select("content")
@@ -126,7 +123,7 @@ Use our calculator to explore how different investment strategies, contribution 
       )
     }
 
-    return NextResponse.json({ content: data.content }, { status: 200 })
+    return NextResponse.json({ content: data?.content ?? "" }, { status: 200 })
   } catch (error) {
     console.error("Error in blog API:", error)
     return NextResponse.json({ content: "" }, { status: 500 })

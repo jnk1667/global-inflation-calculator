@@ -44,14 +44,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}${PAGE_PATH}`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/og-skimpflation-calculator.jpg`,
-        width: 1200,
-        height: 630,
-        alt: "Skimpflation Calculator — Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -59,7 +52,7 @@ export const metadata: Metadata = {
     title: "Free Skimpflation Calculator 2026 | Hidden Quality Cuts Revealed",
     description:
       "Calculate the true inflation from declining product quality. Compare quality-adjusted price changes to official CPI. 8 currencies, 2000–2025 data.",
-    images: [`${siteUrl}/og-skimpflation-calculator.jpg`],
+    
   },
   robots: {
     index: true,
@@ -157,7 +150,7 @@ export default function SkimpflationCalculatorRoute() {
   "A comprehensive guide to understanding and calculating skimpflation — the hidden inflation caused by companies reducing the quality of products and services while keeping or raising prices. Includes a free interactive calculator with official food CPI benchmarking across 8 currencies.",
   image: {
   "@type": "ImageObject",
-  url: `${siteUrl}/og-image.png`,
+  url: `${siteUrl}/opengraph-image`,
   width: 1200,
   height: 630,
   },

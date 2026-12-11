@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { getSiteUrl } from "@/lib/site-url"
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -17,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
           "Applebot-Extended",  // Apple Intelligence/Siri - users ask questions
         ],
         allow: "/",
-        disallow: ["/admin-manage-content/", "/api/"],
+        disallow: ["/admin-manage-content/", "/admin-blog/", "/api/"],
       },
       {
         // Block AI training/scraping crawlers (no user benefit, just consume resources)
@@ -54,9 +55,9 @@ export default function robots(): MetadataRoute.Robots {
         // All other bots
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin-manage-content/", "/api/"],
+        disallow: ["/admin-manage-content/", "/admin-blog/", "/api/"],
       },
     ],
-    sitemap: "https://www.globalinflationcalculator.com/sitemap.xml",
+    sitemap: `${getSiteUrl()}/sitemap.xml`,
   }
 }

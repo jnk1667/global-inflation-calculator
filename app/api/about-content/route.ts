@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
 import { requireAdminAuth } from "@/lib/admin-auth"
-
-const getServerClient = () =>
-  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+import { getServiceClient } from "@/lib/supabase"
 
 // GET - public, used by the about page
 export async function GET() {
   try {
-    const supabase = getServerClient()
+    const supabase = getServiceClient()
     const { data, error } = await supabase.from("about_content").select("*").order("section")
     if (error) throw error
     return NextResponse.json({ success: true, data }, {
@@ -36,7 +33,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ success: false, error: "id and section are required" }, { status: 400 })
     }
 
-    const supabase = getServerClient()
+    const supabase = getServiceClient()
     const { data, error } = await supabase
       .from("about_content")
       .upsert({
