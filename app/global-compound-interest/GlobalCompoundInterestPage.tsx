@@ -13,6 +13,7 @@ import FAQ from "@/components/faq"
 import { treasuryData } from "@/lib/treasury-data"
 import Link from "next/link"
 import { supabase } from "@/lib/supabase"
+import { CPI_CODES, currencyFreshness, dataThroughLine, inflationRateNumber } from "@/lib/data-coverage"
 import { getCachedContent } from "@/lib/cached-content"
 
 // Currency symbols and names
@@ -37,16 +38,15 @@ const investmentStrategies = {
   custom: { name: "Custom Rate", rate: 7.0, risk: "Variable" },
 }
 
-// Default inflation rates by currency (February 2026)
 const defaultInflationRates = {
-  USD: 2.8,
-  GBP: 3.5,
-  EUR: 2.5,
-  CAD: 3.0,
-  AUD: 3.5,
-  CHF: 1.5,
-  JPY: 1.0,
-  NZD: 2.5,
+  USD: inflationRateNumber("USD"),
+  GBP: inflationRateNumber("GBP"),
+  EUR: inflationRateNumber("EUR"),
+  CAD: inflationRateNumber("CAD"),
+  AUD: inflationRateNumber("AUD"),
+  CHF: inflationRateNumber("CHF"),
+  JPY: inflationRateNumber("JPY"),
+  NZD: inflationRateNumber("NZD"),
 }
 
 interface CalculatorData {
@@ -75,7 +75,7 @@ export default function GlobalCompoundInterestPage() {
     years: 20,
     currency: "USD",
     investmentStrategy: "custom",
-    inflationRate: 2.8,
+    inflationRate: inflationRateNumber("USD"),
   })
 
   const [blogContent, setBlogContent] = useState("")
@@ -362,7 +362,7 @@ export default function GlobalCompoundInterestPage() {
                   onChange={(e) => setData({ ...data, inflationRate: Number(e.target.value) })}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Current {data.currency} inflation: {formatPercent(inflationRates[data.currency])} (Feb 2026)
+                  Current {data.currency} inflation: {formatPercent(inflationRates[data.currency])} ({currencyFreshness(data.currency)?.latestPeriod})
                 </p>
               </div>
             </CardContent>
@@ -529,8 +529,8 @@ export default function GlobalCompoundInterestPage() {
                 what matters for long-term wealth building.
               </p>
               <p className="text-sm text-muted-foreground">
-                Example: With 7% nominal returns and 2.8% inflation, your real return is only ~4.2%. Over 20 years,
-                $100,000 grows to $387,000 nominally, but only $235,000 in today's purchasing power.
+                Example: With 7% nominal returns and {inflationRateNumber("USD")}% US inflation, the simple real gap is{" "}
+                {(7 - inflationRateNumber("USD")).toFixed(1)} percentage points. {dataThroughLine("USD")}
               </p>
             </CardContent>
           </Card>
@@ -541,15 +541,16 @@ export default function GlobalCompoundInterestPage() {
             </CardHeader>
             <CardContent className="prose dark:prose-invert max-w-none">
               <p>
-                Different currencies experience different inflation rates. As of February 2026:
+                Different currencies experience different inflation rates. Latest official 12-month rates:
               </p>
               <ul className="text-sm space-y-1">
-                <li>JPY (Japan): 1.0% inflation - Best purchasing power preservation</li>
-                <li>CHF (Switzerland): 1.5% - Very stable, low erosion</li>
-                <li>EUR (Eurozone): 2.5% - Moderate inflation</li>
-                <li>USD (United States): 2.8% - Current inflation rate</li>
-                <li>GBP (UK) & AUD (Australia): 3.5% - Higher erosion</li>
+                {CPI_CODES.map((code) => (
+                  <li key={code}>
+                    {code}: {currencyFreshness(code)?.annualRate} ({currencyFreshness(code)?.latestPeriod})
+                  </li>
+                ))}
               </ul>
+              <p className="text-sm">{dataThroughLine(data.currency)}</p>
               <p className="text-sm text-muted-foreground">
                 Our calculator uses official BLS and central bank data to show accurate real returns across all 8
                 currencies.

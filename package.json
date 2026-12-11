@@ -7,6 +7,7 @@
     "dev": "next dev",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "data:update": "node scripts/update-cpi-data.mjs",
     "start": "next start"
   },
   "dependencies": {

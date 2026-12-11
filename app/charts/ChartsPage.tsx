@@ -12,6 +12,7 @@ import CurrencyComparisonChart from "@/components/currency-comparison-chart"
 import FAQ from "@/components/faq"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import Link from "next/link"
+import { CPI_CODES, dataThroughLine } from "@/lib/data-coverage"
 
 interface EnergyInflationData {
   year: number
@@ -2723,7 +2724,7 @@ export default function ChartsPage() {
                 All charts are based on official government data sources. Charts are screenshot-ready and shareable.
               </p>
               <p className="text-xs text-slate-500 mt-2">
-                Data last updated: December 2025 | © 2025 Global Inflation Calculator
+                {CPI_CODES.map((code) => dataThroughLine(code)).join(" ")}
                 {/* </CHANGE> */}
               </p>
             </div>

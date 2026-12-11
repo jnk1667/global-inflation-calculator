@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo, lazy, Suspense, type JSX } from "react"
+import { dataLastUpdatedDateLabel } from "@/lib/data-coverage"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -988,7 +989,7 @@ Making informed decisions about where to live requires comprehensive understandi
           </div>
           <div className="mt-8 pt-8 border-t border-gray-700 text-center text-gray-400 text-sm">
             <p>© {currentYear} Global Inflation Calculator. Educational purposes only.</p>
-            <p className="mt-2">Last Updated: January {currentYear}</p>
+            <p className="mt-2">Last updated: {dataLastUpdatedDateLabel}</p>
           </div>
         </div>
       </footer>

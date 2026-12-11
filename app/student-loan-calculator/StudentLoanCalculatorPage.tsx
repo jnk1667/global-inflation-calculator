@@ -16,6 +16,7 @@ import { calculateConsensusInflation } from "@/lib/inflation-measures"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
 import { getCachedContent } from "@/lib/cached-content"
+import { dataThroughLine } from "@/lib/data-coverage"
 
 interface SalaryData {
   [key: string]: {
@@ -285,6 +286,7 @@ export default function StudentLoanCalculatorPage() {
                     <Switch id="advancedMode" checked={advancedMode} onCheckedChange={setAdvancedMode} />
                   </div>
 
+                  <p className="text-sm text-gray-600 dark:text-gray-300">{dataThroughLine("USD")}</p>
                   <Button onClick={calculateLoan} className="w-full" size="lg" disabled={loadingInflation}>
                     {loadingInflation ? "Calculating..." : "Calculate Payment"}
                   </Button>

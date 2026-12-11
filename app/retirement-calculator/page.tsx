@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { JsonLd } from "@/components/json-ld"
 import RetirementCalculatorPage from "./RetirementCalculatorPage"
+import { currencyFreshness, inflationRatePhrase } from "@/lib/data-coverage"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -111,7 +112,7 @@ export default function Page() {
     "@type": "Dataset",
     name: "Retirement Planning and Healthcare Cost Dataset",
     description:
-      "Comprehensive dataset combining U.S. inflation rates (2.8% as of February 2026), healthcare cost inflation (81% higher than general inflation at 5.1%), Social Security projections, life expectancy data, and Treasury savings rates (3.67% HYSA, 4.03% I-Bonds) for complete retirement planning analysis.",
+      `Comprehensive dataset combining U.S. inflation (${currencyFreshness("USD")?.annualRate} as of ${currencyFreshness("USD")?.latestPeriod}), healthcare cost inflation, Social Security projections, life expectancy data, and Treasury savings rates for complete retirement planning analysis.`,
     url: "https://globalinflationcalculator.com/retirement-calculator",
     creator: {
       "@type": "Organization",
@@ -137,7 +138,7 @@ export default function Page() {
         "@type": "Dataset",
         name: "Bureau of Labor Statistics Consumer Price Index",
         description:
-          "Official U.S. inflation data showing 2.8% annual rate as of February 2026, used to calculate inflation-adjusted retirement income needs, ensuring purchasing power is maintained across 25-30 year retirement periods.",
+          `Official U.S. inflation data showing a ${currencyFreshness("USD")?.annualRate} 12-month rate as of ${currencyFreshness("USD")?.latestPeriod}, used to calculate inflation-adjusted retirement income needs.`,
         url: "https://www.bls.gov/cpi/",
         creator: {
           "@type": "Organization",

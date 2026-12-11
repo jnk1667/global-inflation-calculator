@@ -2,130 +2,585 @@
   "currency": "USD",
   "measure": "cpi",
   "source": "US Bureau of Labor Statistics",
-  "last_updated": "2026-04-29T00:00:00Z",
+  "last_updated": "2026-12-11T15:25:05.899Z",
   "earliest_year": "1913",
   "latest_year": "2026",
   "total_years": 114,
   "data": {
-    "1913": { "index_value": 100.0, "inflation_factor": 1.0, "year_over_year_change": 0.0 },
-    "1914": { "index_value": 101.0, "inflation_factor": 1.01, "year_over_year_change": 1.0 },
-    "1915": { "index_value": 102.0, "inflation_factor": 1.02, "year_over_year_change": 0.99 },
-    "1916": { "index_value": 108.0, "inflation_factor": 1.08, "year_over_year_change": 5.88 },
-    "1917": { "index_value": 127.0, "inflation_factor": 1.27, "year_over_year_change": 17.59 },
-    "1918": { "index_value": 151.0, "inflation_factor": 1.51, "year_over_year_change": 18.9 },
-    "1919": { "index_value": 174.0, "inflation_factor": 1.74, "year_over_year_change": 15.23 },
-    "1920": { "index_value": 202.0, "inflation_factor": 2.02, "year_over_year_change": 16.09 },
-    "1921": { "index_value": 180.0, "inflation_factor": 1.8, "year_over_year_change": -10.89 },
-    "1922": { "index_value": 169.0, "inflation_factor": 1.69, "year_over_year_change": -6.11 },
-    "1923": { "index_value": 171.0, "inflation_factor": 1.71, "year_over_year_change": 1.18 },
-    "1924": { "index_value": 171.0, "inflation_factor": 1.71, "year_over_year_change": 0.0 },
-    "1925": { "index_value": 178.0, "inflation_factor": 1.78, "year_over_year_change": 4.09 },
-    "1926": { "index_value": 179.0, "inflation_factor": 1.79, "year_over_year_change": 0.56 },
-    "1927": { "index_value": 176.0, "inflation_factor": 1.76, "year_over_year_change": -1.68 },
-    "1928": { "index_value": 173.0, "inflation_factor": 1.73, "year_over_year_change": -1.7 },
-    "1929": { "index_value": 173.0, "inflation_factor": 1.73, "year_over_year_change": 0.0 },
-    "1930": { "index_value": 169.0, "inflation_factor": 1.69, "year_over_year_change": -2.31 },
-    "1931": { "index_value": 154.0, "inflation_factor": 1.54, "year_over_year_change": -8.88 },
-    "1932": { "index_value": 138.0, "inflation_factor": 1.38, "year_over_year_change": -10.39 },
-    "1933": { "index_value": 130.0, "inflation_factor": 1.3, "year_over_year_change": -5.8 },
-    "1934": { "index_value": 135.0, "inflation_factor": 1.35, "year_over_year_change": 3.85 },
-    "1935": { "index_value": 137.0, "inflation_factor": 1.37, "year_over_year_change": 1.48 },
-    "1936": { "index_value": 139.0, "inflation_factor": 1.39, "year_over_year_change": 1.46 },
-    "1937": { "index_value": 144.0, "inflation_factor": 1.44, "year_over_year_change": 3.6 },
-    "1938": { "index_value": 140.0, "inflation_factor": 1.4, "year_over_year_change": -2.78 },
-    "1939": { "index_value": 139.0, "inflation_factor": 1.39, "year_over_year_change": -0.71 },
-    "1940": { "index_value": 141.0, "inflation_factor": 1.41, "year_over_year_change": 1.44 },
-    "1941": { "index_value": 147.0, "inflation_factor": 1.47, "year_over_year_change": 4.26 },
-    "1942": { "index_value": 161.0, "inflation_factor": 1.61, "year_over_year_change": 9.52 },
-    "1943": { "index_value": 167.0, "inflation_factor": 1.67, "year_over_year_change": 3.73 },
-    "1944": { "index_value": 169.0, "inflation_factor": 1.69, "year_over_year_change": 1.2 },
-    "1945": { "index_value": 173.0, "inflation_factor": 1.73, "year_over_year_change": 2.37 },
-    "1946": { "index_value": 183.0, "inflation_factor": 1.83, "year_over_year_change": 5.78 },
-    "1947": { "index_value": 201.0, "inflation_factor": 2.01, "year_over_year_change": 9.84 },
-    "1948": { "index_value": 217.0, "inflation_factor": 2.17, "year_over_year_change": 7.96 },
-    "1949": { "index_value": 213.0, "inflation_factor": 2.13, "year_over_year_change": -1.84 },
-    "1950": { "index_value": 243.0, "inflation_factor": 2.43, "year_over_year_change": 14.08 },
-    "1951": { "index_value": 262.0, "inflation_factor": 2.62, "year_over_year_change": 7.82 },
-    "1952": { "index_value": 265.0, "inflation_factor": 2.65, "year_over_year_change": 1.15 },
-    "1953": { "index_value": 266.0, "inflation_factor": 2.66, "year_over_year_change": 0.38 },
-    "1954": { "index_value": 267.0, "inflation_factor": 2.67, "year_over_year_change": 0.38 },
-    "1955": { "index_value": 267.0, "inflation_factor": 2.67, "year_over_year_change": 0.0 },
-    "1956": { "index_value": 269.0, "inflation_factor": 2.69, "year_over_year_change": 0.75 },
-    "1957": { "index_value": 276.0, "inflation_factor": 2.76, "year_over_year_change": 2.6 },
-    "1958": { "index_value": 283.0, "inflation_factor": 2.83, "year_over_year_change": 2.54 },
-    "1959": { "index_value": 285.0, "inflation_factor": 2.85, "year_over_year_change": 0.71 },
-    "1960": { "index_value": 299.0, "inflation_factor": 2.99, "year_over_year_change": 4.91 },
-    "1961": { "index_value": 302.0, "inflation_factor": 3.02, "year_over_year_change": 1.0 },
-    "1962": { "index_value": 305.0, "inflation_factor": 3.05, "year_over_year_change": 0.99 },
-    "1963": { "index_value": 308.0, "inflation_factor": 3.08, "year_over_year_change": 0.98 },
-    "1964": { "index_value": 312.0, "inflation_factor": 3.12, "year_over_year_change": 1.3 },
-    "1965": { "index_value": 316.0, "inflation_factor": 3.16, "year_over_year_change": 1.28 },
-    "1966": { "index_value": 325.0, "inflation_factor": 3.25, "year_over_year_change": 2.85 },
-    "1967": { "index_value": 334.0, "inflation_factor": 3.34, "year_over_year_change": 2.77 },
-    "1968": { "index_value": 348.0, "inflation_factor": 3.48, "year_over_year_change": 4.19 },
-    "1969": { "index_value": 367.0, "inflation_factor": 3.67, "year_over_year_change": 5.46 },
-    "1970": { "index_value": 392.0, "inflation_factor": 3.92, "year_over_year_change": 6.81 },
-    "1971": { "index_value": 409.0, "inflation_factor": 4.09, "year_over_year_change": 4.34 },
-    "1972": { "index_value": 422.0, "inflation_factor": 4.22, "year_over_year_change": 3.18 },
-    "1973": { "index_value": 449.0, "inflation_factor": 4.49, "year_over_year_change": 6.4 },
-    "1974": { "index_value": 499.0, "inflation_factor": 4.99, "year_over_year_change": 11.13 },
-    "1975": { "index_value": 545.0, "inflation_factor": 5.45, "year_over_year_change": 9.22 },
-    "1976": { "index_value": 576.0, "inflation_factor": 5.76, "year_over_year_change": 5.69 },
-    "1977": { "index_value": 614.0, "inflation_factor": 6.14, "year_over_year_change": 6.6 },
-    "1978": { "index_value": 660.0, "inflation_factor": 6.6, "year_over_year_change": 7.49 },
-    "1979": { "index_value": 735.0, "inflation_factor": 7.35, "year_over_year_change": 11.36 },
-    "1980": { "index_value": 832.0, "inflation_factor": 8.32, "year_over_year_change": 13.2 },
-    "1981": { "index_value": 917.0, "inflation_factor": 9.17, "year_over_year_change": 10.22 },
-    "1982": { "index_value": 973.0, "inflation_factor": 9.73, "year_over_year_change": 6.11 },
-    "1983": { "index_value": 1006.0, "inflation_factor": 10.06, "year_over_year_change": 3.39 },
-    "1984": { "index_value": 1049.0, "inflation_factor": 10.49, "year_over_year_change": 4.27 },
-    "1985": { "index_value": 1087.0, "inflation_factor": 10.87, "year_over_year_change": 3.62 },
-    "1986": { "index_value": 1106.0, "inflation_factor": 11.06, "year_over_year_change": 1.75 },
-    "1987": { "index_value": 1149.0, "inflation_factor": 11.49, "year_over_year_change": 3.89 },
-    "1988": { "index_value": 1196.0, "inflation_factor": 11.96, "year_over_year_change": 4.09 },
-    "1989": { "index_value": 1250.0, "inflation_factor": 12.5, "year_over_year_change": 4.51 },
-    "1990": { "index_value": 1320.0, "inflation_factor": 13.2, "year_over_year_change": 5.6 },
-    "1991": { "index_value": 1377.0, "inflation_factor": 13.77, "year_over_year_change": 4.32 },
-    "1992": { "index_value": 1415.0, "inflation_factor": 14.15, "year_over_year_change": 2.76 },
-    "1993": { "index_value": 1454.0, "inflation_factor": 14.54, "year_over_year_change": 2.76 },
-    "1994": { "index_value": 1486.0, "inflation_factor": 14.86, "year_over_year_change": 2.2 },
-    "1995": { "index_value": 1528.0, "inflation_factor": 15.28, "year_over_year_change": 2.83 },
-    "1996": { "index_value": 1574.0, "inflation_factor": 15.74, "year_over_year_change": 3.01 },
-    "1997": { "index_value": 1604.0, "inflation_factor": 16.04, "year_over_year_change": 1.91 },
-    "1998": { "index_value": 1626.0, "inflation_factor": 16.26, "year_over_year_change": 1.37 },
-    "1999": { "index_value": 1656.0, "inflation_factor": 16.56, "year_over_year_change": 1.85 },
-    "2000": { "index_value": 1739.0, "inflation_factor": 17.39, "year_over_year_change": 5.01 },
-    "2001": { "index_value": 1778.0, "inflation_factor": 17.78, "year_over_year_change": 2.24 },
-    "2002": { "index_value": 1808.0, "inflation_factor": 18.08, "year_over_year_change": 1.69 },
-    "2003": { "index_value": 1845.0, "inflation_factor": 18.45, "year_over_year_change": 2.05 },
-    "2004": { "index_value": 1897.0, "inflation_factor": 18.97, "year_over_year_change": 2.82 },
-    "2005": { "index_value": 1964.0, "inflation_factor": 19.64, "year_over_year_change": 3.53 },
-    "2006": { "index_value": 2032.0, "inflation_factor": 20.32, "year_over_year_change": 3.46 },
-    "2007": { "index_value": 2087.0, "inflation_factor": 20.87, "year_over_year_change": 2.71 },
-    "2008": { "index_value": 2157.0, "inflation_factor": 21.57, "year_over_year_change": 3.35 },
-    "2009": { "index_value": 2141.0, "inflation_factor": 21.41, "year_over_year_change": -0.74 },
-    "2010": { "index_value": 2184.0, "inflation_factor": 21.84, "year_over_year_change": 2.01 },
-    "2011": { "index_value": 2258.0, "inflation_factor": 22.58, "year_over_year_change": 3.39 },
-    "2012": { "index_value": 2309.0, "inflation_factor": 23.09, "year_over_year_change": 2.26 },
-    "2013": { "index_value": 2346.0, "inflation_factor": 23.46, "year_over_year_change": 1.6 },
-    "2014": { "index_value": 2368.0, "inflation_factor": 23.68, "year_over_year_change": 0.94 },
-    "2015": { "index_value": 2362.0, "inflation_factor": 23.62, "year_over_year_change": -0.25 },
-    "2016": { "index_value": 2401.0, "inflation_factor": 24.01, "year_over_year_change": 1.65 },
-    "2017": { "index_value": 2458.0, "inflation_factor": 24.58, "year_over_year_change": 2.37 },
-    "2018": { "index_value": 2522.0, "inflation_factor": 25.22, "year_over_year_change": 2.6 },
-    "2019": { "index_value": 2566.0, "inflation_factor": 25.66, "year_over_year_change": 1.75 },
-    "2020": { "index_value": 2601.0, "inflation_factor": 26.01, "year_over_year_change": 1.36 },
-    "2021": { "index_value": 2705.0, "inflation_factor": 27.05, "year_over_year_change": 4.0 },
-    "2022": { "index_value": 2926.0, "inflation_factor": 29.26, "year_over_year_change": 8.17 },
-    "2023": { "index_value": 3069.0, "inflation_factor": 30.69, "year_over_year_change": 4.89 },
-    "2024": { "index_value": 3126.0, "inflation_factor": 31.26, "year_over_year_change": 1.86 },
-    "2025": { "index_value": 3220.0, "inflation_factor": 32.2, "year_over_year_change": 3.0 },
+    "1913": {
+      "index_value": 9.8833,
+      "inflation_factor": 1,
+      "year_over_year_change": null
+    },
+    "1914": {
+      "index_value": 10.0167,
+      "inflation_factor": 1.013491,
+      "year_over_year_change": 1.35
+    },
+    "1915": {
+      "index_value": 10.1083,
+      "inflation_factor": 1.022766,
+      "year_over_year_change": 0.92
+    },
+    "1916": {
+      "index_value": 10.8833,
+      "inflation_factor": 1.10118,
+      "year_over_year_change": 7.67
+    },
+    "1917": {
+      "index_value": 12.825,
+      "inflation_factor": 1.297639,
+      "year_over_year_change": 17.84
+    },
+    "1918": {
+      "index_value": 15.0417,
+      "inflation_factor": 1.521922,
+      "year_over_year_change": 17.28
+    },
+    "1919": {
+      "index_value": 17.3333,
+      "inflation_factor": 1.753794,
+      "year_over_year_change": 15.24
+    },
+    "1920": {
+      "index_value": 20.0417,
+      "inflation_factor": 2.027825,
+      "year_over_year_change": 15.63
+    },
+    "1921": {
+      "index_value": 17.85,
+      "inflation_factor": 1.806071,
+      "year_over_year_change": -10.94
+    },
+    "1922": {
+      "index_value": 16.75,
+      "inflation_factor": 1.694772,
+      "year_over_year_change": -6.16
+    },
+    "1923": {
+      "index_value": 17.05,
+      "inflation_factor": 1.725126,
+      "year_over_year_change": 1.79
+    },
+    "1924": {
+      "index_value": 17.125,
+      "inflation_factor": 1.732715,
+      "year_over_year_change": 0.44
+    },
+    "1925": {
+      "index_value": 17.5417,
+      "inflation_factor": 1.774874,
+      "year_over_year_change": 2.43
+    },
+    "1926": {
+      "index_value": 17.7,
+      "inflation_factor": 1.790894,
+      "year_over_year_change": 0.9
+    },
+    "1927": {
+      "index_value": 17.3583,
+      "inflation_factor": 1.756324,
+      "year_over_year_change": -1.93
+    },
+    "1928": {
+      "index_value": 17.1583,
+      "inflation_factor": 1.736088,
+      "year_over_year_change": -1.15
+    },
+    "1929": {
+      "index_value": 17.1583,
+      "inflation_factor": 1.736088,
+      "year_over_year_change": 0
+    },
+    "1930": {
+      "index_value": 16.7,
+      "inflation_factor": 1.689713,
+      "year_over_year_change": -2.67
+    },
+    "1931": {
+      "index_value": 15.2083,
+      "inflation_factor": 1.538786,
+      "year_over_year_change": -8.93
+    },
+    "1932": {
+      "index_value": 13.6417,
+      "inflation_factor": 1.38027,
+      "year_over_year_change": -10.3
+    },
+    "1933": {
+      "index_value": 12.9333,
+      "inflation_factor": 1.3086,
+      "year_over_year_change": -5.19
+    },
+    "1934": {
+      "index_value": 13.3833,
+      "inflation_factor": 1.354132,
+      "year_over_year_change": 3.48
+    },
+    "1935": {
+      "index_value": 13.725,
+      "inflation_factor": 1.388702,
+      "year_over_year_change": 2.55
+    },
+    "1936": {
+      "index_value": 13.8667,
+      "inflation_factor": 1.403035,
+      "year_over_year_change": 1.03
+    },
+    "1937": {
+      "index_value": 14.3833,
+      "inflation_factor": 1.455312,
+      "year_over_year_change": 3.73
+    },
+    "1938": {
+      "index_value": 14.0917,
+      "inflation_factor": 1.425801,
+      "year_over_year_change": -2.03
+    },
+    "1939": {
+      "index_value": 13.9083,
+      "inflation_factor": 1.407251,
+      "year_over_year_change": -1.3
+    },
+    "1940": {
+      "index_value": 14.0083,
+      "inflation_factor": 1.417369,
+      "year_over_year_change": 0.72
+    },
+    "1941": {
+      "index_value": 14.725,
+      "inflation_factor": 1.489882,
+      "year_over_year_change": 5.12
+    },
+    "1942": {
+      "index_value": 16.3333,
+      "inflation_factor": 1.652614,
+      "year_over_year_change": 10.92
+    },
+    "1943": {
+      "index_value": 17.3083,
+      "inflation_factor": 1.751265,
+      "year_over_year_change": 5.97
+    },
+    "1944": {
+      "index_value": 17.5917,
+      "inflation_factor": 1.779933,
+      "year_over_year_change": 1.64
+    },
+    "1945": {
+      "index_value": 17.9917,
+      "inflation_factor": 1.820405,
+      "year_over_year_change": 2.27
+    },
+    "1946": {
+      "index_value": 19.5167,
+      "inflation_factor": 1.974705,
+      "year_over_year_change": 8.48
+    },
+    "1947": {
+      "index_value": 22.325,
+      "inflation_factor": 2.258853,
+      "year_over_year_change": 14.39
+    },
+    "1948": {
+      "index_value": 24.0417,
+      "inflation_factor": 2.432546,
+      "year_over_year_change": 7.69
+    },
+    "1949": {
+      "index_value": 23.8083,
+      "inflation_factor": 2.408938,
+      "year_over_year_change": -0.97
+    },
+    "1950": {
+      "index_value": 24.0667,
+      "inflation_factor": 2.435076,
+      "year_over_year_change": 1.09
+    },
+    "1951": {
+      "index_value": 25.9583,
+      "inflation_factor": 2.626476,
+      "year_over_year_change": 7.86
+    },
+    "1952": {
+      "index_value": 26.55,
+      "inflation_factor": 2.686341,
+      "year_over_year_change": 2.28
+    },
+    "1953": {
+      "index_value": 26.7667,
+      "inflation_factor": 2.708263,
+      "year_over_year_change": 0.82
+    },
+    "1954": {
+      "index_value": 26.85,
+      "inflation_factor": 2.716695,
+      "year_over_year_change": 0.31
+    },
+    "1955": {
+      "index_value": 26.775,
+      "inflation_factor": 2.709106,
+      "year_over_year_change": -0.28
+    },
+    "1956": {
+      "index_value": 27.1833,
+      "inflation_factor": 2.750422,
+      "year_over_year_change": 1.53
+    },
+    "1957": {
+      "index_value": 28.0917,
+      "inflation_factor": 2.842327,
+      "year_over_year_change": 3.34
+    },
+    "1958": {
+      "index_value": 28.8583,
+      "inflation_factor": 2.919899,
+      "year_over_year_change": 2.73
+    },
+    "1959": {
+      "index_value": 29.15,
+      "inflation_factor": 2.94941,
+      "year_over_year_change": 1.01
+    },
+    "1960": {
+      "index_value": 29.575,
+      "inflation_factor": 2.992411,
+      "year_over_year_change": 1.46
+    },
+    "1961": {
+      "index_value": 29.8917,
+      "inflation_factor": 3.024452,
+      "year_over_year_change": 1.07
+    },
+    "1962": {
+      "index_value": 30.25,
+      "inflation_factor": 3.060708,
+      "year_over_year_change": 1.2
+    },
+    "1963": {
+      "index_value": 30.625,
+      "inflation_factor": 3.098651,
+      "year_over_year_change": 1.24
+    },
+    "1964": {
+      "index_value": 31.0167,
+      "inflation_factor": 3.13828,
+      "year_over_year_change": 1.28
+    },
+    "1965": {
+      "index_value": 31.5083,
+      "inflation_factor": 3.188027,
+      "year_over_year_change": 1.59
+    },
+    "1966": {
+      "index_value": 32.4583,
+      "inflation_factor": 3.284148,
+      "year_over_year_change": 3.02
+    },
+    "1967": {
+      "index_value": 33.3583,
+      "inflation_factor": 3.375211,
+      "year_over_year_change": 2.77
+    },
+    "1968": {
+      "index_value": 34.7833,
+      "inflation_factor": 3.519393,
+      "year_over_year_change": 4.27
+    },
+    "1969": {
+      "index_value": 36.6833,
+      "inflation_factor": 3.711636,
+      "year_over_year_change": 5.46
+    },
+    "1970": {
+      "index_value": 38.825,
+      "inflation_factor": 3.928331,
+      "year_over_year_change": 5.84
+    },
+    "1971": {
+      "index_value": 40.4917,
+      "inflation_factor": 4.096965,
+      "year_over_year_change": 4.29
+    },
+    "1972": {
+      "index_value": 41.8167,
+      "inflation_factor": 4.231029,
+      "year_over_year_change": 3.27
+    },
+    "1973": {
+      "index_value": 44.4,
+      "inflation_factor": 4.492411,
+      "year_over_year_change": 6.18
+    },
+    "1974": {
+      "index_value": 49.3083,
+      "inflation_factor": 4.989039,
+      "year_over_year_change": 11.05
+    },
+    "1975": {
+      "index_value": 53.8167,
+      "inflation_factor": 5.445194,
+      "year_over_year_change": 9.14
+    },
+    "1976": {
+      "index_value": 56.9083,
+      "inflation_factor": 5.75801,
+      "year_over_year_change": 5.74
+    },
+    "1977": {
+      "index_value": 60.6083,
+      "inflation_factor": 6.132378,
+      "year_over_year_change": 6.5
+    },
+    "1978": {
+      "index_value": 65.2333,
+      "inflation_factor": 6.600337,
+      "year_over_year_change": 7.63
+    },
+    "1979": {
+      "index_value": 72.575,
+      "inflation_factor": 7.34317,
+      "year_over_year_change": 11.25
+    },
+    "1980": {
+      "index_value": 82.4083,
+      "inflation_factor": 8.338111,
+      "year_over_year_change": 13.55
+    },
+    "1981": {
+      "index_value": 90.925,
+      "inflation_factor": 9.199831,
+      "year_over_year_change": 10.33
+    },
+    "1982": {
+      "index_value": 96.5,
+      "inflation_factor": 9.763912,
+      "year_over_year_change": 6.13
+    },
+    "1983": {
+      "index_value": 99.6,
+      "inflation_factor": 10.077572,
+      "year_over_year_change": 3.21
+    },
+    "1984": {
+      "index_value": 103.8833,
+      "inflation_factor": 10.510961,
+      "year_over_year_change": 4.3
+    },
+    "1985": {
+      "index_value": 107.5667,
+      "inflation_factor": 10.883642,
+      "year_over_year_change": 3.55
+    },
+    "1986": {
+      "index_value": 109.6083,
+      "inflation_factor": 11.090219,
+      "year_over_year_change": 1.9
+    },
+    "1987": {
+      "index_value": 113.625,
+      "inflation_factor": 11.496627,
+      "year_over_year_change": 3.66
+    },
+    "1988": {
+      "index_value": 118.2583,
+      "inflation_factor": 11.96543,
+      "year_over_year_change": 4.08
+    },
+    "1989": {
+      "index_value": 123.9667,
+      "inflation_factor": 12.543002,
+      "year_over_year_change": 4.83
+    },
+    "1990": {
+      "index_value": 130.6583,
+      "inflation_factor": 13.220067,
+      "year_over_year_change": 5.4
+    },
+    "1991": {
+      "index_value": 136.1917,
+      "inflation_factor": 13.779933,
+      "year_over_year_change": 4.23
+    },
+    "1992": {
+      "index_value": 140.3167,
+      "inflation_factor": 14.197302,
+      "year_over_year_change": 3.03
+    },
+    "1993": {
+      "index_value": 144.4583,
+      "inflation_factor": 14.616358,
+      "year_over_year_change": 2.95
+    },
+    "1994": {
+      "index_value": 148.225,
+      "inflation_factor": 14.99747,
+      "year_over_year_change": 2.61
+    },
+    "1995": {
+      "index_value": 152.3833,
+      "inflation_factor": 15.418212,
+      "year_over_year_change": 2.81
+    },
+    "1996": {
+      "index_value": 156.85,
+      "inflation_factor": 15.870152,
+      "year_over_year_change": 2.93
+    },
+    "1997": {
+      "index_value": 160.5167,
+      "inflation_factor": 16.241147,
+      "year_over_year_change": 2.34
+    },
+    "1998": {
+      "index_value": 163.0083,
+      "inflation_factor": 16.493255,
+      "year_over_year_change": 1.55
+    },
+    "1999": {
+      "index_value": 166.575,
+      "inflation_factor": 16.854132,
+      "year_over_year_change": 2.19
+    },
+    "2000": {
+      "index_value": 172.2,
+      "inflation_factor": 17.423272,
+      "year_over_year_change": 3.38
+    },
+    "2001": {
+      "index_value": 177.0667,
+      "inflation_factor": 17.915683,
+      "year_over_year_change": 2.83
+    },
+    "2002": {
+      "index_value": 179.875,
+      "inflation_factor": 18.199831,
+      "year_over_year_change": 1.59
+    },
+    "2003": {
+      "index_value": 183.9583,
+      "inflation_factor": 18.612985,
+      "year_over_year_change": 2.27
+    },
+    "2004": {
+      "index_value": 188.8833,
+      "inflation_factor": 19.111298,
+      "year_over_year_change": 2.68
+    },
+    "2005": {
+      "index_value": 195.2917,
+      "inflation_factor": 19.759696,
+      "year_over_year_change": 3.39
+    },
+    "2006": {
+      "index_value": 201.5917,
+      "inflation_factor": 20.397133,
+      "year_over_year_change": 3.23
+    },
+    "2007": {
+      "index_value": 207.3424,
+      "inflation_factor": 20.978997,
+      "year_over_year_change": 2.85
+    },
+    "2008": {
+      "index_value": 215.3025,
+      "inflation_factor": 21.784401,
+      "year_over_year_change": 3.84
+    },
+    "2009": {
+      "index_value": 214.537,
+      "inflation_factor": 21.706948,
+      "year_over_year_change": -0.36
+    },
+    "2010": {
+      "index_value": 218.0555,
+      "inflation_factor": 22.062951,
+      "year_over_year_change": 1.64
+    },
+    "2011": {
+      "index_value": 224.9392,
+      "inflation_factor": 22.759444,
+      "year_over_year_change": 3.16
+    },
+    "2012": {
+      "index_value": 229.5939,
+      "inflation_factor": 23.230413,
+      "year_over_year_change": 2.07
+    },
+    "2013": {
+      "index_value": 232.9571,
+      "inflation_factor": 23.5707,
+      "year_over_year_change": 1.46
+    },
+    "2014": {
+      "index_value": 236.7362,
+      "inflation_factor": 23.953069,
+      "year_over_year_change": 1.62
+    },
+    "2015": {
+      "index_value": 237.017,
+      "inflation_factor": 23.981484,
+      "year_over_year_change": 0.12
+    },
+    "2016": {
+      "index_value": 240.0072,
+      "inflation_factor": 24.28403,
+      "year_over_year_change": 1.26
+    },
+    "2017": {
+      "index_value": 245.1196,
+      "inflation_factor": 24.801307,
+      "year_over_year_change": 2.13
+    },
+    "2018": {
+      "index_value": 251.1068,
+      "inflation_factor": 25.407099,
+      "year_over_year_change": 2.44
+    },
+    "2019": {
+      "index_value": 255.6574,
+      "inflation_factor": 25.86753,
+      "year_over_year_change": 1.81
+    },
+    "2020": {
+      "index_value": 258.8112,
+      "inflation_factor": 26.186627,
+      "year_over_year_change": 1.23
+    },
+    "2021": {
+      "index_value": 270.9698,
+      "inflation_factor": 27.416838,
+      "year_over_year_change": 4.7
+    },
+    "2022": {
+      "index_value": 292.6549,
+      "inflation_factor": 29.610953,
+      "year_over_year_change": 8
+    },
+    "2023": {
+      "index_value": 304.7016,
+      "inflation_factor": 30.82984,
+      "year_over_year_change": 4.12
+    },
+    "2024": {
+      "index_value": 313.6888,
+      "inflation_factor": 31.739174,
+      "year_over_year_change": 2.95
+    },
+    "2025": {
+      "index_value": 321.943,
+      "inflation_factor": 32.574334,
+      "year_over_year_change": 2.63
+    },
     "2026": {
-      "index_value": 3293.0,
-      "inflation_factor": 32.93,
-      "year_over_year_change": 2.28,
-      "is_projection": true,
-      "notes": "Based on Federal Reserve Bank of Cleveland inflation nowcast for January 2026"
+      "index_value": 336.04,
+      "inflation_factor": 34.000675,
+      "year_over_year_change": 3.7,
+      "is_partial": true,
+      "is_projection": false,
+      "partial_method": "latest_published_period",
+      "latest_period": "2026-11",
+      "notes": "Latest published November 2026 index. Not a full-year average and not a forecast."
     }
   }
 }

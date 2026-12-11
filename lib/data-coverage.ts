@@ -78,6 +78,44 @@ export const dataLastUpdatedDateLabel = formatDataDate(dataLastUpdatedIso)
 
 export const coverageRangeLabel = `${coverageStart}–${coverageEnd}`
 
+export const CPI_CODES = ["USD", "GBP", "EUR", "CAD", "AUD", "CHF", "JPY", "NZD"] as const
+
+export interface CurrencyFreshness {
+  source: string
+  latestPeriod: string
+  annualRate: string | null
+  partial: boolean
+  partialNote: string | null
+  earliestYear: number
+  latestYear: number
+}
+
+export function currencyFreshness(code: string): CurrencyFreshness | undefined {
+  const status = (lastUpdatedFile.dataStatus as Record<string, CurrencyFreshness>)[code]
+  return status
+}
+
+/** Visible freshness line, read from public/data/last-updated.json. */
+export function dataThroughLine(code: string): string {
+  const status = currencyFreshness(code)
+  if (!status?.latestPeriod || !status.source) return ""
+  const partial = status.partial && status.partialNote ? ` ${status.partialNote}` : ""
+  return `Data through: ${status.latestPeriod} (${status.source}).${partial}`
+}
+
+export function inflationRateNumber(code: string): number {
+  const value = Number((currencyFreshness(code)?.annualRate || "").replace("%", ""))
+  return Number.isFinite(value) ? value : 0
+}
+
+/** "USD 3.7% (November 2026), GBP 3.6% (October 2026), ..." */
+export function inflationRatePhrase(): string {
+  return CPI_CODES.map((code) => {
+    const status = currencyFreshness(code)
+    return `${code} ${status?.annualRate ?? "n/a"} (${status?.latestPeriod ?? "n/a"})`
+  }).join(", ")
+}
+
 export function currencyRangePhrase(currency: CurrencyCoverage): string {
   return `${currency.name} (${currency.code}) from ${currency.start}`
 }

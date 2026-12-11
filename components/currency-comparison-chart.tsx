@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer } from "recharts"
 import { Tooltip } from "@/components/loose-tooltip"
+import { CPI_CODES, dataThroughLine } from "@/lib/data-coverage"
 
 interface CurrencyData {
   code: string
@@ -432,8 +433,7 @@ export default function CurrencyComparisonChart({
 
         {/* Disclaimer */}
         <div className="text-xs text-gray-500 dark:text-gray-400 text-center pt-2 border-t border-gray-100 dark:border-gray-800">
-          * Data updated January 2026. Currencies are automatically filtered based on data availability. EUR data
-          available from 1996, USD and CAD from 1913.
+          {CPI_CODES.map((code) => dataThroughLine(code)).join(" ")} Currencies are filtered based on data availability.
         </div>
       </CardContent>
     </Card>

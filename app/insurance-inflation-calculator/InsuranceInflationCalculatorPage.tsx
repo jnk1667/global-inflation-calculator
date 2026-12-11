@@ -20,6 +20,7 @@ import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
+import { dataLastUpdatedDateLabel } from "@/lib/data-coverage"
 
 interface CalculationResult {
   currentPremium: number
@@ -831,7 +832,7 @@ export default function InsuranceInflationCalculatorPage() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-sm text-gray-400 mt-4">Last Updated: January 2026</p>
+                <p className="text-sm text-gray-400 mt-4">Last updated: {dataLastUpdatedDateLabel}</p>
               </div>
             </div>
 
