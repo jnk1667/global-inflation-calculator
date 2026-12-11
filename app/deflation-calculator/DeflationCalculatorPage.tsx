@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import {
   TrendingUp,
   Coins,
@@ -23,10 +24,11 @@ import {
   RefreshCw,
 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { getCachedContent } from "@/lib/cached-content"
 import Link from "next/link"
 import FAQ from "@/components/faq"
-import { getCryptoHistoricalPrices } from "@/lib/api/coingecko-api"
-import { getCommodityPrice } from "@/lib/api/alphavantage-api"
+import { fetchCryptoCurrentPrices } from "@/lib/api/coingecko-api"
+import { getMetalSpotPrice, getCrudeOilPrice } from "@/lib/api/commodities-api"
 
 export default function DeflationCalculatorPage() {
   const [amount, setAmount] = useState("1000")
@@ -38,6 +40,7 @@ export default function DeflationCalculatorPage() {
   const [blogLoading, setBlogLoading] = useState(true)
   const [isLoadingLiveData, setIsLoadingLiveData] = useState(false)
   const [liveDataStatus, setLiveDataStatus] = useState<Record<string, boolean>>({})
+  const [livePrices, setLivePrices] = useState<Record<string, number>>({})
   const [priceData, setPriceData] = useState<any>(null)
 
   const mockData = {
@@ -292,17 +295,7 @@ export default function DeflationCalculatorPage() {
 
   useEffect(() => {
     const loadBlogContent = async () => {
-      try {
-        const { data, error } = await supabase
-          .from("seo_content")
-          .select("content")
-          .eq("id", "deflation_essay")
-          .single()
-
-        if (error || !data?.content) {
-          console.log("Using default blog content")
-          setBlogContent(
-            `Understanding deflationary assets is crucial for modern wealth preservation. Unlike traditional fiat currencies that lose purchasing power over time due to inflation, deflationary assets are designed to maintain or increase their value through scarcity mechanisms.
+      const defaultContent = `Understanding deflationary assets is crucial for modern wealth preservation. Unlike traditional fiat currencies that lose purchasing power over time due to inflation, deflationary assets are designed to maintain or increase their value through scarcity mechanisms.
 
 Bitcoin, often called "digital gold," has a fixed supply of 21 million coins. This hard cap, combined with halving events that reduce new supply every four years, creates a deflationary monetary system. As adoption grows and supply remains constrained, the purchasing power of Bitcoin has historically increased dramatically.
 
@@ -310,38 +303,23 @@ Ethereum introduced a revolutionary fee-burning mechanism through EIP-1559. When
 
 Traditional precious metals like gold and silver have served as stores of value for millennia. Their scarcity comes from geological limits - there's only so much gold in the Earth's crust, and extraction becomes increasingly difficult and expensive. Industrial demand for silver often exceeds new supply, creating additional scarcity pressure.
 
-The key to understanding deflationary assets is recognizing the inverse relationship between supply constraints and purchasing power. While fiat currencies can be printed infinitely, leading to devaluation, deflationary assets have built-in mechanisms that prevent oversupply. This fundamental difference makes them powerful tools for wealth preservation.
+The key to understanding deflationary assets is recognizing the inverse relationship between supply constraints and purchasing power. While fiat currencies can be printed infinitely, leading to devaluation, deflationary assets have built-in mechanisms that prevent oversupply. This fundamental difference makes them powerful tools for wealth preservation.`
 
-When comparing deflationary assets to cash, the contrast is stark. A dollar today buys less than it did a decade ago due to inflation. Meanwhile, deflationary assets have generally appreciated, not just maintaining but growing purchasing power. This makes them essential components of a diversified portfolio designed to preserve wealth across generations.
+      try {
+        const content = await getCachedContent("deflation_essay_content", async () => {
+          const { data, error } = await supabase
+            .from("seo_content")
+            .select("content")
+            .eq("id", "deflation_essay")
+            .single()
 
-However, it's important to note that deflationary assets can be volatile in the short term. Their long-term value proposition comes from scarcity and growing adoption, but prices can fluctuate significantly. Investors should consider their time horizon and risk tolerance when allocating to these assets.
-
-The rise of digital deflationary assets represents a paradigm shift in how we think about money and value storage. For the first time in history, we have programmable scarcity - assets whose supply constraints are enforced by mathematics and code rather than physical limitations or central authority promises.`,
-          )
-          setBlogLoading(false)
-          return
-        }
-
-        setBlogContent(data.content)
+          if (error || !data?.content) return defaultContent
+          return data.content
+        })
+        setBlogContent(content)
       } catch (err) {
         console.log("Error loading blog content:", err)
-        setBlogContent(
-          `Understanding deflationary assets is crucial for modern wealth preservation. Unlike traditional fiat currencies that lose purchasing power over time due to inflation, deflationary assets are designed to maintain or increase their value through scarcity mechanisms.
-
-Bitcoin, often called "digital gold," has a fixed supply of 21 million coins. This hard cap, combined with halving events that reduce new supply every four years, creates a deflationary monetary system. As adoption grows and supply remains constrained, the purchasing power of Bitcoin has historically increased dramatically.
-
-Ethereum introduced a revolutionary fee-burning mechanism through EIP-1559. When network activity is high, more ETH is burned than created, making it deflationary. This ties the asset's scarcity directly to its utility and adoption.
-
-Traditional precious metals like gold and silver have served as stores of value for millennia. Their scarcity comes from geological limits - there's only so much gold in the Earth's crust, and extraction becomes increasingly difficult and expensive. Industrial demand for silver often exceeds new supply, creating additional scarcity pressure.
-
-The key to understanding deflationary assets is recognizing the inverse relationship between supply constraints and purchasing power. While fiat currencies can be printed infinitely, leading to devaluation, deflationary assets have built-in mechanisms that prevent oversupply. This fundamental difference makes them powerful tools for wealth preservation.
-
-When comparing deflationary assets to cash, the contrast is stark. A dollar today buys less than it did a decade ago due to inflation. Meanwhile, deflationary assets have generally appreciated, not just maintaining but growing purchasing power. This makes them essential components of a diversified portfolio designed to preserve wealth across generations.
-
-However, it's important to note that deflationary assets can be volatile in the short term. Their long-term value proposition comes from scarcity and growing adoption, but prices can fluctuate significantly. Investors should consider their time horizon and risk tolerance when allocating to these assets.
-
-The rise of digital deflationary assets represents a paradigm shift in how we think about money and value storage. For the first time in history, we have programmable scarcity - assets whose supply constraints are enforced by mathematics and code rather than physical limitations or central authority promises.`,
-        )
+        setBlogContent(defaultContent)
       } finally {
         setBlogLoading(false)
       }
@@ -355,28 +333,39 @@ The rise of digital deflationary assets represents a paradigm shift in how we th
       setIsLoadingLiveData(true)
 
       if (asset === "bitcoin" || asset === "ethereum") {
-        // Use CoinGecko for cryptocurrencies
+        // Use CoinGecko current price — returns actual live market price
         const coinId = asset === "bitcoin" ? "bitcoin" : "ethereum"
-        const historicalData = await getCryptoHistoricalPrices(coinId, year === 2025 ? 365 : 30)
-
-        if (historicalData && historicalData.length > 0) {
+        const data = await fetchCryptoCurrentPrices([coinId], "usd")
+        const price = data?.[0]?.current_price
+        if (price && price > 0) {
           setLiveDataStatus((prev) => ({ ...prev, [asset]: true }))
-          return historicalData[0].price // Return latest price
+          return price
         }
-      } else if (asset === "gold" || asset === "silver") {
-        // Use Alpha Vantage for precious metals
-        const symbol = asset === "gold" ? "GLD" : "SLV"
-        const price = await getCommodityPrice(symbol)
-
-        if (price) {
+      } else if (asset === "gold") {
+        // api.gold-api.com — live spot price USD per troy oz, no API key
+        const price = await getMetalSpotPrice("XAU")
+        if (price && price > 0) {
+          setLiveDataStatus((prev) => ({ ...prev, [asset]: true }))
+          return price
+        }
+      } else if (asset === "silver") {
+        // api.gold-api.com — live spot price USD per troy oz, no API key
+        const price = await getMetalSpotPrice("XAG")
+        if (price && price > 0) {
+          setLiveDataStatus((prev) => ({ ...prev, [asset]: true }))
+          return price
+        }
+      } else if (asset === "platinum") {
+        // api.gold-api.com — live spot price USD per troy oz, no API key
+        const price = await getMetalSpotPrice("XPT")
+        if (price && price > 0) {
           setLiveDataStatus((prev) => ({ ...prev, [asset]: true }))
           return price
         }
       } else if (asset === "oil") {
-        // Use Alpha Vantage for oil
-        const price = await getCommodityPrice("USO") // US Oil Fund ETF
-
-        if (price) {
+        // Yahoo Finance CL=F — live WTI crude futures price USD per barrel, no API key
+        const price = await getCrudeOilPrice()
+        if (price && price > 0) {
           setLiveDataStatus((prev) => ({ ...prev, [asset]: true }))
           return price
         }
@@ -394,15 +383,16 @@ The rise of digital deflationary assets represents a paradigm shift in how we th
 
   useEffect(() => {
     const fetchCurrentPrices = async () => {
-      if (endYear === "2025") {
-        const livePrice = await fetchLiveData(selectedAsset, 2025)
+      if (endYear === "2026") {
+        const livePrice = await fetchLiveData(selectedAsset, 2026)
         if (livePrice) {
+          setLivePrices((prev) => ({ ...prev, [selectedAsset]: livePrice }))
           // Update mock data with live price
           setPriceData((prev: any) => ({
             ...prev,
             [selectedAsset]: {
               ...mockData[selectedAsset as keyof typeof mockData],
-              2025: livePrice,
+              2026: livePrice,
             },
           }))
         }
@@ -438,13 +428,24 @@ The rise of digital deflationary assets represents a paradigm shift in how we th
             Discover how scarce assets preserve and grow your purchasing power over time. See the opposite of inflation
             with deflationary asset appreciation.
           </p>
-          <div style={{ minHeight: "32px" }}>
-            {liveDataStatus[selectedAsset] && (
-              <div className="mt-4 inline-flex items-center gap-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-sm">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                Using Live {assetInfo[selectedAsset as keyof typeof assetInfo]?.name} Price Data
-              </div>
-            )}
+          <div className="flex items-center justify-center gap-2 mt-4 flex-wrap" style={{ minHeight: "28px" }}>
+            {isLoadingLiveData ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500">
+                <RefreshCw className="w-3 h-3 animate-spin" />
+                Loading live data...
+              </span>
+            ) : livePrices[selectedAsset] ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                  Live data loaded
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-orange-500 dark:text-orange-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                  {assetInfo[selectedAsset as keyof typeof assetInfo]?.name} 2026 Price: ${livePrices[selectedAsset].toLocaleString()} (live)
+                </span>
+              </>
+            ) : null}
           </div>
         </div>
 
@@ -971,81 +972,43 @@ The rise of digital deflationary assets represents a paradigm shift in how we th
             <div>
               <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/" className="text-slate-300 hover:text-white transition-colors">
-                    Home - Inflation Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/deflation-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Deflation Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/ppp-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    PPP Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/salary-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Salary Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/retirement-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Retirement Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/student-loan-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Student Loan Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/mortgage-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Mortgage Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/budget-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Budget Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/emergency-fund-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Emergency Fund Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/roi-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    ROI Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/legacy-planner" className="text-slate-300 hover:text-white transition-colors">
-                    Legacy Planner
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/charts" className="text-slate-300 hover:text-white transition-colors">
-                    Charts & Analytics
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about" className="text-slate-300 hover:text-white transition-colors">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/privacy" className="text-slate-300 hover:text-white transition-colors">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="text-slate-300 hover:text-white transition-colors">
-                    Terms of Service
-                  </Link>
-                </li>
+                {[
+                  { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                  { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                  { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                  { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                  { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                  { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                  { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                  { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                  { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                  { href: "/charts",                                             label: "Charts & Analytics"                },
+                  { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                  { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                  { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                  { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                  { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                  { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                  { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                  { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                  { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                  { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                  { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                  { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                  { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                  { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                  { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                  { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                  { href: "/about",                                              label: "About Us"                          },
+                  { href: "/privacy",                                            label: "Privacy Policy"                    },
+                  { href: "/terms",                                              label: "Terms of Service"                  },
+                ].map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="text-slate-300 hover:text-white transition-colors">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

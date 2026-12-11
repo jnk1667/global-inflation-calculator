@@ -3,14 +3,29 @@ const { updateAllMeasures } = require("./update-all-measures")
 const fs = require("fs")
 const path = require("path")
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://globalinflationcalculator.com"
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.globalinflationcalculator.com"
+
+async function adminSessionCookie() {
+  const password = process.env.ADMIN_PASSWORD
+  if (!password) return ""
+  const response = await fetch(`${SITE_URL}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  })
+  const setCookie = response.headers.get("set-cookie") || ""
+  const match = setCookie.match(/gic_admin=[^;]+/)
+  return match ? match[0] : ""
+}
 
 async function submitToIndexNow(urls, reason = "updated") {
   try {
+    const cookie = await adminSessionCookie()
     const response = await fetch(`${SITE_URL}/api/indexnow`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(cookie ? { Cookie: cookie } : {}),
       },
       body: JSON.stringify({
         urls: Array.isArray(urls) ? urls : [urls],

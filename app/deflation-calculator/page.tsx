@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { JsonLd } from "@/components/json-ld"
 import DeflationCalculatorPage from "./DeflationCalculatorPage"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -46,21 +47,14 @@ export const metadata: Metadata = {
     url: `${siteUrl}/deflation-calculator`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Deflation+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Deflation Calculator - Scarce Asset Analysis",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: "Deflation Calculator - Track Purchasing Power Growth",
     description: "Calculate how deflationary assets preserve purchasing power over time. Gold, Silver, Crude Oil data.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Deflation+Calculator`],
+    
   },
   robots: {
     index: true,
@@ -84,6 +78,8 @@ export default function DeflationCalculator() {
     description:
       "Calculate purchasing power growth with deflationary assets like Gold, Silver, Crude Oil, Bitcoin, and Ethereum from 1985-2025.",
     url: `${siteUrl}/deflation-calculator`,
+    operatingSystem: "Web Browser",
+    browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: "4.7",
@@ -123,6 +119,90 @@ export default function DeflationCalculator() {
         position: 2,
         name: "Deflation Calculator",
         item: `${siteUrl}/deflation-calculator`,
+      },
+    ],
+  }
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Deflation Calculator - Track Purchasing Power Growth with Scarce Assets",
+    description:
+      "Learn how deflationary assets like Gold, Silver, Crude Oil, Bitcoin, and Ethereum help preserve and grow purchasing power over time through scarcity mechanisms.",
+    image: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/opengraph-image`,
+      width: 1200,
+      height: 630,
+    },
+    author: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: siteUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/favicon-96x96.png`,
+      },
+    },
+    datePublished: "2024-01-15T00:00:00Z",
+    dateModified: "2026-04-29T00:00:00Z",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${siteUrl}/deflation-calculator`,
+    },
+  }
+
+  const datasetSchema = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Deflationary Asset Historical Price Data",
+    description:
+      "Historical price data for scarce assets including Gold (1985-2025), Silver (1985-2025), Crude Oil WTI (1985-2025), Bitcoin (2013-2025), and Ethereum (2015-2025).",
+    url: `${siteUrl}/deflation-calculator`,
+    creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    temporalCoverage: "1985/2025",
+    variableMeasured: ["Gold Price", "Silver Price", "Crude Oil Price", "Bitcoin Price", "Ethereum Price"],
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    isBasedOn: [
+      {
+        "@type": "Dataset",
+        name: "London Bullion Market Association (LBMA) Gold Price",
+        description: "Official daily gold and silver price fixings from the London Bullion Market, the global reference price for precious metals since 1919.",
+        url: "https://www.lbma.org.uk/prices-and-data/precious-metal-prices",
+        creator: {
+          "@type": "Organization",
+          name: "ICE Benchmark Administration",
+        },
+        license: "https://www.lbma.org.uk/prices-and-data/lbma-gold-price",
+      },
+      {
+        "@type": "Dataset",
+        name: "US Energy Information Administration (EIA) Crude Oil Data",
+        description: "Historical West Texas Intermediate (WTI) crude oil spot prices and petroleum market statistics from 1985 to present, published by the U.S. Department of Energy.",
+        url: "https://www.eia.gov/petroleum/",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Energy Information Administration",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "Federal Reserve Economic Data (FRED)",
+        description: "Comprehensive commodity price indices, precious metals pricing, and asset valuation data maintained by the Federal Reserve Bank of St. Louis.",
+        url: "https://fred.stlouisfed.org/",
+        creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        license: "https://fred.stlouisfed.org/legal/",
       },
     ],
   }
@@ -168,9 +248,11 @@ export default function DeflationCalculator() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(calculatorSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <JsonLd id="schema-calculator" data={calculatorSchema} />
+      <JsonLd id="schema-breadcrumb" data={breadcrumbSchema} />
+      <JsonLd id="schema-article" data={articleSchema} />
+      <JsonLd id="schema-dataset" data={datasetSchema} />
+      <JsonLd id="schema-faq" data={faqSchema} />
       <DeflationCalculatorPage />
 
       <noscript>

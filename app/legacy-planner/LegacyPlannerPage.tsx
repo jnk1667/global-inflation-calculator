@@ -1,11 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { JsonLd } from "@/components/json-ld"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
+import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
@@ -69,9 +70,9 @@ const portfolioReturns = {
   NZD: { stocks: 0.09, bonds: 0.045, mixed: 0.07 },
 }
 
-// Average inflation rates by currency
-const inflationRates = {
-  USD: 0.032,
+// Average inflation rates by currency - will be loaded from real data
+const defaultInflationRates = {
+  USD: 0.028,
   GBP: 0.035,
   EUR: 0.025,
   CAD: 0.03,
@@ -133,9 +134,40 @@ export default function LegacyPlannerPage() {
     updated_at: "",
   })
   const [blogLoading, setBlogLoading] = useState(true)
+  const [inflationRates, setInflationRates] = useState(defaultInflationRates)
 
   const generationGapYears = 25
   const healthcareMultiplier = 1.81 // Healthcare inflation is 81% higher than general inflation
+
+  // Load real inflation data only for the selected currency to reduce edge requests
+  useEffect(() => {
+    const loadInflationData = async () => {
+      try {
+        const response = await fetch(`/data/${currency.toLowerCase()}-inflation.json`, {
+          headers: { Accept: "application/json" },
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          // Get the latest year's inflation rate
+          const years = Object.keys(data).sort().reverse()
+          const latestYear = years[0]
+
+          if (data[latestYear]?.inflation) {
+            setInflationRates((prev) => ({
+              ...prev,
+              [currency]: data[latestYear].inflation / 100,
+            }))
+          }
+        }
+      } catch (error) {
+        console.error(`Error loading ${currency} inflation data:`, error)
+        // Keep default value if loading fails
+      }
+    }
+
+    loadInflationData()
+  }, [currency])
 
   const calculateLegacyProjection = () => {
     const wealth = Number.parseFloat(initialWealth)
@@ -206,9 +238,14 @@ export default function LegacyPlannerPage() {
     }
   }
 
+  // Load blog content only once on mount
+  useEffect(() => {
+    loadBlogContent()
+  }, [])
+
+  // Recalculate projections when inputs change (no API calls)
   useEffect(() => {
     calculateLegacyProjection()
-    loadBlogContent()
   }, [initialWealth, generations, currency, portfolioType])
 
   const getCurrencyDisplay = (value: number) => {
@@ -221,7 +258,7 @@ export default function LegacyPlannerPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <JsonLd id="schema-legacy-structured" data={structuredData} />
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900" style={{ contain: "layout style" }}>
         {/* Header - Added more top padding */}
         <header className="pt-32 pb-8">
@@ -631,7 +668,7 @@ export default function LegacyPlannerPage() {
 
               {/* FAQ Section */}
               <div className="mb-8">
-                <FAQ category="legacy" />
+                <FAQ category="legacy-planner" />
               </div>
 
               {/* Related Tools */}
@@ -750,81 +787,43 @@ export default function LegacyPlannerPage() {
             <div>
               <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/" className="text-slate-300 hover:text-white transition-colors">
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/deflation-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Deflation Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/charts" className="text-slate-300 hover:text-white transition-colors">
-                    Charts & Analytics
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/ppp-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    PPP Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/salary-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Salary Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/retirement-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Retirement Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/student-loan-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Student Loan Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/mortgage-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Mortgage Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/budget-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Budget Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/emergency-fund-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Emergency Fund Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/roi-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    ROI Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/legacy-planner" className="text-slate-300 hover:text-white transition-colors">
-                    Legacy Planner
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about" className="text-slate-300 hover:text-white transition-colors">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/privacy" className="text-slate-300 hover:text-white transition-colors">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="text-slate-300 hover:text-white transition-colors">
-                    Terms of Service
-                  </Link>
-                </li>
+                {[
+                  { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                  { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                  { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                  { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                  { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                  { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                  { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                  { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                  { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                  { href: "/charts",                                             label: "Charts & Analytics"                },
+                  { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                  { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                  { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                  { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                  { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                  { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                  { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                  { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                  { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                  { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                  { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                  { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                  { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                  { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                  { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                  { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                  { href: "/about",                                              label: "About Us"                          },
+                  { href: "/privacy",                                            label: "Privacy Policy"                    },
+                  { href: "/terms",                                              label: "Terms of Service"                  },
+                ].map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="text-slate-300 hover:text-white transition-colors">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

@@ -36,6 +36,46 @@ export function checkApiKeysStatus(): Record<string, ApiKeyStatus> {
       name: "EIA (Energy Information Administration)",
       requiredFor: ["Gasoline prices", "Crude oil", "Natural gas", "Electricity prices"],
     },
+    oecd: {
+      // OECD SDMX-JSON API is completely free with no API key required
+      isConfigured: true,
+      name: "OECD (Organisation for Economic Co-operation and Development)",
+      requiredFor: ["CPI / inflation", "PPP conversion rates", "Average wages", "Unemployment rates"],
+    },
+    imf: {
+      // IMF DataMapper API is completely free with no API key required
+      isConfigured: true,
+      name: "IMF (International Monetary Fund) World Economic Outlook",
+      requiredFor: [
+        "Inflation (avg consumer prices)",
+        "GDP growth & GDP per capita",
+        "PPP conversion rates",
+        "Unemployment rates",
+        "Government debt (% of GDP)",
+      ],
+    },
+    bis: {
+      // BIS SDMX REST API is completely free with no API key required
+      isConfigured: true,
+      name: "BIS (Bank for International Settlements)",
+      requiredFor: [
+        "Residential property prices (nominal & real index)",
+        "Consumer price inflation (long series back to 1960)",
+        "Bilateral USD exchange rates (monthly)",
+        "Central bank policy rates (daily)",
+      ],
+    },
+    faostat: {
+      // FAOSTAT v1 API is completely free with no API key required
+      isConfigured: true,
+      name: "FAOSTAT (FAO — Food and Agriculture Organization of the United Nations)",
+      requiredFor: [
+        "General consumer price index (2015=100, 207 countries)",
+        "Food consumer price index and food inflation rates",
+        "Agricultural producer prices (wheat, maize, rice, beef, milk)",
+        "Food supply per capita (kcal/day, protein g/day)",
+      ],
+    },
   }
 }
 

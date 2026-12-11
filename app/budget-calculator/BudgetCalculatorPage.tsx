@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts"
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import {
   DollarSign,
   Home,
@@ -19,10 +20,19 @@ import AdBanner from "@/components/ad-banner"
 import FAQ from "@/components/faq"
 import MarkdownRenderer from "@/components/markdown-renderer"
 import { getSupabaseClient } from "@/lib/supabase"
+import { getCachedContent } from "@/lib/cached-content"
 import { treasuryData } from "@/lib/treasury-data"
+import { loadInflationMeasure, getLatestAvailableYear } from "@/lib/inflation-measures"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
+
+interface FoodCPIData {
+  foodInflationRate: number   // latest food-specific annual % change
+  generalInflationRate: number
+  year: number
+  snapshotDate: string
+}
 
 const COLORS = {
   needs: "#3b82f6", // blue
@@ -36,10 +46,11 @@ export default function BudgetCalculatorPage() {
   const [calculated, setCalculated] = useState(false)
   const [essayContent, setEssayContent] = useState<string>("")
   const [advancedMode, setAdvancedMode] = useState(false)
-  const [inflationRate, setInflationRate] = useState(3.0) // Default to current 2025 rate
+  const [inflationRate, setInflationRate] = useState(2.8) // Will be updated with real CPI data
   const [yearsAhead, setYearsAhead] = useState(5)
   const [currentTreasuryRates, setCurrentTreasuryRates] = useState<any>(null)
   const [mounted, setMounted] = useState(false)
+  const [foodCPIData, setFoodCPIData] = useState<FoodCPIData | null>(null)
 
   const income = Number.parseFloat(monthlyIncome) || 0
   const monthlyAmount =
@@ -104,8 +115,8 @@ export default function BudgetCalculatorPage() {
   useEffect(() => {
     try {
       const latestYear = treasuryData.latest_year
-      const latestData = treasuryData.data[latestYear]
-      const savingsBondsI = treasuryData.savings_bonds.series_i.data[latestYear]
+      const latestData = treasuryData.data[latestYear as keyof typeof treasuryData.data]
+      const savingsBondsI = treasuryData.savings_bonds.series_i.data[latestYear as keyof typeof treasuryData.savings_bonds.series_i.data]
 
       setCurrentTreasuryRates({
         highYieldSavings: latestData.treasury_bills_3m,
@@ -117,43 +128,44 @@ export default function BudgetCalculatorPage() {
     }
   }, [])
 
+  // Load real CPI inflation data from comprehensive data files
+  useEffect(() => {
+    const loadInflationData = async () => {
+      try {
+        const cpiData = await loadInflationMeasure("USD", "cpi")
+        if (cpiData) {
+          const currentYear = new Date().getFullYear()
+          const latestYear = getLatestAvailableYear(cpiData, currentYear)
+          const latestData = cpiData.data[latestYear.toString()]
+          
+          if (latestData?.year_over_year_change !== null && latestData?.year_over_year_change !== undefined) {
+            setInflationRate(latestData.year_over_year_change)
+          }
+        }
+      } catch (error) {
+        console.error("Error loading CPI inflation data:", error)
+        // Keep default value if loading fails
+      }
+    }
+    
+    loadInflationData()
+  }, [])
+
+  // Load essay content - Cached for 24 hours to reduce edge requests
   useEffect(() => {
     const loadEssayContent = async () => {
       try {
-        const supabase = getSupabaseClient()
-        const { data, error } = await supabase
-          .from("seo_content")
-          .select("content")
-          .eq("id", "budget_essay")
-          .maybeSingle()
+        const content = await getCachedContent("budget_essay_content", async () => {
+          const supabase = getSupabaseClient()
+          const { data, error } = await supabase
+            .from("seo_content")
+            .select("content")
+            .eq("id", "budget_essay")
+            .maybeSingle()
 
-        if (error) {
-          console.error("Error loading essay content:", error)
-          setEssayContent(`
-# Mastering the 50/30/20 Budget Rule in 2025
-
-The 50/30/20 budget rule has become one of the most popular and effective budgeting methods for managing personal finances. In an era of economic uncertainty and rising costs, this simple framework provides a clear roadmap for allocating your income between essential needs, personal wants, and future financial security.
-
-## Why the 50/30/20 Rule Works
-
-The beauty of the 50/30/20 rule lies in its simplicity and flexibility. By dividing your after-tax income into three broad categories—50% for needs, 30% for wants, and 20% for savings—you create a balanced approach that covers all aspects of financial life without requiring complex spreadsheets or constant tracking of every penny.
-
-## Adapting to High Cost-of-Living Areas
-
-While the traditional 50/30/20 split works well for many households, those living in high cost-of-living areas may need to adjust their percentages. If your essential expenses exceed 50% of your income, consider a 60/20/20 or even 70/20/10 split. The key principle remains: always allocate something to savings, even if it's less than the ideal 20%.
-
-## Building Long-Term Financial Security
-
-The 20% savings portion of the budget is your ticket to financial freedom. This category should include emergency fund contributions, retirement savings, extra debt payments beyond minimums, and investments. By consistently allocating 20% of your income to these goals, you build a foundation for long-term financial security and wealth accumulation that compounds over time.
-          `)
-          return
-        }
-
-        if (data?.content) {
-          setEssayContent(data.content)
-        } else {
-          setEssayContent(`
-# Mastering the 50/30/20 Budget Rule in 2025
+          if (error || !data?.content) {
+            return `
+# Mastering the 50/30/20 Budget Rule in 2026
 
 The 50/30/20 budget rule has become one of the most popular and effective budgeting methods for managing personal finances. In an era of economic uncertainty and rising costs, this simple framework provides a clear roadmap for allocating your income between essential needs, personal wants, and future financial security.
 
@@ -168,31 +180,35 @@ While the traditional 50/30/20 split works well for many households, those livin
 ## Building Long-Term Financial Security
 
 The 20% savings portion of the budget is your ticket to financial freedom. This category should include emergency fund contributions, retirement savings, extra debt payments beyond minimums, and investments. By consistently allocating 20% of your income to these goals, you build a foundation for long-term financial security and wealth accumulation that compounds over time.
-          `)
-        }
+            `
+          }
+          return data.content
+        })
+        
+        setEssayContent(content)
       } catch (err) {
-        console.error("Error loading essay content:", err)
-        setEssayContent(`
-# Mastering the 50/30/20 Budget Rule in 2025
-
-The 50/30/20 budget rule has become one of the most popular and effective budgeting methods for managing personal finances. In an era of economic uncertainty and rising costs, this simple framework provides a clear roadmap for allocating your income between essential needs, personal wants, and future financial security.
-
-## Why the 50/30/20 Rule Works
-
-The beauty of the 50/30/20 rule lies in its simplicity and flexibility. By dividing your after-tax income into three broad categories—50% for needs, 30% for wants, and 20% for savings—you create a balanced approach that covers all aspects of financial life without requiring complex spreadsheets or constant tracking of every penny.
-
-## Adapting to High Cost-of-Living Areas
-
-While the traditional 50/30/20 split works well for many households, those living in high cost-of-living areas may need to adjust their percentages. If your essential expenses exceed 50% of your income, consider a 60/20/20 or even 70/20/10 split. The key principle remains: always allocate something to savings, even if it's less than the ideal 20%.
-
-## Building Long-Term Financial Security
-
-The 20% savings portion of the budget is your ticket to financial freedom. This category should include emergency fund contributions, retirement savings, extra debt payments beyond minimums, and investments. By consistently allocating 20% of your income to these goals, you build a foundation for long-term financial security and wealth accumulation that compounds over time.
-        `)
+        console.error("Error loading essay content (using fallback):", err)
       }
     }
 
     loadEssayContent()
+  }, [])
+
+  // Load FAOSTAT food-specific CPI data (food inflates faster than general CPI)
+  useEffect(() => {
+    const loadFoodCPI = async () => {
+      try {
+        const res = await fetch("/api/faostat?country=USA&metric=food-inflation")
+        if (!res.ok) return
+        const json = await res.json()
+        if (json?.data) {
+          setFoodCPIData(json.data as FoodCPIData)
+        }
+      } catch {
+        // Silently ignore — the general CPI fallback is already set
+      }
+    }
+    loadFoodCPI()
   }, [])
 
   useEffect(() => {
@@ -283,8 +299,8 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
                   aria-label="Toggle advanced mode"
                 >
                   <span
-                    className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-md transition-transform duration-200 ${
-                      advancedMode ? "translate-x-5" : "translate-x-0.5"
+                    className={`absolute top-0.5 left-0 h-6 w-6 rounded-full bg-white shadow-md transition-transform duration-200 ${
+                      advancedMode ? "translate-x-5" : "translate-x-0"
                     }`}
                   />
                 </button>
@@ -338,7 +354,43 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
                         className="w-full rounded-lg border border-slate-600 bg-slate-700 px-4 py-3 text-white placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                         placeholder="3.0"
                       />
-                      <p className="mt-1 text-xs text-slate-400">Current US inflation: 3.0% (Sept 2025)</p>
+                      <p className="mt-1 text-xs text-slate-400">
+                        Current US inflation: {inflationRate.toFixed(1)}% (BLS CPI-U data)
+                      </p>
+
+                      {/* FAOSTAT food vs general CPI comparison */}
+                      {foodCPIData && (
+                        <div className="mt-3 rounded-lg border border-orange-500/20 bg-orange-500/5 p-3">
+                          <p className="mb-2 text-xs font-semibold text-orange-300">
+                            Food Inflation vs General Inflation (FAOSTAT, {foodCPIData.year})
+                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="rounded bg-slate-700/50 p-2 text-center">
+                              <div className="text-xs text-slate-400">Food CPI</div>
+                              <div className="text-lg font-bold text-orange-400">
+                                {foodCPIData.foodInflationRate.toFixed(1)}%
+                              </div>
+                              <div className="text-xs text-slate-500">groceries &amp; food</div>
+                            </div>
+                            <div className="rounded bg-slate-700/50 p-2 text-center">
+                              <div className="text-xs text-slate-400">General CPI</div>
+                              <div className="text-lg font-bold text-blue-400">
+                                {foodCPIData.generalInflationRate.toFixed(1)}%
+                              </div>
+                              <div className="text-xs text-slate-500">all items</div>
+                            </div>
+                          </div>
+                          {foodCPIData.foodInflationRate > foodCPIData.generalInflationRate && (
+                            <p className="mt-2 text-xs text-orange-300/80">
+                              Food is inflating {(foodCPIData.foodInflationRate - foodCPIData.generalInflationRate).toFixed(1)}% faster
+                              than the general basket — your 50% "Needs" allocation may need to be higher.
+                            </p>
+                          )}
+                          <p className="mt-1 text-xs text-slate-500">
+                            Source: FAO Consumer Price Indices (FAOSTAT, 2015=100)
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -392,7 +444,9 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
                         cx="50%"
                         cy="50%"
                         labelLine={false}
-                        label={({ name, percentage }) => `${name.split(" ")[0]} ${percentage}%`}
+                        label={(entry: { name?: string; payload?: { percentage?: number } }) =>
+                          `${String(entry.name ?? "").split(" ")[0]} ${entry.payload?.percentage ?? ""}%`
+                        }
                         outerRadius={80}
                         fill="#8884d8"
                         dataKey="value"
@@ -558,27 +612,32 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
                     <div className="mb-4 flex items-start gap-2 text-sm text-slate-300">
                       <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-400" />
                       <p>
-                        With {inflationRate}% annual inflation, you'll need{" "}
+                        With {inflationRate.toFixed(1)}% annual inflation
+                        {foodCPIData && foodCPIData.foodInflationRate !== inflationRate && (
+                          <span> (food at {foodCPIData.foodInflationRate.toFixed(1)}%)</span>
+                        )}
+                        , you'll need{" "}
                         <strong className="text-white">
                           {formatCurrency(Math.round(annualIncome * Math.pow(1 + inflationRate / 100, yearsAhead)))}
                         </strong>{" "}
-                        in {yearsAhead} {yearsAhead === 1 ? "year" : "years"} to maintain the same purchasing power as $
+                        in {yearsAhead} {yearsAhead === 1 ? "year" : "years"} to maintain the same purchasing power as{" "}
                         {formatCurrency(annualIncome)} today.
                       </p>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div className="rounded-lg border border-slate-600 bg-slate-700/50 p-4">
-                        <div className="mb-2 text-sm text-slate-400">Future Needs</div>
+                        <div className="mb-1 text-sm text-slate-400">Future Needs</div>
+                        {foodCPIData && (
+                          <div className="mb-1 text-xs text-orange-400/70">
+                            food rate: {foodCPIData.foodInflationRate.toFixed(1)}%
+                          </div>
+                        )}
                         <div className="text-xl font-bold text-blue-400">
-                          {formatCurrency(Math.round(annualNeeds * Math.pow(1 + inflationRate / 100, yearsAhead)))}
+                          {formatCurrency(Math.round(annualNeeds * Math.pow(1 + (foodCPIData?.foodInflationRate ?? inflationRate) / 100, yearsAhead)))}
                         </div>
                         <div className="mt-1 text-xs text-slate-400">
-                          +
-                          {formatCurrency(
-                            Math.round(annualNeeds * (Math.pow(1 + inflationRate / 100, yearsAhead) - 1)),
-                          )}{" "}
-                          vs today
+                          +{formatCurrency(Math.round(annualNeeds * (Math.pow(1 + (foodCPIData?.foodInflationRate ?? inflationRate) / 100, yearsAhead) - 1)))} vs today
                         </div>
                       </div>
 
@@ -588,11 +647,7 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
                           {formatCurrency(Math.round(annualWants * Math.pow(1 + inflationRate / 100, yearsAhead)))}
                         </div>
                         <div className="mt-1 text-xs text-slate-400">
-                          +
-                          {formatCurrency(
-                            Math.round(annualWants * (Math.pow(1 + inflationRate / 100, yearsAhead) - 1)),
-                          )}{" "}
-                          vs today
+                          +{formatCurrency(Math.round(annualWants * (Math.pow(1 + inflationRate / 100, yearsAhead) - 1)))} vs today
                         </div>
                       </div>
 
@@ -602,11 +657,7 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
                           {formatCurrency(Math.round(annualSavings * Math.pow(1 + inflationRate / 100, yearsAhead)))}
                         </div>
                         <div className="mt-1 text-xs text-slate-400">
-                          +
-                          {formatCurrency(
-                            Math.round(annualSavings * (Math.pow(1 + inflationRate / 100, yearsAhead) - 1)),
-                          )}{" "}
-                          vs today
+                          +{formatCurrency(Math.round(annualSavings * (Math.pow(1 + inflationRate / 100, yearsAhead) - 1)))} vs today
                         </div>
                       </div>
                     </div>
@@ -808,6 +859,7 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
               <h3 className="mb-4 font-semibold text-white">Data Sources</h3>
               <ul className="space-y-2 text-sm text-slate-400">
                 <li>• Bureau of Labor Statistics (BLS)</li>
+                <li>• FAOSTAT Consumer Price Indices (FAO)</li>
                 <li>• Consumer Expenditure Survey</li>
                 <li>• Federal Reserve Economic Data</li>
                 <li>• U.S. Census Bureau</li>
@@ -818,86 +870,48 @@ The 20% savings portion of the budget is your ticket to financial freedom. This 
             <div>
               <h3 className="mb-4 font-semibold text-white">Quick Links</h3>
               <ul className="space-y-2 text-sm text-slate-400">
-                <li>
-                  <Link href="/" className="hover:text-white transition-colors">
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/deflation-calculator" className="hover:text-white transition-colors">
-                    Deflation Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/charts" className="hover:text-white transition-colors">
-                    Charts & Analytics
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/ppp-calculator" className="hover:text-white transition-colors">
-                    PPP Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/salary-calculator" className="hover:text-white transition-colors">
-                    Salary Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/retirement-calculator" className="hover:text-white transition-colors">
-                    Retirement Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/student-loan-calculator" className="hover:text-white transition-colors">
-                    Student Loan Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/mortgage-calculator" className="hover:text-white transition-colors">
-                    Mortgage Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/budget-calculator" className="hover:text-white transition-colors">
-                    Budget Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/emergency-fund-calculator" className="hover:text-white transition-colors">
-                    Emergency Fund Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/roi-calculator" className="hover:text-white transition-colors">
-                    ROI Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/legacy-planner" className="hover:text-white transition-colors">
-                    Legacy Planner
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about" className="hover:text-white transition-colors">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/privacy" className="hover:text-white transition-colors">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="hover:text-white transition-colors">
-                    Terms of Service
-                  </Link>
-                </li>
+                {[
+                  { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                  { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                  { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                  { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                  { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                  { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                  { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                  { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                  { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                  { href: "/charts",                                             label: "Charts & Analytics"                },
+                  { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                  { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                  { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                  { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                  { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                  { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                  { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                  { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                  { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                  { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                  { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                  { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                  { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                  { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                  { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                  { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                  { href: "/about",                                              label: "About Us"                          },
+                  { href: "/privacy",                                            label: "Privacy Policy"                    },
+                  { href: "/terms",                                              label: "Terms of Service"                  },
+                ].map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="hover:text-white transition-colors">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
           <div className="mt-8 border-t border-white/10 pt-8 text-center text-sm text-slate-400">
-            <p>© 2025 Global Inflation Calculator. Educational purposes only.</p>
+              <p>© 2026 Global Inflation Calculator. Educational purposes only.</p>
           </div>
         </div>
       </footer>

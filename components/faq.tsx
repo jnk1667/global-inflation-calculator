@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { HelpCircle } from "lucide-react"
+import { getCachedContent } from "@/lib/cached-content"
 
 interface FAQItem {
   id: string
@@ -12,9 +13,17 @@ interface FAQItem {
   tags: string[]
 }
 
+interface StaticFAQ {
+  id?: string
+  question: string
+  answer: string
+}
+
 interface FAQProps {
   category?: string
   limit?: number
+  title?: string
+  items?: StaticFAQ[]
 }
 
 const defaultFAQs: FAQItem[] = [
@@ -60,60 +69,76 @@ const defaultFAQs: FAQItem[] = [
   },
 ]
 
-export default function FAQ({ category, limit }: FAQProps) {
+export default function FAQ({ category, limit, title, items }: FAQProps) {
+  const heading = title || "Frequently Asked Questions"
   const [faqs, setFaqs] = useState<FAQItem[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!items)
   const [error, setError] = useState<string | null>(null)
+  
+  // Stabilize category and limit to prevent unnecessary refetches
+  const stableCategory = useRef(category)
+  const stableLimit = useRef(limit)
+  
+  // Only update refs if values actually changed
+  if (stableCategory.current !== category) {
+    stableCategory.current = category
+  }
+  if (stableLimit.current !== limit) {
+    stableLimit.current = limit
+  }
+
+  const staticItemsKey = items?.map((item) => `${item.id ?? ""}:${item.question}:${item.answer}`).join("\n") ?? ""
 
   useEffect(() => {
+    if (items) {
+      setFaqs(
+        items.map((item, index) => ({
+          id: item.id || String(index),
+          question: item.question,
+          answer: item.answer,
+          category: category || "general",
+          tags: [],
+        })),
+      )
+      setLoading(false)
+      return
+    }
+
     const loadFAQs = async () => {
       try {
         setLoading(true)
         setError(null)
 
-        console.log("[v0] FAQ Component: Requesting category:", category || "all")
+        // Create cache key based on category
+        const cacheKey = `faq_${category || "all"}_${limit || "all"}`
 
-        // Try to fetch from API first
-        try {
+        // Use cached content with 24-hour expiry to reduce edge requests
+        const data = await getCachedContent(cacheKey, async () => {
+          // Try to fetch from API first
           const url = category ? `/api/faqs?category=${encodeURIComponent(category)}` : "/api/faqs"
-          console.log("[v0] FAQ Component: Fetching from URL:", url)
-
+          
           const response = await fetch(url)
-
-          console.log("[v0] FAQ Component: Response status:", response.status)
-
+          
           if (response.ok) {
-            const data = await response.json()
-            console.log("[v0] FAQ Component: Received data:", data.length, "FAQs")
-            console.log("[v0] FAQ Component: FAQ categories:", data.map((f: FAQItem) => f.category).join(", "))
-
-            if (Array.isArray(data)) {
-              const limitedData = typeof limit === "number" && limit > 0 ? data.slice(0, limit) : data
-              console.log("[v0] FAQ Component: Setting", limitedData.length, "FAQs after limit")
-              setFaqs(limitedData)
-              return
+            const apiData = await response.json()
+            if (Array.isArray(apiData)) {
+              return apiData
             }
           }
-        } catch (apiError) {
-          // Silently fall back to default data - this is expected in some environments
-          console.log("[v0] FAQ Component: API unavailable, using default data:", apiError)
-        }
+          
+          // Fallback to default data if API fails
+          let filteredFAQs = defaultFAQs
+          
+          if (category && typeof category === "string") {
+            filteredFAQs = filteredFAQs.filter((faq) => faq.category === category)
+          }
+          
+          return filteredFAQs
+        })
 
-        // Fallback to default data
-        let filteredFAQs = defaultFAQs
-
-        // Filter by category if specified
-        if (category && typeof category === "string") {
-          filteredFAQs = filteredFAQs.filter((faq) => faq.category === category)
-          console.log("[v0] FAQ Component: Filtered to", filteredFAQs.length, "default FAQs for category:", category)
-        }
-
-        // Limit results if specified
-        if (typeof limit === "number" && limit > 0) {
-          filteredFAQs = filteredFAQs.slice(0, limit)
-        }
-
-        setFaqs(filteredFAQs)
+        // Apply limit after caching
+        const limitedData = typeof limit === "number" && limit > 0 ? data.slice(0, limit) : data
+        setFaqs(limitedData)
       } catch (err) {
         console.error("Error loading FAQs:", err)
         setError("Failed to load FAQ data")
@@ -124,7 +149,9 @@ export default function FAQ({ category, limit }: FAQProps) {
     }
 
     loadFAQs()
-  }, [category, limit])
+    // staticItemsKey tracks the FAQ copy. The items array itself is often inline.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category, limit, staticItemsKey])
 
   if (loading) {
     return (
@@ -132,7 +159,7 @@ export default function FAQ({ category, limit }: FAQProps) {
         <div>
           <h3 className="flex items-center gap-2 text-lg font-semibold mb-2">
             <HelpCircle className="h-5 w-5" />
-            Frequently Asked Questions
+            {heading}
           </h3>
           <p className="text-sm text-muted-foreground mb-4">Common questions about inflation and our calculator</p>
         </div>
@@ -154,7 +181,7 @@ export default function FAQ({ category, limit }: FAQProps) {
         <div>
           <h3 className="flex items-center gap-2 text-lg font-semibold mb-2">
             <HelpCircle className="h-5 w-5" />
-            Frequently Asked Questions
+            {heading}
           </h3>
           <p className="text-sm text-muted-foreground mb-4">Common questions about inflation and our calculator</p>
         </div>
@@ -172,7 +199,7 @@ export default function FAQ({ category, limit }: FAQProps) {
         <div>
           <h3 className="flex items-center gap-2 text-lg font-semibold mb-2">
             <HelpCircle className="h-5 w-5" />
-            Frequently Asked Questions
+            {heading}
           </h3>
           <p className="text-sm text-muted-foreground mb-4">Common questions about inflation and our calculator</p>
         </div>
@@ -198,7 +225,7 @@ export default function FAQ({ category, limit }: FAQProps) {
           <AccordionItem key={faq.id} value={faq.id}>
             <AccordionTrigger className="text-left">{faq.question}</AccordionTrigger>
             <AccordionContent>
-              <p className="text-sm text-gray-700 dark:text-gray-300">{faq.answer}</p>
+              <p className="text-sm text-foreground/90">{faq.answer}</p>
             </AccordionContent>
           </AccordionItem>
         ))}

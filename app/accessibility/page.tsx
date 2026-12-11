@@ -1,6 +1,9 @@
-import type { Metadata } from "next"
+import { JsonLd } from "@/components/json-ld"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import Link from "next/link"
+import type { Metadata } from "next"
+
+export const dynamic = "force-static"
 
 export const metadata: Metadata = {
   title: "Accessibility Statement | Global Inflation Calculator",
@@ -85,8 +88,8 @@ export default function AccessibilityPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <JsonLd id="schema-breadcrumb" data={breadcrumbSchema} />
+      <JsonLd id="schema-structured" data={structuredData} />
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
         <main className="container mx-auto px-4 py-24 max-w-4xl">
           <header className="text-center mb-12">
@@ -333,6 +336,22 @@ export default function AccessibilityPage() {
                     </p>
                   </li>
                   <li>
+                    <Link href="/shrinkflation-calculator" className="text-blue-600 hover:underline">
+                      Shrinkflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate the true inflation hidden in shrinking grocery packages — compare old vs new weight and price to reveal the real cost-per-unit increase against official food CPI benchmarks across 8 currencies
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/investment-race-calculator" className="text-blue-600 hover:underline">
+                      Investment Race Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Compare real, inflation-adjusted returns of S&P 500, gold, Bitcoin, housing, bonds, and savings across any year range since 2000 — with 8 currency support and official CPI data
+                    </p>
+                  </li>
+                  <li>
                     <Link href="/charts" className="text-blue-600 hover:underline">
                       Charts & Analytics
                     </Link>
@@ -398,6 +417,14 @@ export default function AccessibilityPage() {
                     </p>
                   </li>
                   <li>
+                    <Link href="/home-affordability-calculator/inflation-adjusted" className="text-blue-600 hover:underline">
+                      Home Affordability Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate your maximum home purchase price with country-specific lending rules and inflation-adjusted buying power since 2000
+                    </p>
+                  </li>
+                  <li>
                     <Link href="/budget-calculator" className="text-blue-600 hover:underline">
                       50/30/20 Budget Calculator
                     </Link>
@@ -418,7 +445,95 @@ export default function AccessibilityPage() {
                       PPP Calculator
                     </Link>
                     <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
-                      Compare purchasing power parity across major economies with historical trends
+                      Compare purchasing power parity across international economies
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/roi-calculator" className="text-blue-600 hover:underline">
+                      ROI Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate investment returns adjusted for inflation
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/insurance-inflation-calculator" className="text-blue-600 hover:underline">
+                      Insurance Inflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate how health insurance premiums increase with medical inflation over 5, 10, or 20 years
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/energy-inflation-calculator" className="text-blue-600 hover:underline">
+                      Energy Inflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Track how electricity, petrol, and fuel prices have outpaced general CPI across 8 currencies since 2000. Includes Bill Time Machine and scenario presets.
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/education-inflation-calculator" className="text-blue-600 hover:underline">
+                      Education Inflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate how university tuition has risen vs official Education CPI since 1990. Compare personal tuition costs across 8 currencies (USD, GBP, EUR, CAD, AUD, CHF, JPY, NZD) with data from BLS, ONS, Eurostat, Statistics Canada, ABS, Swiss FSO, MEXT, and Stats NZ. Includes global tuition comparison table and 5/10-year projections.
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/skimpflation-calculator" className="text-blue-600 hover:underline">
+                      Skimpflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate the true hidden cost of quality degradation — when companies reduce quality while keeping or raising prices. Covers 8 currencies with severity rating and 5-year cost projection.
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/sneakflation-calculator" className="text-blue-600 hover:underline">
+                      Sneakflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate the true annual cost of hidden fees, surcharges, and quietly removed perks. Add unlimited fee rows across airlines, banks, streaming, gyms, and more. Covers 8 currencies with locale-specific examples.
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/dateflation-calculator" className="text-blue-600 hover:underline">
+                      Dateflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate how much more expensive dating has become since you started. Enter old vs current date costs and see your personal dateflation rate, annual extra dating spend, and how it compares to the official eating-out CPI benchmark. Covers USD, GBP, CAD, AUD, and JPY with data from BMO, Velloy, ABS, ONS, and the Statistics Bureau of Japan.
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/subscription-inflation-calculator" className="text-blue-600 hover:underline">
+                      Subscription Inflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Track how much Netflix, Spotify, Amazon Prime, Disney+, Adobe, Microsoft 365 and 13 more services have raised prices above official CPI inflation. Add your subscriptions, select a start year and currency (USD, GBP, EUR, CAD, AUD, CHF, JPY, NZD), and see your personalised monthly subscription inflation tax with an interactive price history chart. Includes a custom subscription mode for any unlisted service.
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/lifestyle-inflation-calculator" className="text-blue-600 hover:underline">
+                      Lifestyle Inflation Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate your personal lifestyle inflation rate and measure lifestyle creep across 8 currencies. Enter past and current income and spending by category — housing, transport, dining out, clothing, subscriptions, travel — and see exactly how much of your income growth is voluntary lifestyle creep versus unavoidable real price inflation. Includes 5, 10, and 20-year wealth projection and savings opportunity calculation. Data sourced from BLS, ONS, Eurostat, Statistics Canada, ABS, Swiss FSO, Statistics Bureau of Japan, and Stats NZ.
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/global-compound-interest" className="text-blue-600 hover:underline">
+                      Global Compound Interest Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate compound interest with inflation adjustment across 8 currencies. See real vs nominal returns using official BLS data from 1913-2026
+                    </p>
+                  </li>
+                  <li>
+                    <Link href="/global-net-worth-calculator" className="text-blue-600 hover:underline">
+                      Global Net Worth Calculator
+                    </Link>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 ml-4">
+                      Calculate your real net worth across 8 currencies with inflation-adjusted purchasing power analysis. Track assets and liabilities, view debt-to-asset ratio, and project future wealth
                     </p>
                   </li>
                   <li>
@@ -535,6 +650,17 @@ export default function AccessibilityPage() {
                 </ul>
               </div>
               <div>
+                <h3 className="font-semibold mb-2">Home Affordability Calculator</h3>
+                <ul className="space-y-1 list-disc list-inside text-sm text-gray-600 dark:text-gray-400">
+                  <li>Country/currency selector with descriptive label and keyboard navigation</li>
+                  <li>Income, down payment, debt, and interest rate inputs with clear labels and contextual help text</li>
+                  <li>Inline validation errors announced to screen readers via <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">role="alert"</code></li>
+                  <li>Maximum purchase price result with affordability rating announced on calculation</li>
+                  <li>DTI progress bars with accessible percentage labels and limit indicators</li>
+                  <li>Inflation comparison panel with structured data for screen reader context</li>
+                </ul>
+              </div>
+              <div>
                 <h3 className="font-semibold mb-2">50/30/20 Budget Calculator</h3>
                 <ul className="space-y-1 list-disc list-inside text-sm text-gray-600 dark:text-gray-400">
                   <li>Income input with clear labels and help text</li>
@@ -552,6 +678,18 @@ export default function AccessibilityPage() {
                   <li>Results presented in accessible format with context</li>
                   <li>Progressive disclosure for advanced options</li>
                   <li>Clear instructions for each calculation step</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-semibold mb-2">Shrinkflation Calculator</h3>
+                <ul className="space-y-1 list-disc list-inside text-sm text-gray-600 dark:text-gray-400">
+                  <li>Currency selector and all form inputs carry descriptive <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">aria-label</code> attributes</li>
+                  <li>Year dropdowns are standard <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">{"<select>"}</code> elements with visible labels, fully keyboard navigable</li>
+                  <li>Calculator results are rendered in semantic markup and announced to screen readers on update</li>
+                  <li>Severity badge (Mild / Moderate / Severe / Extreme) includes both colour and text label for colour-blind users</li>
+                  <li>Bar chart CPI benchmark comparison includes accessible tooltips and descriptive axis labels</li>
+                  <li>FAQ accordion items use proper button roles with <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">aria-expanded</code> state management</li>
+                  <li>All section headings follow a logical H2 → H3 → H4 hierarchy for screen reader document navigation</li>
                 </ul>
               </div>
               <div>

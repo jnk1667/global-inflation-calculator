@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { JsonLd } from "@/components/json-ld"
 import MortgageCalculatorPage from "./MortgageCalculatorPage"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.globalinflationcalculator.com"
@@ -30,21 +31,14 @@ export const metadata: Metadata = {
       "Calculate mortgage payments and home affordability across decades. Compare house price-to-income ratios using real Case-Shiller and median income data from 1987 to today.",
     url: `${siteUrl}/mortgage-calculator`,
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Mortgage+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Mortgage Calculator - Compare Home Prices Across Decades",
-      },
-    ],
+    
   },
   twitter: {
     card: "summary_large_image",
     title: "Mortgage Calculator - Historical Analysis",
     description:
       "Calculate mortgage payments from 1987 to today. See how house price-to-income ratios have changed over decades.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Mortgage+Calculator`],
+    
   },
 }
 
@@ -57,6 +51,8 @@ export default function Page() {
     description:
       "Calculate mortgage payments and home affordability using historical Case-Shiller Home Price Index and median household income data.",
     url: `${siteUrl}/mortgage-calculator`,
+    operatingSystem: "Web Browser",
+    browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: "4.7",
@@ -76,6 +72,129 @@ export default function Page() {
       "Mortgage affordability calculations",
       "Interactive comparison charts",
       "Inflation-adjusted analysis",
+    ],
+  }
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Mortgage Calculator - Historical Home Affordability & Price-to-Income Analysis",
+    description:
+      "Comprehensive guide to calculating mortgage affordability using Case-Shiller Home Price Index and median income data from 1987-2026. Analyze how home affordability has changed over nearly 40 years.",
+    image: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/opengraph-image`,
+      width: 1200,
+      height: 630,
+    },
+    author: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: siteUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/favicon-96x96.png`,
+      },
+    },
+    datePublished: "2024-01-25T00:00:00Z",
+    dateModified: "2026-04-29T00:00:00Z",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${siteUrl}/mortgage-calculator`,
+    },
+  }
+
+  const datasetSchema = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Historical Home Affordability and Mortgage Dataset",
+    description:
+      "Comprehensive dataset combining S&P CoreLogic Case-Shiller Home Price Index with U.S. Census Bureau median household income data from 1987-2026, enabling detailed analysis of home affordability trends and price-to-income ratios across 40 years.",
+    url: `${siteUrl}/mortgage-calculator`,
+    creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    temporalCoverage: "1987/2026",
+    spatialCoverage: {
+      "@type": "Place",
+      name: "United States",
+    },
+    variableMeasured: [
+      "Case-Shiller Home Price Index",
+      "Median Household Income",
+      "Median Home Price",
+      "Price-to-Income Ratio",
+      "Housing Affordability Index",
+      "Real Home Price (Inflation-Adjusted)",
+      "Real Median Income",
+    ],
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    isBasedOn: [
+      {
+        "@type": "Dataset",
+        name: "S&P CoreLogic Case-Shiller U.S. National Home Price Index",
+        description:
+          "The leading measure of U.S. single-family home prices from 1987 to 2026, tracking the value of residential real estate across major metropolitan areas, showing significant appreciation over the 40-year period.",
+        url: "https://www.spglobal.com/spdji/en/indices/indicators/sp-corelogic-case-shiller-us-national-home-price-nsa-index/",
+        creator: {
+          "@type": "Organization",
+          name: "S&P Dow Jones Indices and CoreLogic",
+        },
+        license: "https://www.spglobal.com/spdji/en/terms-of-use/",
+      },
+      {
+        "@type": "Dataset",
+        name: "Federal Reserve Economic Data - Case-Shiller Index",
+        description:
+          "Time series data of the S&P/Case-Shiller U.S. National Home Price Index (CSUSHPINSA), providing monthly observations of home price changes for economic and housing market analysis.",
+        url: "https://fred.stlouisfed.org/series/CSUSHPINSA",
+        creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        license: "https://fred.stlouisfed.org/legal/",
+      },
+      {
+        "@type": "Dataset",
+        name: "U.S. Census Bureau Median Household Income",
+        description:
+          "Annual median household income statistics for the United States from 1987 to 2026, measuring the income at which half of households earn more and half earn less, used for affordability ratio calculations.",
+        url: "https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Census Bureau",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "Federal Reserve Mortgage Interest Rates",
+        description:
+          "Historical 30-year fixed-rate mortgage average from 1987 to present, tracking how borrowing costs have affected home affordability alongside price and income changes.",
+        url: "https://fred.stlouisfed.org/series/MORTGAGE30US",
+        creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        license: "https://fred.stlouisfed.org/legal/",
+      },
+      {
+        "@type": "Dataset",
+        name: "Bureau of Labor Statistics Consumer Price Index",
+        description:
+          "Consumer Price Index for All Urban Consumers used for inflation-adjusted home price and income comparisons, enabling real purchasing power analysis across decades.",
+        url: "https://www.bls.gov/cpi/",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
     ],
   }
 
@@ -139,9 +258,11 @@ export default function Page() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <JsonLd id="schema-structured" data={structuredData} />
+      <JsonLd id="schema-breadcrumb" data={breadcrumbSchema} />
+      <JsonLd id="schema-article" data={articleSchema} />
+      <JsonLd id="schema-dataset" data={datasetSchema} />
+      <JsonLd id="schema-faq" data={faqSchema} />
 
       <MortgageCalculatorPage />
     </>

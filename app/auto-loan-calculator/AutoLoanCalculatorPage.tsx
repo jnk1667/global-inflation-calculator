@@ -10,21 +10,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Car, DollarSign, TrendingUp, Fuel, InfoIcon, Calculator, PiggyBank } from "lucide-react"
 import Link from "next/link"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
 import { supabase } from "@/lib/supabase"
+import { getCachedContent } from "@/lib/cached-content"
 
 interface LoanData {
   vehiclePrice: number
@@ -74,7 +65,7 @@ export default function AutoLoanCalculatorPage() {
     downPayment: 7000,
     tradeInValue: 0,
     amountOwed: 0,
-    interestRate: 6.5,
+    interestRate: 4.9,
     loanTerm: 60,
     salesTax: 7,
     otherFees: 1500,
@@ -87,7 +78,7 @@ export default function AutoLoanCalculatorPage() {
   // Advanced mode inputs
   const [milesPerYear, setMilesPerYear] = useState(12000)
   const [mpg, setMpg] = useState(25)
-  const [currentGasPrice, setCurrentGasPrice] = useState(3.5)
+  const [currentGasPrice, setCurrentGasPrice] = useState(2.81)
   const [inflationRate, setInflationRate] = useState(3.0)
 
   // Dynamic essay content loaded from database
@@ -95,85 +86,32 @@ export default function AutoLoanCalculatorPage() {
 
   useEffect(() => {
     const loadEssayContent = async () => {
+      const defaultContent = `# Understanding Auto Loans and Vehicle Affordability in 2026
+
+Auto loans are one of the most common forms of consumer debt in America, with millions of people financing their vehicle purchases each year. Understanding how auto loans work and how inflation affects both car prices and ownership costs is crucial for making informed financial decisions.`
+
       try {
-        const { data, error } = await supabase
-          .from("seo_content")
-          .select("content")
-          .eq("id", "auto_loan_essay")
-          .single()
+        const content = await getCachedContent("auto_loan_essay_content", async () => {
+          const { data, error } = await supabase
+            .from("seo_content")
+            .select("content")
+            .eq("id", "auto_loan_essay")
+            .single()
 
-        if (error) {
-          console.error("Error loading auto loan essay content:", error)
-          // Set default content if database fetch fails
-          setEssayContent(`
-# Understanding Auto Loans and Vehicle Affordability in 2025
-
-Auto loans are one of the most common forms of consumer debt in America, with millions of people financing their vehicle purchases each year. Understanding how auto loans work and how inflation affects both car prices and ownership costs is crucial for making informed financial decisions.
-
-## The True Cost of Vehicle Ownership
-
-When calculating whether you can afford a car, the monthly payment is just the beginning. The true cost of ownership includes insurance, maintenance, fuel, registration, and depreciation. Our advanced calculator helps you understand these comprehensive costs, adjusted for inflation's impact over the life of your loan.
-
-## How Inflation Impacts Auto Financing
-
-Inflation affects auto loans in several ways. First, vehicle prices themselves have increased significantly due to inflation - new cars today cost 50%+ more than they did just five years ago. Second, fuel costs are highly volatile and tend to rise with inflation. Third, maintenance and insurance costs also increase over time.
-
-## Making Smart Auto Loan Decisions
-
-The key to affordable auto financing is finding the right balance between loan term, interest rate, and down payment. While longer loan terms reduce monthly payments, they result in paying significantly more interest over time. Similarly, a larger down payment reduces both your monthly payment and total interest costs.
-          `)
-          return
-        }
-
-        if (data?.content) {
-          setEssayContent(data.content)
-        } else {
-          // Set default content if no content found
-          setEssayContent(`
-# Understanding Auto Loans and Vehicle Affordability in 2025
-
-Auto loans are one of the most common forms of consumer debt in America, with millions of people financing their vehicle purchases each year. Understanding how auto loans work and how inflation affects both car prices and ownership costs is crucial for making informed financial decisions.
-
-## The True Cost of Vehicle Ownership
-
-When calculating whether you can afford a car, the monthly payment is just the beginning. The true cost of ownership includes insurance, maintenance, fuel, registration, and depreciation. Our advanced calculator helps you understand these comprehensive costs, adjusted for inflation's impact over the life of your loan.
-
-## How Inflation Impacts Auto Financing
-
-Inflation affects auto loans in several ways. First, vehicle prices themselves have increased significantly due to inflation - new cars today cost 50%+ more than they did just five years ago. Second, fuel costs are highly volatile and tend to rise with inflation. Third, maintenance and insurance costs also increase over time.
-
-## Making Smart Auto Loan Decisions
-
-The key to affordable auto financing is finding the right balance between loan term, interest rate, and down payment. While longer loan terms reduce monthly payments, they result in paying significantly more interest over time. Similarly, a larger down payment reduces both your monthly payment and total interest costs.
-          `)
-        }
+          if (error || !data?.content) return defaultContent
+          return data.content
+        })
+        setEssayContent(content)
       } catch (err) {
         console.error("Error loading auto loan essay content:", err)
-        // Set default content on error
-        setEssayContent(`
-# Understanding Auto Loans and Vehicle Affordability in 2025
-
-Auto loans are one of the most common forms of consumer debt in America, with millions of people financing their vehicle purchases each year. Understanding how auto loans work and how inflation affects both car prices and ownership costs is crucial for making informed financial decisions.
-
-## The True Cost of Vehicle Ownership
-
-When calculating whether you can afford a car, the monthly payment is just the beginning. The true cost of ownership includes insurance, maintenance, fuel, registration, and depreciation. Our advanced calculator helps you understand these comprehensive costs, adjusted for inflation's impact over the life of your loan.
-
-## How Inflation Impacts Auto Financing
-
-Inflation affects auto loans in several ways. First, vehicle prices themselves have increased significantly due to inflation - new cars today cost 50%+ more than they did just five years ago. Second, fuel costs are highly volatile and tend to rise with inflation. Third, maintenance and insurance costs also increase over time.
-
-## Making Smart Auto Loan Decisions
-
-The key to affordable auto financing is finding the right balance between loan term, interest rate, and down payment. While longer loan terms reduce monthly payments, they result in paying significantly more interest over time. Similarly, a larger down payment reduces both your monthly payment and total interest costs.
-        `)
+        setEssayContent(defaultContent)
       }
     }
 
     loadEssayContent()
   }, [])
 
-  const [pieData, setPieData] = useState([])
+  const [pieData, setPieData] = useState<{ name: string; value: number; color: string }[]>([])
 
   useEffect(() => {
     if (results) {
@@ -285,15 +223,15 @@ The key to affordable auto financing is finding the right balance between loan t
   }, [data, advancedMode, milesPerYear, mpg, currentGasPrice, inflationRate])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 pt-32 pb-16" style={{ contain: "layout style" }}>
-      <div className="container mx-auto px-4 max-w-7xl">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 pt-24 sm:pt-32 pb-12 sm:pb-16" style={{ contain: "layout style" }}>
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-0 max-w-7xl">
         {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-4 mb-4">
-            <Car className="h-12 w-12 text-blue-600 dark:text-blue-400" />
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">Auto Loan Calculator</h1>
+        <div className="text-center mb-8 sm:mb-12">
+          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-4">
+            <Car className="h-10 w-10 sm:h-12 sm:w-12 text-blue-600 dark:text-blue-400" />
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">Auto Loan Calculator</h1>
           </div>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto px-4">
             Calculate your monthly car payment and discover the true cost of ownership with inflation-adjusted analysis
           </p>
         </div>
@@ -308,23 +246,23 @@ The key to affordable auto financing is finding the right balance between loan t
         </nav>
 
         {/* Mode Toggle */}
-        <Card className="mb-8 border-l-4 border-l-blue-600 shadow-lg">
+        <Card className="mb-6 sm:mb-8 border-l-4 border-l-blue-600 shadow-lg">
           <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3 flex-1">
+                <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
                 <div>
-                  <Label htmlFor="advanced-mode" className="text-base font-semibold cursor-pointer">
+                  <Label htmlFor="advanced-mode" className="text-sm sm:text-base font-semibold cursor-pointer block">
                     {advancedMode ? "Advanced Mode: Inflation Analysis Active" : "Basic Mode: Standard Loan Calculator"}
                   </Label>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
                     {advancedMode
                       ? "See car price inflation, gas costs, and true ownership costs"
                       : "Switch to advanced mode for comprehensive cost analysis"}
                   </p>
                 </div>
               </div>
-              <Switch id="advanced-mode" checked={advancedMode} onCheckedChange={setAdvancedMode} className="ml-4" />
+              <Switch id="advanced-mode" checked={advancedMode} onCheckedChange={setAdvancedMode} className="self-end sm:self-auto" />
             </div>
           </CardContent>
         </Card>
@@ -752,86 +690,43 @@ The key to affordable auto financing is finding the right balance between loan t
             <div>
               <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/" className="text-slate-300 hover:text-white transition-colors">
-                    Home - Inflation Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/deflation-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Deflation Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/charts" className="text-slate-300 hover:text-white transition-colors">
-                    Charts & Analytics
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/ppp-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    PPP Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/auto-loan-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Auto Loan Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/salary-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Salary Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/retirement-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Retirement Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/student-loan-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Student Loan Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/mortgage-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Mortgage Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/budget-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Budget Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/emergency-fund-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    Emergency Fund Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/roi-calculator" className="text-slate-300 hover:text-white transition-colors">
-                    ROI Calculator
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/legacy-planner" className="text-slate-300 hover:text-white transition-colors">
-                    Legacy Planner
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about" className="text-slate-300 hover:text-white transition-colors">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/privacy" className="text-slate-300 hover:text-white transition-colors">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="text-slate-300 hover:text-white transition-colors">
-                    Terms of Service
-                  </Link>
-                </li>
+                {[
+                  { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                  { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                  { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                  { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                  { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                  { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                  { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                  { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                  { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                  { href: "/charts",                                             label: "Charts & Analytics"                },
+                  { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                  { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                  { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                  { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                  { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                  { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                  { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                  { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                  { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                  { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                  { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                  { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                  { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                  { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                  { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                  { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                  { href: "/about",                                              label: "About Us"                          },
+                  { href: "/privacy",                                            label: "Privacy Policy"                    },
+                  { href: "/terms",                                              label: "Terms of Service"                  },
+                ].map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="text-slate-300 hover:text-white transition-colors">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

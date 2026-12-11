@@ -11,12 +11,6 @@ const nextConfig = {
     formats: ['image/webp', 'image/avif'],
     unoptimized: true,
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production' ? {
       exclude: ['error', 'warn'],
@@ -44,12 +38,22 @@ const nextConfig = {
   headers: async () => {
     return [
       {
-        // JSON data files should revalidate more frequently
+        // robots.txt - no cache so bots always get the latest rules
+        source: '/robots.txt',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=0, must-revalidate',
+          },
+        ],
+      },
+      {
+        // JSON data files - short cache, always fresh
         source: '/data/:path*.json',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=3600, stale-while-revalidate=86400',
+            value: 'public, max-age=0, must-revalidate',
           },
           {
             key: 'X-Content-Type-Options',
@@ -58,7 +62,7 @@ const nextConfig = {
         ],
       },
       {
-        // Static assets can be cached longer
+        // Static assets - these are content-hashed so long cache is safe
         source: '/_next/static/:path*',
         headers: [
           {
@@ -68,8 +72,22 @@ const nextConfig = {
         ],
       },
       {
-        // Default headers for other routes
-        source: '/((?!data|_next/static).*)',
+        // API routes - always fresh
+        source: '/api/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=0, must-revalidate',
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+        ],
+      },
+      {
+        // Default headers for all other routes - minimal caching for fresh content
+        source: '/((?!data|_next/static|api).*)',
         headers: [
           {
             key: 'X-Frame-Options',

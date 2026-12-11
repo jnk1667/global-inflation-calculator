@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { JsonLd } from "@/components/json-ld"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -39,16 +40,9 @@ export const metadata: Metadata = {
     description:
       "Split your income the smart way: 50% needs, 30% wants, 20% savings. Free budget calculator with inflation adjustment.",
     type: "website",
-    url: "https://globalinflationcalculator.com/budget-calculator",
+    url: "https://www.globalinflationcalculator.com/budget-calculator",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://globalinflationcalculator.com/og-budget-calculator.jpg",
-        width: 1200,
-        height: 630,
-        alt: "50/30/20 Budget Calculator - Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
@@ -56,10 +50,10 @@ export const metadata: Metadata = {
     title: "50/30/20 Budget Calculator - Simple Budgeting Tool",
     description:
       "Split your income: 50% needs, 30% wants, 20% savings. Free budget calculator with inflation adjustment.",
-    images: ["https://globalinflationcalculator.com/og-budget-calculator.jpg"],
+    
   },
   alternates: {
-    canonical: "https://globalinflationcalculator.com/budget-calculator",
+    canonical: "https://www.globalinflationcalculator.com/budget-calculator",
   },
   robots: {
     index: true,
@@ -68,6 +62,129 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "50/30/20 Budget Calculator - Master the Simple Budgeting Rule",
+    description:
+      "Comprehensive guide to the 50/30/20 budget rule with inflation-adjusted planning. Split your income into 50% needs, 30% wants, and 20% savings using official BLS and Federal Reserve data.",
+    image: {
+      "@type": "ImageObject",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
+      width: 1200,
+      height: 630,
+    },
+    author: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: "https://www.globalinflationcalculator.com",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
+      },
+    },
+    datePublished: "2024-02-15T00:00:00Z",
+    dateModified: "2026-04-29T00:00:00Z",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": "https://www.globalinflationcalculator.com/budget-calculator",
+    },
+  }
+
+  const datasetSchema = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Personal Budget Planning and Inflation Dataset",
+    description:
+      "Comprehensive dataset combining U.S. inflation rates (2.8% as of February 2026), Treasury savings rates, median household income data, and consumer spending patterns from BLS and Federal Reserve for effective 50/30/20 budget planning.",
+    url: "https://www.globalinflationcalculator.com/budget-calculator",
+    creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    temporalCoverage: "2023/2026",
+    spatialCoverage: {
+      "@type": "Place",
+      name: "United States",
+    },
+    variableMeasured: [
+      "Monthly Income Allocation (50/30/20 Split)",
+      "Consumer Price Index (CPI)",
+      "Inflation-Adjusted Budget Projections",
+      "Savings Rate Benchmarks",
+      "Treasury Savings Account Rates",
+      "Consumer Spending Categories",
+      "Long-term Budget Growth with Inflation",
+    ],
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    isBasedOn: [
+      {
+        "@type": "Dataset",
+        name: "Bureau of Labor Statistics Consumer Price Index",
+        description:
+          "Official U.S. inflation data showing 2.8% annual rate as of February 2026, used to calculate inflation-adjusted budget projections and ensure purchasing power maintenance across spending categories over time.",
+        url: "https://www.bls.gov/cpi/",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "BLS Consumer Expenditure Survey",
+        description:
+          "Annual survey data on household spending patterns across housing, transportation, food, healthcare, and entertainment categories, providing real-world benchmarks for validating 50/30/20 budget allocations against average American spending.",
+        url: "https://www.bls.gov/cex/",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "U.S. Census Bureau Median Household Income",
+        description:
+          "Current median household income statistics ($83,730 for 2024) used as baseline for budget calculations, enabling personalized budget plans based on real income distributions across U.S. households.",
+        url: "https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Census Bureau",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "Federal Reserve Economic Data - Personal Saving Rate",
+        description:
+          "Historical personal saving rate data from FRED showing how American households allocate income to savings versus consumption, validating the 20% savings target in the 50/30/20 rule.",
+        url: "https://fred.stlouisfed.org/series/PSAVERT",
+        creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        license: "https://fred.stlouisfed.org/legal/",
+      },
+      {
+        "@type": "Dataset",
+        name: "U.S. Treasury Savings Rates - February 2026",
+        description:
+          "Current savings account rates (3.67% for high-yield savings tracking 3-month Treasury bills, 4.03% for I-Bonds) used to calculate growth potential of the 20% savings allocation over time with compound interest.",
+        url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+    ],
+  }
+
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -76,13 +193,13 @@ export default function Page() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://globalinflationcalculator.com",
+        item: "https://www.globalinflationcalculator.com",
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "50/30/20 Budget Calculator",
-        item: "https://globalinflationcalculator.com/budget-calculator",
+        item: "https://www.globalinflationcalculator.com/budget-calculator",
       },
     ],
   }
@@ -93,7 +210,7 @@ export default function Page() {
     name: "50/30/20 Budget Calculator",
     description:
       "Free budget calculator that splits your income into needs (50%), wants (30%), and savings (20%) with inflation adjustment.",
-    url: "https://globalinflationcalculator.com/budget-calculator",
+    url: "https://www.globalinflationcalculator.com/budget-calculator",
     applicationCategory: "FinanceApplication",
     operatingSystem: "Any",
     aggregateRating: {
@@ -167,9 +284,11 @@ export default function Page() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(calculatorSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <JsonLd id="schema-breadcrumb" data={breadcrumbSchema} />
+      <JsonLd id="schema-calculator" data={calculatorSchema} />
+      <JsonLd id="schema-article" data={articleSchema} />
+      <JsonLd id="schema-dataset" data={datasetSchema} />
+      <JsonLd id="schema-faq" data={faqSchema} />
       {/* */}
       <BudgetCalculatorPage />
 

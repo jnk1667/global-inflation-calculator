@@ -1,77 +1,99 @@
 {
-  "lastUpdate": "2025-12-14T00:00:00.000Z",
+  "lastUpdate": "2026-07-09T00:00:00.000Z",
   "autoUpdateEnabled": true,
-  "currencies": ["USD", "GBP", "EUR", "CAD", "AUD", "CHF", "JPY", "NZD"],
-  "nextScheduledUpdate": "2026-01-15T12:00:00.000Z",
+  "currencies": [
+    "USD",
+    "GBP",
+    "EUR",
+    "CAD",
+    "AUD",
+    "CHF",
+    "JPY",
+    "NZD"
+  ],
+  "nextScheduledUpdate": "2026-08-09T12:00:00.000Z",
   "updateFrequency": "monthly",
-  "currentMonth": "December",
-  "currentYear": 2025,
+  "currentMonth": "July",
+  "currentYear": 2026,
   "dataStatus": {
     "USD": {
       "source": "US Bureau of Labor Statistics",
-      "lastFetch": "2025-12-14T00:00:00.000Z",
+      "lastFetch": "2026-07-09T00:00:00.000Z",
       "status": "active",
-      "latestPeriod": "September 2025",
-      "annualRate": "3.0%"
+      "latestPeriod": "May 2026",
+      "annualRate": "4.2%"
     },
     "GBP": {
       "source": "UK Office for National Statistics",
-      "lastFetch": "2025-12-14T00:00:00.000Z",
+      "lastFetch": "2026-07-09T00:00:00.000Z",
       "status": "active",
-      "latestPeriod": "October 2025",
-      "annualRate": "3.6%"
+      "latestPeriod": "May 2026",
+      "annualRate": "2.8%"
     },
     "EUR": {
       "source": "Eurostat",
-      "lastFetch": "2025-12-14T00:00:00.000Z",
+      "lastFetch": "2026-07-09T00:00:00.000Z",
       "status": "active",
-      "latestPeriod": "November 2025",
-      "annualRate": "2.2%"
+      "latestPeriod": "June 2026 (flash)",
+      "annualRate": "2.8%"
     },
     "CAD": {
       "source": "Statistics Canada",
-      "lastFetch": "2025-12-14T00:00:00.000Z",
+      "lastFetch": "2026-07-09T00:00:00.000Z",
       "status": "active",
-      "latestPeriod": "October 2025",
-      "annualRate": "2.2%"
+      "latestPeriod": "May 2026",
+      "annualRate": "3.2%"
     },
     "AUD": {
       "source": "Australian Bureau of Statistics",
-      "lastFetch": "2025-12-14T00:00:00.000Z",
+      "lastFetch": "2026-07-09T00:00:00.000Z",
       "status": "active",
-      "latestPeriod": "October 2025",
-      "annualRate": "3.8%"
+      "latestPeriod": "May 2026",
+      "annualRate": "4.0%"
     },
     "CHF": {
       "source": "Swiss Federal Statistical Office",
-      "lastFetch": "2025-12-14T00:00:00.000Z",
+      "lastFetch": "2026-07-09T00:00:00.000Z",
       "status": "active",
-      "latestPeriod": "November 2025",
-      "annualRate": "0.0%"
+      "latestPeriod": "May 2026",
+      "annualRate": "0.6%"
     },
     "JPY": {
       "source": "Statistics Bureau of Japan",
-      "lastFetch": "2025-12-14T00:00:00.000Z",
+      "lastFetch": "2026-07-09T00:00:00.000Z",
       "status": "active",
-      "latestPeriod": "October 2025",
-      "annualRate": "3.0%"
+      "latestPeriod": "May 2026",
+      "annualRate": "1.4%"
     },
     "NZD": {
       "source": "Stats NZ",
-      "lastFetch": "2025-12-14T00:00:00.000Z",
+      "lastFetch": "2026-07-09T00:00:00.000Z",
       "status": "active",
-      "latestPeriod": "Q3 2025",
-      "annualRate": "3.0%"
+      "latestPeriod": "Q1 2026",
+      "annualRate": "3.1%"
     }
   },
   "treasuryRates": {
-    "lastFetch": "2025-12-14T00:00:00.000Z",
+    "lastFetch": "2026-07-09T00:00:00.000Z",
     "source": "U.S. Department of the Treasury",
-    "latestDate": "December 12, 2025",
+    "latestDate": "July 9, 2026",
     "key_rates": {
-      "treasury_10y": "4.18%",
-      "treasury_30y": "4.84%",
-      "treasury_2y": "3.53%"
+      "treasury_10y": "4.56%",
+      "treasury_30y": "5.02%",
+      "treasury_2y": "4.18%"
     }
-  }
+  },
+  "eurostat-hicp-education": "2026-06-07",
+  "education-cpi-international": "2026-06-07",
+  "canada-tuition": "2026-06-07",
+  "education-attainment-by-country": "2026-06-07",
+  "uk-tuition-history": "2026-06-07",
+  "ons-uk-education-cpi": "2026-06-07",
+  "abs-education-cpi": "2026-06-08",
+  "abs-education-work-2025": "2026-06-08",
+  "abs-work-related-training": "2026-06-08",
+  "abs-qualifications-and-work": "2026-06-08",
+  "abs-childhood-education-care": "2026-06-08",
+  "nz-education-cpi": "2026-06-09",
+  "japan-education-cpi": "2026-06-09"
 }

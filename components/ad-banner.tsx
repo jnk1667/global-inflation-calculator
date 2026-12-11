@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useRef } from "react"
+
 interface AdBannerProps {
   size?: "small" | "medium" | "large"
   position?: "top" | "bottom" | "sidebar"
@@ -8,8 +10,10 @@ interface AdBannerProps {
   format?: "horizontal" | "square" | "vertical"
 }
 
-export default function AdBanner({ size = "medium", position = "top", className = "" }: AdBannerProps) {
-  // Fixed dimensions to prevent CLS - using explicit pixel heights
+export default function AdBanner({ size = "medium", position = "top", className = "", slot = "5048747585" }: AdBannerProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const pushed = useRef(false)
+
   const getSizeStyles = () => {
     switch (size) {
       case "small":
@@ -34,23 +38,61 @@ export default function AdBanner({ size = "medium", position = "top", className 
 
   const sizeStyles = getSizeStyles()
 
+  useEffect(() => {
+    if (typeof window === "undefined" || pushed.current) return
+
+    const container = containerRef.current
+    if (!container) return
+
+    const tryPush = () => {
+      if (pushed.current) return
+      const width = container.getBoundingClientRect().width
+      if (width > 0) {
+        pushed.current = true
+        try {
+          ;((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({})
+        } catch (err) {
+          // Ignore duplicate push errors in development
+        }
+      }
+    }
+
+    // Try immediately in case layout is already complete
+    tryPush()
+
+    if (!pushed.current) {
+      // Fall back to ResizeObserver to wait for a real non-zero width
+      const observer = new ResizeObserver(() => {
+        tryPush()
+        if (pushed.current) observer.disconnect()
+      })
+      observer.observe(container)
+      return () => observer.disconnect()
+    }
+  }, [])
+
   return (
-    <div 
+    <div
+      ref={containerRef}
       className={`${getPositionClasses()} ${className} w-full mx-auto`}
-      style={{ 
+      style={{
         minHeight: sizeStyles.minHeight,
-        height: sizeStyles.height,
         maxWidth: sizeStyles.maxWidth,
-        containIntrinsicSize: `${sizeStyles.maxWidth} ${sizeStyles.height}`,
-        contentVisibility: "auto"
+        width: "100%",
       }}
     >
-      <div 
-        className="h-full w-full bg-gray-50/50 dark:bg-gray-800/30 border border-gray-200/50 dark:border-gray-700/50 rounded-lg flex items-center justify-center"
-        style={{ minHeight: sizeStyles.minHeight }}
+      <div
+        className="w-full flex items-center justify-center"
+        style={{ minHeight: sizeStyles.minHeight, width: "100%" }}
       >
-        {/* Google Ads will be injected here */}
-        <div className="text-xs text-gray-400 dark:text-gray-500 opacity-50">Advertisement</div>
+        <ins
+          className="adsbygoogle"
+          style={{ display: "block", width: "100%", minHeight: sizeStyles.minHeight }}
+          data-ad-client="ca-pub-9295410934525516"
+          data-ad-slot={slot}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
       </div>
     </div>
   )

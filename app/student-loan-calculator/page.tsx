@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { JsonLd } from "@/components/json-ld"
 import StudentLoanCalculatorPage from "./StudentLoanCalculatorPage"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -45,21 +46,14 @@ export const metadata: Metadata = {
     url: `${siteUrl}/student-loan-calculator`,
     siteName: "Global Inflation Calculator",
     type: "website",
-    images: [
-      {
-        url: `${siteUrl}/placeholder.svg?height=630&width=1200&text=Student+Loan+Calculator`,
-        width: 1200,
-        height: 630,
-        alt: "Student Loan Repayment Calculator",
-      },
-    ],
+    
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: "Student Loan Calculator - Compare Repayment Plans",
     description: "Calculate student loan payments and total interest costs. Compare federal and private loan options.",
-    images: [`${siteUrl}/placeholder.svg?height=630&width=1200&text=Student+Loan+Calculator`],
+    
   },
   robots: {
     index: true,
@@ -83,6 +77,8 @@ export default function StudentLoanCalculator() {
     description:
       "Calculate student loan payments, compare repayment plans, and estimate total costs with real salary data by occupation and major.",
     url: `${siteUrl}/student-loan-calculator`,
+    operatingSystem: "Web Browser",
+    browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: "4.6",
@@ -103,6 +99,129 @@ export default function StudentLoanCalculator() {
       "College Scorecard earnings by major",
       "Federal interest rates and poverty guidelines",
       "Tax bracket analysis",
+    ],
+  }
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Student Loan Calculator - Compare Repayment Plans & Income-Driven Options",
+    description:
+      "Comprehensive guide to calculating student loan payments with real BLS salary data by occupation and College Scorecard earnings by major. Compare federal and private loan repayment plans.",
+    image: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/opengraph-image`,
+      width: 1200,
+      height: 630,
+    },
+    author: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: siteUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/favicon-96x96.png`,
+      },
+    },
+    datePublished: "2024-01-18T00:00:00Z",
+    dateModified: "2026-04-29T00:00:00Z",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${siteUrl}/student-loan-calculator`,
+    },
+  }
+
+  const datasetSchema = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Student Loan Repayment and Salary Dataset",
+    description:
+      "Comprehensive dataset combining federal student loan interest rates (2013-2026), BLS occupational salary data, College Scorecard earnings by major, and HHS poverty guidelines for income-driven repayment calculations.",
+    url: `${siteUrl}/student-loan-calculator`,
+    creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    temporalCoverage: "2013/2026",
+    spatialCoverage: {
+      "@type": "Place",
+      name: "United States",
+    },
+    variableMeasured: [
+      "Federal Student Loan Interest Rate",
+      "Occupational Mean Salary",
+      "Median Earnings by College Major",
+      "Federal Poverty Guideline",
+      "Monthly Loan Payment",
+      "Total Interest Cost",
+      "Discretionary Income",
+    ],
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    isBasedOn: [
+      {
+        "@type": "Dataset",
+        name: "Bureau of Labor Statistics Occupational Employment and Wage Statistics",
+        description:
+          "Comprehensive salary data by occupation from the 2024 Occupational Employment and Wage Statistics (OEWS) survey, including mean annual wages, hourly wages, and employment levels for over 800 detailed occupations.",
+        url: "https://www.bls.gov/oes/",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "U.S. Department of Education College Scorecard",
+        description:
+          "Median earnings data by college major (CIP code) 10 years after enrollment, including 25th and 75th percentile earnings and sample sizes for over 1,000 fields of study from the College Scorecard API.",
+        url: "https://collegescorecard.ed.gov/data/",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Department of Education",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "Federal Student Aid Interest Rates",
+        description:
+          "Official federal student loan interest rates for Direct Subsidized Loans (6.39%), Direct Unsubsidized Loans for undergraduates (6.39%) and graduate students (7.94%), and Direct PLUS Loans (8.94%) for the 2025-2026 academic year, with historical rates from 2013 onwards.",
+        url: "https://studentaid.gov/understand-aid/types/loans/interest-rates",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Department of Education - Federal Student Aid",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "HHS Federal Poverty Guidelines",
+        description:
+          "Annual poverty guidelines issued by the Department of Health and Human Services for the 48 contiguous states and DC, Alaska, and Hawaii, used to calculate discretionary income for income-driven repayment plans.",
+        url: "https://aspe.hhs.gov/poverty-guidelines",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Department of Health and Human Services",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "IRS Federal Tax Brackets",
+        description:
+          "Current federal income tax brackets and rates for single filers, married filing jointly, and head of household, used for calculating after-tax income in repayment planning.",
+        url: "https://www.irs.gov/filing/federal-income-tax-rates-and-brackets",
+        creator: {
+          "@type": "Organization",
+          name: "Internal Revenue Service",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
     ],
   }
 
@@ -166,9 +285,11 @@ export default function StudentLoanCalculator() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(calculatorSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <JsonLd id="schema-calculator" data={calculatorSchema} />
+      <JsonLd id="schema-breadcrumb" data={breadcrumbSchema} />
+      <JsonLd id="schema-article" data={articleSchema} />
+      <JsonLd id="schema-dataset" data={datasetSchema} />
+      <JsonLd id="schema-faq" data={faqSchema} />
       <StudentLoanCalculatorPage />
 
       <noscript>
@@ -203,7 +324,7 @@ export default function StudentLoanCalculator() {
                     <div>
                       <h4 className="font-medium">Bureau of Labor Statistics (BLS)</h4>
                       <p className="text-sm text-gray-600">
-                        Real salary data by occupation from the 2023 Occupational Employment and Wage Statistics (OEWS)
+                        Real salary data by occupation from the 2025 Occupational Employment and Wage Statistics (OEWS)
                         survey.
                       </p>
                     </div>

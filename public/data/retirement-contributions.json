@@ -3,30 +3,30 @@
     "babyBoomers": {
       "birthYears": "1946-1964",
       "averageContribution": 12.5,
-      "medianSavings": 289000,
+      "medianSavings": 295000,
       "retirementAge": 65,
-      "socialSecurityBenefit": 1827
+      "socialSecurityBenefit": 1907
     },
     "genX": {
       "birthYears": "1965-1980",
       "averageContribution": 10.8,
-      "medianSavings": 142000,
+      "medianSavings": 148000,
       "retirementAge": 67,
-      "socialSecurityBenefit": 1657
+      "socialSecurityBenefit": 1734
     },
     "millennials": {
       "birthYears": "1981-1996",
       "averageContribution": 8.3,
-      "medianSavings": 63000,
+      "medianSavings": 67000,
       "retirementAge": 67,
-      "socialSecurityBenefit": 1503
+      "socialSecurityBenefit": 1580
     },
     "genZ": {
       "birthYears": "1997-2012",
       "averageContribution": 6.2,
-      "medianSavings": 11000,
+      "medianSavings": 12000,
       "retirementAge": 67,
-      "socialSecurityBenefit": 1350
+      "socialSecurityBenefit": 1420
     }
   },
   "incomeData": {
@@ -36,5 +36,49 @@
     "100k-150k": { "averageContribution": 13.2 },
     "over150k": { "averageContribution": 16.8 }
   },
-  "lastUpdated": "2024-12-31"
+  "contributionLimits": {
+    "2026": {
+      "traditional401k": 24500,
+      "roth401k": 24500,
+      "traditionalIRA": 7500,
+      "rothIRA": 7500,
+      "catchUp50Plus401k": 8000,
+      "catchUp50PlusIRA": 1100,
+      "superCatchUp6064": 11250,
+      "sepLimit": 71000,
+      "simpleLimit": 17000,
+      "hsaIndividual": 4400,
+      "hsaFamily": 8750,
+      "totalEmployerEmployee401k": 71000,
+      "source": "IRS Notice 2026-7"
+    },
+    "2025": {
+      "traditional401k": 23500,
+      "roth401k": 23500,
+      "traditionalIRA": 7000,
+      "rothIRA": 7000,
+      "catchUp50Plus401k": 7500,
+      "catchUp50PlusIRA": 1000,
+      "superCatchUp6064": 11250,
+      "sepLimit": 69000,
+      "simpleLimit": 16500,
+      "hsaIndividual": 4300,
+      "hsaFamily": 8550,
+      "totalEmployerEmployee401k": 69000
+    },
+    "2024": {
+      "traditional401k": 23000,
+      "roth401k": 23000,
+      "traditionalIRA": 7000,
+      "rothIRA": 7000,
+      "catchUp50Plus401k": 7500,
+      "catchUp50PlusIRA": 1000,
+      "sepLimit": 66000,
+      "simpleLimit": 16000,
+      "hsaIndividual": 4150,
+      "hsaFamily": 8300,
+      "totalEmployerEmployee401k": 66000
+    }
+  },
+  "lastUpdated": "2026-07-09"
 }

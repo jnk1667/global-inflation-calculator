@@ -25,6 +25,7 @@ import Link from "next/link"
 import { trackEvent } from "@/lib/analytics"
 import AdBanner from "@/components/ad-banner"
 import { supabase } from "@/lib/supabase"
+import { getCachedContent } from "@/lib/cached-content"
 import ErrorBoundary from "@/components/error-boundary" // Assuming ErrorBoundary is in components/error-boundary
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
@@ -55,6 +56,7 @@ const fallbackInflationData = {
     2010: 218.1,
     2020: 258.8,
     2025: 310.3,
+    2026: 318.9,
   },
   GBP: {
     1950: 3.4,
@@ -66,6 +68,7 @@ const fallbackInflationData = {
     2010: 79.2,
     2020: 89.1,
     2025: 105.8,
+    2026: 108.5,
   },
   EUR: {
     1999: 87.4,
@@ -73,6 +76,7 @@ const fallbackInflationData = {
     2010: 100.0,
     2020: 102.8,
     2025: 115.2,
+    2026: 118.3,
   },
   NZD: {
     1970: 109.8,
@@ -82,6 +86,7 @@ const fallbackInflationData = {
     2010: 1201.5,
     2020: 1382.4,
     2025: 1723.8,
+    2026: 1771.5,
   },
 }
 
@@ -924,74 +929,20 @@ const SalaryCalculatorPage: React.FC = () => {
   // Load essay content
   useEffect(() => {
     const loadEssayContent = async () => {
+      const defaultContent = `# Understanding Salary Inflation and Wage Growth
+
+In today's economic landscape, understanding how inflation affects your salary is crucial for making informed career and financial decisions.`
+
       try {
-        const { data, error } = await supabase.from("seo_content").select("content").eq("id", "salary_essay").single()
-
-        if (error) {
-          console.error("Error loading essay content:", error)
-          // Set default content if database fetch fails
-          setEssayContent(`
-# Understanding Salary Inflation and Wage Growth
-
-In today's economic landscape, understanding how inflation affects your salary is crucial for making informed career and financial decisions. The relationship between wage growth and inflation determines your real purchasing power over time, making it essential to evaluate whether your salary increases are keeping pace with rising costs.
-
-## The Reality of Wage Stagnation
-
-Many workers experience what economists call "wage stagnation" – a phenomenon where nominal salary increases fail to match inflation rates. This means that even with annual raises, your actual purchasing power may be declining. Our salary inflation calculator helps you quantify this impact by comparing your historical salary to what it should be worth today after adjusting for inflation.
-
-## Strategic Career Planning
-
-Understanding salary inflation is vital for strategic career planning. When evaluating job offers, promotions, or negotiating raises, you need to consider not just the nominal increase but the real value after accounting for inflation. A 3% raise during a period of 4% inflation actually represents a decrease in purchasing power.
-
-## Making Informed Financial Decisions
-
-By calculating the inflation-adjusted value of historical salaries, you can better understand your career trajectory and make more informed decisions about job changes, retirement planning, and long-term financial goals. This knowledge empowers you to negotiate more effectively and plan for a financially secure future.
-          `)
-          return
-        }
-
-        if (data?.content) {
-          setEssayContent(data.content)
-        } else {
-          // Set default content if no content found
-          setEssayContent(`
-# Understanding Salary Inflation and Wage Growth
-
-In today's economic landscape, understanding how inflation affects your salary is crucial for making informed career and financial decisions. The relationship between wage growth and inflation determines your real purchasing power over time, making it essential to evaluate whether your salary increases are keeping pace with rising costs.
-
-## The Reality of Wage Stagnation
-
-Many workers experience what economists call "wage stagnation" – a phenomenon where nominal salary increases fail to match inflation rates. This means that even with annual raises, your actual purchasing power may be declining. Our salary inflation calculator helps you quantify this impact by comparing your historical salary to what it should be worth today after adjusting for inflation.
-
-## Strategic Career Planning
-
-Understanding salary inflation is vital for strategic career planning. When evaluating job offers, promotions, or negotiating raises, you need to consider not just the nominal increase but the real value after accounting for inflation. A 3% raise during a period of 4% inflation actually represents a decrease in purchasing power.
-
-## Making Informed Financial Decisions
-
-By calculating the inflation-adjusted value of historical salaries, you can better understand your career trajectory and make more informed decisions about job changes, retirement planning, and long-term financial goals. This knowledge empowers you to negotiate more effectively and plan for a financially secure future.
-          `)
-        }
+        const content = await getCachedContent("salary_essay_content", async () => {
+          const { data, error } = await supabase.from("seo_content").select("content").eq("id", "salary_essay").single()
+          if (error || !data?.content) return defaultContent
+          return data.content
+        })
+        setEssayContent(content)
       } catch (err) {
         console.error("Error loading essay content:", err)
-        // Set default content on error
-        setEssayContent(`
-# Understanding Salary Inflation and Wage Growth
-
-In today's economic landscape, understanding how inflation affects your salary is crucial for making informed career and financial decisions. The relationship between wage growth and inflation determines your real purchasing power over time, making it essential to evaluate whether your salary increases are keeping pace with rising costs.
-
-## The Reality of Wage Stagnation
-
-Many workers experience what economists call "wage stagnation" – a phenomenon where nominal salary increases fail to match inflation rates. This means that even with annual raises, your actual purchasing power may be declining. Our salary inflation calculator helps you quantify this impact by comparing your historical salary to what it should be worth today after adjusting for inflation.
-
-## Strategic Career Planning
-
-Understanding salary inflation is vital for strategic career planning. When evaluating job offers, promotions, or negotiating raises, you need to consider not just the nominal increase but the real value after accounting for inflation. A 3% raise during a period of 4% inflation actually represents a decrease in purchasing power.
-
-## Making Informed Financial Decisions
-
-By calculating the inflation-adjusted value of historical salaries, you can better understand your career trajectory and make more informed decisions about job changes, retirement planning, and long-term financial goals. This knowledge empowers you to negotiate more effectively and plan for a financially secure future.
-        `)
+        setEssayContent(defaultContent)
       }
     }
 
@@ -1152,7 +1103,11 @@ By calculating the inflation-adjusted value of historical salaries, you can bett
       }
 
       setResult(calculationResult)
-      trackEvent("salary_calculation", "calculator", `${currency}_${fromYearValue}_${toYearValue}`, salaryValue)
+      trackEvent("salary_calculation", {
+        category: "calculator",
+        label: `${currency}_${fromYearValue}_${toYearValue}`,
+        value: salaryValue,
+      })
     } catch (err: any) {
       setError(err.message)
     } finally {
@@ -1223,17 +1178,17 @@ By calculating the inflation-adjusted value of historical salaries, you can bett
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900" style={{ contain: "layout style" }}>
-        <div className="max-w-6xl mx-auto px-4 py-8 pt-32">
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        <div className="container mx-auto px-3 sm:px-4 max-w-6xl py-6 sm:py-8 pt-24 sm:pt-32">
           {/* Header */}
-          <div className="text-center mb-8">
+          <div className="text-center mb-6 sm:mb-8">
             <div className="flex items-center justify-center gap-2 mb-4">
-              <Calculator className="h-8 w-8 text-blue-600" />
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              <Calculator className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                 Salary Inflation Calculator
               </h1>
             </div>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto px-4">
               Calculate what your historical salary should be worth today. Compare wage growth vs inflation using
               official government data from 1913-2026.
             </p>
@@ -1248,22 +1203,23 @@ By calculating the inflation-adjusted value of historical salaries, you can bett
             <span className="text-gray-900 dark:text-gray-100">Salary Calculator</span>
           </nav>
 
-          <main className="space-y-8">
-            <div className="grid lg:grid-cols-3 gap-8">
+          <main className="space-y-6 sm:space-y-8">
+            <div className="flex flex-col gap-6 sm:gap-8">
               {/* Calculator */}
-              <div className="lg:col-span-2">
+              <div className="w-full">
                 <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
                   <CardHeader>
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-2">
                         <DollarSign className="h-5 w-5 text-green-600" />
-                        <CardTitle>Salary Adjustment Calculator</CardTitle>
+                        <CardTitle className="text-lg sm:text-xl">Salary Adjustment Calculator</CardTitle>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
                         <Button
                           variant={calculatorMode === "basic" ? "default" : "outline"}
                           size="sm"
                           onClick={() => setCalculatorMode("basic")}
+                          className="flex-1 sm:flex-none text-xs sm:text-sm"
                         >
                           Basic Mode
                         </Button>
@@ -1271,6 +1227,7 @@ By calculating the inflation-adjusted value of historical salaries, you can bett
                           variant={calculatorMode === "advanced" ? "default" : "outline"}
                           size="sm"
                           onClick={() => setCalculatorMode("advanced")}
+                          className="flex-1 sm:flex-none text-xs sm:text-sm"
                         >
                           Advanced Mode
                         </Button>
@@ -1323,7 +1280,7 @@ By calculating the inflation-adjusted value of historical salaries, you can bett
                           onChange={(e) => setFromYear(e.target.value)}
                           min={currency === "NZD" ? "1967" : currency === "EUR" ? "1999" : "1913"}
                           // Updated max year for input
-                          max="2025"
+                          max="2026"
                         />
                       </div>
                       <div className="space-y-2">
@@ -2312,114 +2269,52 @@ By calculating the inflation-adjusted value of historical salaries, you can bett
                       <div>
                         <h3 className="text-xl font-bold mb-4">Quick Links</h3>
                         <ul className="space-y-2 text-sm">
-                          <li>
-                            <Link href="/" className="text-gray-400 hover:text-white transition-colors">
-                              Home - Inflation Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              href="/deflation-calculator"
-                              className="text-gray-400 hover:text-white transition-colors"
-                            >
-                              Deflation Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href="/charts" className="text-gray-400 hover:text-white transition-colors">
-                              Charts & Analytics
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href="/ppp-calculator" className="text-gray-400 hover:text-white transition-colors">
-                              PPP Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              href="/salary-calculator"
-                              className="text-gray-400 hover:text-white transition-colors"
-                            >
-                              Salary Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              href="/retirement-calculator"
-                              className="text-gray-400 hover:text-white transition-colors"
-                            >
-                              Retirement Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              href="/student-loan-calculator"
-                              className="text-gray-400 hover:text-white transition-colors"
-                            >
-                              Student Loan Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              href="/mortgage-calculator"
-                              className="text-gray-400 hover:text-white transition-colors"
-                            >
-                              Mortgage Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              href="/budget-calculator"
-                              className="text-gray-400 hover:text-white transition-colors"
-                            >
-                              Budget Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              href="/emergency-fund-calculator"
-                              className="text-gray-400 hover:text-white transition-colors"
-                            >
-                              Emergency Fund Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href="/roi-calculator" className="text-gray-400 hover:text-white transition-colors">
-                              ROI Calculator
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href="/legacy-planner" className="text-gray-400 hover:text-white transition-colors">
-                              Legacy Planner
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href="/about" className="text-gray-400 hover:text-white transition-colors">
-                              About Us
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href="/privacy" className="text-gray-400 hover:text-white transition-colors">
-                              Privacy Policy
-                            </Link>
-                          </li>
-                          <li>
-                            <Link href="/terms" className="text-gray-400 hover:text-white transition-colors">
-                              Terms of Service
-                            </Link>
-                          </li>
+                          {[
+                            { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                            { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                            { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                            { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                            { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                            { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                            { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                            { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                            { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                            { href: "/charts",                                             label: "Charts & Analytics"                },
+                            { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                            { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                            { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                            { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                            { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                            { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                            { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                            { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                            { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                            { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                            { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                            { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                            { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                            { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                            { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                            { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                            { href: "/about",                                              label: "About Us"                          },
+                            { href: "/privacy",                                            label: "Privacy Policy"                    },
+                            { href: "/terms",                                              label: "Terms of Service"                  },
+                          ].map((l) => (
+                            <li key={l.href}>
+                              <Link href={l.href} className="text-gray-400 hover:text-white transition-colors">
+                                {l.label}
+                              </Link>
+                            </li>
+                          ))}
                         </ul>
                       </div>
-                      {/* </CHANGE> */}
                     </div>
 
                     {/* Copyright Footer */}
                     <div className="mt-8 pt-8 border-t border-gray-800 text-center">
-                      {/* Updated copyright year */}
                       <p className="text-gray-500 text-sm">
                         © 2026 Global Inflation Calculator. Educational purposes only.
                       </p>
-                      {/* </CHANGE> */}
                     </div>
                   </div>
                 </footer>

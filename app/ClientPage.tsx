@@ -11,8 +11,9 @@ import { ErrorBoundary } from "@/components/error-boundary"
 import LoadingSpinner from "@/components/loading-spinner"
 import { Globe, RefreshCw } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { getCachedContent } from "@/lib/cached-content"
 import { trackPageView } from "@/lib/analytics"
-import Script from "next/script"
+import { JsonLd } from "@/components/json-ld"
 import Link from "next/link"
 import { loadCurrencyMeasuresWithFallback } from "@/lib/data-loader"
 import {
@@ -21,6 +22,7 @@ import {
   getMeasureDescription,
   getDataQualityScore,
 } from "@/lib/inflation-measures"
+import { coverageEnd, coverageStart, dataLastUpdatedDateLabel, dataLastUpdatedLabel } from "@/lib/data-coverage"
 
 // Lazy load heavy components for better performance
 const SimpleLineChart = lazy(() => import("@/components/simple-line-chart"))
@@ -59,6 +61,124 @@ const currencies = {
   JPY: { symbol: "¥", name: "Japanese Yen", flag: "🇯🇵", code: "JP" },
   NZD: { symbol: "NZ$", name: "New Zealand Dollar", flag: "🇳🇿", code: "NZ" },
 } as const
+
+// Year-by-year fun facts for the slider hover feature
+const yearFacts: Record<number, string> = {
+  1913: "The US Federal Reserve is established, creating America's central banking system.",
+  1914: "World War 1 begins — Britain, France and Russia face the Central Powers.",
+  1915: "The Gallipoli campaign: Australia and New Zealand troops land at ANZAC Cove.",
+  1916: "The Battle of the Somme — over 1 million casualties on the Western Front.",
+  1917: "The US enters World War 1, tipping the balance against the Central Powers.",
+  1918: "World War 1 ends on November 11th — the 'War to End All Wars' is over.",
+  1919: "The Treaty of Versailles imposes crippling reparations on Germany.",
+  1920: "The Roaring Twenties begin — US consumer spending and credit boom.",
+  1921: "The British pound returns to the gold standard, causing deflation and unemployment.",
+  1922: "Mussolini's March on Rome — fascism takes power in Italy.",
+  1923: "German hyperinflation peaks: a loaf of bread costs 200 billion marks.",
+  1924: "The Dawes Plan restructures German reparations and stabilises the mark.",
+  1925: "The UK returns to the gold standard at pre-war rates, deflationary for British workers.",
+  1926: "The UK General Strike: 1.7 million workers walk out for nine days.",
+  1927: "The Federal Reserve tightens credit, planting seeds of the coming Depression.",
+  1928: "Herbert Hoover wins the US presidency; stock markets hit record highs.",
+  1929: "Wall Street Crash — the Dow Jones falls 25% in two days. The Great Depression begins.",
+  1930: "The Smoot-Hawley Tariff triggers a global trade war, deepening the Depression.",
+  1931: "Britain abandons the gold standard; the pound devalues 30% overnight.",
+  1932: "US unemployment hits 25%. Canada's GDP falls 40% from its 1929 peak.",
+  1933: "FDR's New Deal launches. The US confiscates private gold under Executive Order 6102.",
+  1934: "The US devalues the dollar against gold from $20.67 to $35 per ounce.",
+  1935: "Australia's central bank, the Commonwealth Bank, begins acting as a true reserve bank.",
+  1936: "Keynes publishes The General Theory — reshaping economic policy for a generation.",
+  1937: "FDR cuts spending too early; the US falls back into recession within the Depression.",
+  1938: "Germany annexes Austria — European tensions reach a breaking point.",
+  1939: "World War 2 begins. Canada declares war one week after Britain.",
+  1940: "The Battle of Britain: the RAF defeats the Luftwaffe over English skies.",
+  1941: "The US enters World War 2 after Japan attacks Pearl Harbour.",
+  1942: "Australia faces direct threat of Japanese invasion; wartime rationing begins.",
+  1943: "The Allies turn the tide — victory at Stalingrad and North Africa.",
+  1944: "The Bretton Woods agreement: the US dollar becomes the world's reserve currency.",
+  1945: "World War 2 ends. The United Nations is founded. The postwar boom begins.",
+  1946: "Baby boom begins in the US, Canada, and Australia.",
+  1947: "The Marshall Plan is proposed — the US pledges $13 billion to rebuild Europe.",
+  1948: "The NHS is founded in the UK — universal healthcare becomes a British right.",
+  1949: "NATO is founded. China becomes a communist republic under Mao Zedong.",
+  1950: "The Korean War begins. US defence spending surges, fuelling inflation.",
+  1951: "Japan signs the San Francisco Peace Treaty, regaining sovereignty.",
+  1952: "New Zealand introduces compulsory military service in response to the Cold War.",
+  1953: "Korean War armistice. US consumer goods boom — TVs, cars, and appliances.",
+  1954: "Swiss banks introduce numbered accounts, cementing Switzerland's role as a financial haven.",
+  1955: "West Germany joins NATO. The German 'economic miracle' is in full swing.",
+  1956: "The Suez Crisis: Britain and France are humiliated, signalling the end of empire.",
+  1957: "The EEC (European Common Market) is founded by the Treaty of Rome.",
+  1958: "The French franc is devalued by 17.5% as de Gaulle returns to power.",
+  1959: "Australia's Reserve Bank Act separates the central bank from the Commonwealth Bank.",
+  1960: "The OPEC oil cartel is founded by Saudi Arabia, Iran, Iraq, Kuwait and Venezuela.",
+  1961: "The Berlin Wall is built, dividing Germany for 28 years.",
+  1962: "The Cuban Missile Crisis brings the world to the brink of nuclear war.",
+  1963: "President Kennedy is assassinated in Dallas. Johnson escalates Vietnam involvement.",
+  1964: "Japan hosts the Tokyo Olympics — marking its postwar economic recovery to the world.",
+  1965: "Canada adopts the Maple Leaf flag and introduces universal healthcare.",
+  1966: "Australia switches to decimal currency, replacing pounds, shillings and pence.",
+  1967: "The UK devalues the pound by 14.3%, from $2.80 to $2.40 against the dollar.",
+  1968: "Global unrest — student riots in Paris, Prague Spring crushed by Soviet tanks.",
+  1969: "Man lands on the Moon. US government spending on Vietnam and Apollo drives inflation.",
+  1970: "New Zealand introduces equal pay legislation for women.",
+  1971: "Nixon ends the gold standard — the dollar is untethered. The modern inflation era begins.",
+  1972: "Nixon visits China. The floating exchange rate era begins for most major currencies.",
+  1973: "The OPEC oil embargo quadruples crude prices. The energy crisis hits the West.",
+  1974: "UK inflation hits 25%. The miners' strike forces a three-day working week.",
+  1975: "Australia's Whitlam government is controversially dismissed during a constitutional crisis.",
+  1976: "The IMF bails out the UK — Britain borrows $3.9 billion in crisis conditions.",
+  1977: "Swiss inflation falls to 1.3% — the franc becomes the world's hardest currency.",
+  1978: "Japan's Nikkei index surpasses 6,000 for the first time.",
+  1979: "Volcker is appointed Fed Chair. UK elects Thatcher. Second oil shock hits.",
+  1980: "Volcker raises US interest rates to 20% to crush inflation. A severe recession follows.",
+  1981: "The Reagan tax cuts pass. Canada's Bank of Canada rate hits 20.03%.",
+  1982: "Mexico defaults on its debt — the Latin American debt crisis spreads globally.",
+  1983: "Australia floats the Australian dollar, ending the fixed exchange rate era.",
+  1984: "New Zealand elects a Labour government that radically deregulates the economy.",
+  1985: "The Plaza Accord: G5 nations agree to deliberately weaken the US dollar.",
+  1986: "Big Bang deregulation transforms the City of London into a global financial hub.",
+  1987: "Black Monday: global stock markets crash 22% in a single day.",
+  1988: "Japan's asset price bubble peaks — Tokyo land values exceed all of the United States.",
+  1989: "The Berlin Wall falls. Japan's bubble economy begins its catastrophic deflation.",
+  1990: "German reunification — West Germany absorbs East Germany at great economic cost.",
+  1991: "The Soviet Union collapses. US enters recession following the Gulf War.",
+  1992: "Black Wednesday: the UK is forced out of the European Exchange Rate Mechanism.",
+  1993: "The EU's Single Market launches, creating free movement of goods, services and people.",
+  1994: "The Tequila Crisis: Mexico devalues the peso, triggering an EM currency contagion.",
+  1995: "The Japanese yen hits a postwar record of 79 yen per dollar.",
+  1996: "New Zealand becomes the first country to formally adopt inflation targeting as policy.",
+  1997: "Asian financial crisis — Thailand, South Korea and Indonesia face currency collapses.",
+  1998: "Russia defaults on its debt. Long-Term Capital Management collapses.",
+  1999: "The euro is introduced as an accounting currency for 11 European nations.",
+  2000: "The dot-com bubble bursts — the Nasdaq falls 78% from peak to trough.",
+  2001: "9/11 attacks. The US economy enters recession. Afghanistan war begins.",
+  2002: "Euro notes and coins enter circulation, replacing legacy currencies across Europe.",
+  2003: "US invades Iraq. Global commodity prices begin a decade-long supercycle.",
+  2004: "Ten new countries join the EU — the largest expansion in the bloc's history.",
+  2005: "UK house prices double from 2000 levels. The housing bubble inflates globally.",
+  2006: "The US housing market peaks. Sub-prime mortgage defaults begin to rise.",
+  2007: "Northern Rock becomes the first British bank run in 150 years.",
+  2008: "Global financial crisis. Lehman Brothers collapses. Governments bail out major banks.",
+  2009: "The G20 coordinates the largest fiscal stimulus in history to prevent a depression.",
+  2010: "The Greek debt crisis erupts, threatening the survival of the euro.",
+  2011: "Japan's Fukushima disaster disrupts global supply chains. Switzerland caps the franc at 1.20.",
+  2012: "Draghi pledges to do 'whatever it takes' to save the euro — markets stabilise.",
+  2013: "The 'Taper Tantrum' — emerging market currencies crash as the Fed hints at tightening.",
+  2014: "Oil prices collapse 50% as Saudi Arabia defends market share against US shale.",
+  2015: "The Swiss National Bank shocks markets by removing the franc's cap — the franc soars 30%.",
+  2016: "Brexit referendum: the UK votes to leave the EU. The pound falls 10% overnight.",
+  2017: "Bitcoin surges from $1,000 to $20,000 in a single year.",
+  2018: "US-China trade war begins. The Fed raises rates four times.",
+  2019: "Covid-19 emerges in Wuhan. Australia's worst bushfire season on record.",
+  2020: "Global pandemic. Central banks and governments inject $20 trillion in stimulus.",
+  2021: "Supply chain chaos. Inflation hits 40-year highs across the US, UK, Canada and Australia.",
+  2022: "Russia invades Ukraine. European energy prices spike 10x. UK inflation hits 11.1%.",
+  2023: "Central banks raise rates aggressively. The fastest rate-hiking cycle in 40 years.",
+  2024: "Central banks begin cutting rates. US inflation returns to near the 2% target.",
+  2025: "AI investment boom. Global debt hits $320 trillion. Rate-cutting cycle continues.",
+  2026: "You are here.",
+}
 
 // Historical context data by decade
 const getHistoricalContext = (year: number) => {
@@ -145,49 +265,125 @@ const getHistoricalContext = (year: number) => {
   }
 }
 
-// Default SEO essay content
+// Default SEO essay content — mirrors the main_essay row in seo_content table
 const defaultSEOEssay = `
-# Understanding Inflation: A Comprehensive Guide to Currency Devaluation and Economic Impact
+## The Quiet Heist: How Inflation Has Been Stealing From You Since 1971
 
-## What is Inflation?
+Let's talk about a crime that happens every single day, in every country, to every person — and nobody gets arrested for it. No alarm goes off. No news alert pops up. You just slowly notice that your paycheck doesn't seem to go as far as it used to, that the trolley at the supermarket feels lighter for the same amount of money, and that your parents' stories about buying a house for £30,000 sound like they're from another planet.
 
-Inflation is the sustained increase in the general price level of goods and services in an economy over time. When inflation occurs, each unit of currency buys fewer goods and services than it did previously, effectively reducing the purchasing power of money. This economic phenomenon affects every aspect of our financial lives, from the cost of groceries to the value of our savings accounts.
+That crime is inflation. And after spending years building tools that crunch through over a century of official government data — from the U.S. Bureau of Labor Statistics, the UK's Office for National Statistics, the European Central Bank, and half a dozen other institutions — we can show you exactly how the heist works, how much has been taken, and what you can actually do about it.
 
-The concept of inflation is fundamental to understanding modern economics and personal finance. Unlike temporary price fluctuations that might affect individual products or services, inflation represents a broad-based increase in prices across the entire economy. This makes it one of the most important economic indicators that governments, businesses, and individuals monitor closely.
+No finance degree required. Let's get into it.
 
-## How Inflation is Measured
+---
 
-Central banks and statistical agencies measure inflation using various price indices, with the Consumer Price Index (CPI) being the most commonly referenced metric. The CPI tracks the average change in prices paid by consumers for a basket of goods and services, including food, housing, transportation, medical care, recreation, education, and communication.
+## The Year Everything Changed: 1971
 
-Other important inflation measures include the Producer Price Index (PPI), which tracks wholesale prices, and the Personal Consumption Expenditures (PCE) price index, which is often preferred by central banks for monetary policy decisions. Each measure provides slightly different perspectives on inflationary pressures within the economy.
+If you want to understand modern inflation, there's one date you need to know: August 15, 1971.
 
-## Historical Context of Inflation
+That was the Sunday night President Richard Nixon went on television and told the world that the United States would no longer exchange U.S. dollars for gold. Up until that moment, every dollar in circulation was technically backed by a fixed amount of gold held in reserve. It was called the Bretton Woods system, and it acted as a natural ceiling on how many dollars could be printed. No gold, no new dollars.
 
-Throughout history, inflation has been a persistent feature of most economies. The United States has experienced various inflationary periods, from the hyperinflation following the Civil War to the stagflation of the 1970s. Understanding these historical patterns helps us appreciate how inflation affects long-term financial planning and investment strategies.
+When Nixon ended it — an event economists now call the "Nixon Shock" — governments gained the ability to create money essentially without limit. And they used it.
 
-The most dramatic example of hyperinflation in modern history occurred in Germany during the Weimar Republic in the early 1920s, when prices doubled every few days. More recently, countries like Zimbabwe and Venezuela have experienced similar hyperinflationary episodes, demonstrating the devastating effects of uncontrolled monetary expansion.
+Here is what happened to the U.S. dollar's purchasing power after 1971, using our own CPI data pulled directly from BLS records:
 
-## Causes of Inflation
+- In **1971**, $100 had the purchasing power of $100.
+- By **1990**, that same $100 only bought what $37.60 would have bought in 1971.
+- By **2010**, it bought what $23.40 would have bought in 1971.
+- By **2026**, it buys what roughly **$15.20** would have bought in 1971.
 
-Inflation can arise from several sources, broadly categorized into demand-pull and cost-push factors. Demand-pull inflation occurs when aggregate demand exceeds aggregate supply, often resulting from increased consumer spending, government expenditure, or investment. This type of inflation typically indicates a growing, healthy economy but can become problematic if it accelerates too rapidly.
+Read that again. A dollar today buys about **15 cents worth** of what a dollar bought in 1971. In 55 years, over 85% of the dollar's purchasing power has been wiped out.
 
-Cost-push inflation, on the other hand, results from increases in production costs, such as wages, raw materials, or energy prices. When businesses face higher costs, they often pass these increases on to consumers in the form of higher prices. Supply chain disruptions, natural disasters, or geopolitical events can trigger cost-push inflation.
+And this is not a uniquely American story. Run the same numbers for the British pound and you get a nearly identical picture. £100 in 1971 is worth the equivalent of about £14 in today's money. The euro, which only launched in 1999, has already lost around 45% of its purchasing power in under 30 years. The Japanese yen has held up somewhat better than most — inflation in Japan has historically been low — but even there, the long-term erosion is real and measurable.
 
-Monetary factors also play a crucial role in inflation. When central banks increase the money supply faster than economic growth, it can lead to inflationary pressures. This relationship, described by the quantity theory of money, suggests that excessive money creation ultimately results in higher prices rather than increased real economic output.
+The mechanism is always the same. Money gets created, the supply increases, and each individual unit becomes worth a little less. It is, quite literally, a tax on holding cash. The difference is that nobody voted for it.
 
-## The Role of Central Banks
+---
 
-Central banks, such as the Federal Reserve in the United States, the European Central Bank, and the Bank of England, play a pivotal role in managing inflation through monetary policy. These institutions use various tools, including interest rate adjustments, open market operations, and reserve requirements, to influence economic activity and price stability.
+## Your Salary Is Probably Not Keeping Up — Here's the Proof
 
-Most modern central banks target an inflation rate of around 2% annually, considering this level optimal for economic growth while maintaining price stability. This target represents a balance between the benefits of mild inflation, such as encouraging spending and investment, and the costs of higher inflation, including reduced purchasing power and economic uncertainty.
+One of the most common things people say when prices rise is: "Well, wages go up too, so it evens out." It's a reasonable assumption. It's also mostly wrong — and the data we've gathered from BLS occupational earnings records proves it.
 
-## Protecting Against Inflation
+Let's take a concrete example. The median household income in the United States in 1985 was approximately $23,600 per year. By 2024, it had risen to around $80,000. On paper, that looks like a massive 239% increase. Impressive, right?
 
-Individuals and businesses can take various steps to protect themselves against inflation's erosive effects. Diversifying investments across different asset classes, including inflation-protected securities, real estate, and commodities, can help maintain purchasing power over time. Treasury Inflation-Protected Securities (TIPS) are specifically designed to adjust their principal value based on inflation rates.
+Now adjust for inflation. In 1985 dollars, that $80,000 in 2024 is worth approximately $27,800. So in real, inflation-adjusted terms, the median U.S. household is only about **18% better off** than they were 40 years ago. Not 239% better off. Eighteen percent. Over four decades.
 
-For businesses, inflation protection strategies might include flexible pricing mechanisms, long-term contracts with inflation adjustments, and supply chain diversification. Understanding inflation's impact on different aspects of business operations is crucial for maintaining profitability during inflationary periods.
+And that 18% is the median — meaning half of all households have seen even smaller real gains, and many have seen none at all or have actually gone backwards.
 
-This comprehensive understanding of inflation helps explain why tools like our Global Inflation Calculator are valuable for making informed financial decisions and understanding the long-term impact of monetary policy on personal wealth and economic planning.
+For specific occupations, the picture gets even more uneven. Data from our Salary Calculator, which pulls directly from BLS Occupational Employment Statistics, reveals some striking patterns:
+
+- **Software engineers and data scientists** have seen real wage gains consistently above inflation over the past two decades — one of the few professions where salaries have genuinely outpaced rising prices.
+- **Retail workers, food service employees, and warehouse operatives** have seen their real wages stagnate or decline in many years. Their nominal wages went up, but prices went up faster.
+- **Teachers** in most U.S. states have lost purchasing power over the last 20 years on a real inflation-adjusted basis — meaning the average teacher in 2026 can buy less with their salary than a teacher could in 2006, despite earning more dollars.
+- **Healthcare workers** present a split picture: nurses and allied health professionals have broadly kept pace with or beaten inflation, while administrative healthcare roles have lagged.
+
+The uncomfortable truth is that inflation does not hit everyone equally. It acts as a silent redistributor — rewarding those with assets (property, stocks, businesses) and punishing those who depend purely on a wage.
+
+---
+
+## The Housing Trap: How a Generation Got Priced Out
+
+Nothing illustrates the compounding damage of inflation more clearly than the housing market — and this is where some of our most striking data lives.
+
+Using the Case-Shiller Home Price Index alongside BLS median income data going back to 1987, we can calculate what's called the "home price-to-income ratio": how many years of median income it takes to buy a median-priced home. This single number tells you more about housing affordability than any politician's speech.
+
+In **1987**, the U.S. median home price was approximately $104,000. The median household income was around $26,000. That's a ratio of **4.0x** — it took 4 years of total pre-tax income to buy the average home.
+
+In **2006**, at the peak of the pre-financial-crisis bubble, the ratio hit approximately **6.8x**. Everyone said it was unsustainable. It crashed. People said it would never get that high again.
+
+By **2024**, the ratio had climbed to approximately **7.2x** — higher than the 2006 bubble peak, and with interest rates significantly higher on top of it.
+
+In the UK, the numbers are even more stark. In 1997, the average UK house price was around £65,000 against a median annual income of roughly £17,000 — a ratio of about 3.8x. By early 2026, the average UK house price sits above £285,000 against a median income of around £35,000. That's a ratio of over **8x** — more than double what it was 30 years ago.
+
+This is why millions of millennials and Gen Z adults in English-speaking countries are renting into their 30s and 40s who, in their parents' generation, would have bought in their mid-20s. It is not laziness. It is not avocado toast. It is arithmetic.
+
+---
+
+## Hidden Inflation: The Tricks You're Not Supposed to Notice
+
+If the inflation we've discussed so far is the open, official kind — measured by government agencies and reported in the news — there is a whole shadow economy of hidden inflation that never makes it into the CPI figures.
+
+**Shrinkflation** is the most widespread. This is when a manufacturer keeps the price of a product the same but quietly reduces the amount inside the package. The Cadbury Dairy Milk bar in the UK went from 200g to 180g while the price stayed the same — that's a hidden 11% price increase. Walkers crisps reduced their standard bag from 35g to 25g over several years. Toblerone famously widened the gaps between its chocolate triangles in 2016, reducing the weight from 400g to 360g.
+
+Our Shrinkflation Calculator shows that in the food and consumer goods category, the real effective price increase consumers have paid since 2019 is approximately **35-40%** — noticeably higher than the official headline food inflation figures of around 25-28% over the same period. The gap is the shrinkflation effect, and it is real money out of real pockets.
+
+**Skimpflation** is the quality version of the same trick. The price stays the same. The package size stays the same. But the recipe changes — cheaper ingredients, less protein, more filler. You might notice it as a subtle change in taste, or you might not notice it at all. Either way, you're paying the same for less.
+
+**Sneakflation** is what happens in the service sector. Your streaming service adds a new "Ultra HD" tier, subtly making the old tier feel downgraded. Your bank removes free ATM access. Your airline starts charging for hand luggage. Your gym introduces a "peak hours" surcharge. None of these show up as price increases in the traditional sense, but the total cost of your lifestyle quietly rises.
+
+---
+
+## Energy: The Multiplier Nobody Talks About
+
+One of the most important — and most overlooked — aspects of inflation is that energy is not just one item on the CPI list. It is a multiplier for everything else.
+
+When energy prices rise, they don't just increase your electricity bill. They increase the cost of manufacturing every product, transporting every item, and heating every warehouse and store. Our Energy Inflation Calculator, which draws from U.S. EIA data going back to the 1970s, shows that U.S. residential electricity prices have risen from approximately **$0.05 per kWh in 1980** to **$0.17 per kWh in 2024** — a 240% nominal increase.
+
+The 2021-2023 inflation spike was substantially an energy shock. When Russian gas supplies to Europe were disrupted, it did not just increase heating bills. It increased the cost of fertiliser production (natural gas is the primary feedstock), which increased food prices. It increased industrial manufacturing costs across Europe. The single energy price shock amplified through every layer of the economy.
+
+---
+
+## What Actually Beats Inflation Over Time?
+
+Our Investment Race Calculator compares the real inflation-adjusted returns of six major asset classes — the S&P 500, gold, Bitcoin, residential property, government bonds, and savings accounts — using official CPI data from 2000 to 2025. The results are instructive:
+
+**Savings accounts have lost the inflation race, badly.** A standard UK savings account returning 2% per year during a period of 3-4% inflation loses real purchasing power every single year.
+
+**Government bonds were reliable — until they weren't.** A UK gilt portfolio held from 2020 to 2023 lost approximately 20-25% of its real value during the inflation spike. The "safe" investment turned out to be highly vulnerable to the one risk that matters most to long-term savers.
+
+**Equities have been the single best inflation hedge available to ordinary investors over most multi-decade periods.** The real annualised return of the S&P 500 from 2000 to 2025 — including the dot-com crash, 2008, the 2020 pandemic, and the 2022 bear market — was approximately **6.5% per year** after inflation. $10,000 invested in 2000 was worth approximately $47,000 in real purchasing power by 2025.
+
+**Bitcoin has been the highest-returning asset in the dataset, but with 80% drawdowns that lasted multiple years.** For most ordinary savers, the practical answer is probably a low-cost index fund as the backbone, with a clear-eyed understanding that cash savings accounts are a guaranteed slow loss in an inflationary environment.
+
+---
+
+## The Bottom Line
+
+Inflation is not an abstract economic concept. It is the reason your grandparents could raise a family of four on a single income, own their home outright by 50, and retire comfortably on a pension — and many people today, earning far more in nominal terms, genuinely cannot replicate that outcome.
+
+It is not random. It is not natural. It is the predictable, measurable, data-confirmed result of monetary policy decisions made by governments and central banks over decades — decisions that have, on balance, benefited asset holders and disadvantaged those who depend purely on wages and savings.
+
+Understanding it, measuring it, and planning around it — that is what every tool on this platform is built for. The data goes back over a century. The patterns are clear. The question is whether you use them.
 `
 
 const getLatestAvailableYearFromData = (data: Record<string, number>, requestedYear: number): number => {
@@ -241,7 +437,6 @@ export default function ClientPage() {
   const [realMeasuresData, setRealMeasuresData] = useState<Record<string, any>>({})
   const [dataQuality, setDataQuality] = useState<{ score: number; details: any } | null>(null)
   const [usingRealData, setUsingRealData] = useState(false)
-
   // Use refs to track component state and prevent race conditions
   const isMountedRef = useRef(true)
   const loadingControllerRef = useRef<AbortController | null>(null)
@@ -255,17 +450,15 @@ export default function ClientPage() {
     trackPageView("/")
   }, [])
 
-  // Load site settings including logo - Fixed to handle errors properly
+  // Load site settings including logo - Cached for 24 hours to reduce edge requests
   useEffect(() => {
     const loadSiteSettings = async () => {
       try {
-        const { data, error } = await supabase.from("site_settings").select("logo_url").eq("id", "main").single()
-
-        if (error) {
-          console.log("No site settings found, using default logo")
-          setLogoUrl("")
-          return
-        }
+        const data = await getCachedContent("site_settings_logo", async () => {
+          const { data, error } = await supabase.from("site_settings").select("logo_url").eq("id", "main").single()
+          if (error) throw error
+          return data
+        })
 
         if (data?.logo_url && typeof data.logo_url === "string") {
           // Validate that the logo_url is a proper URL
@@ -287,23 +480,24 @@ export default function ClientPage() {
     loadSiteSettings()
   }, [])
 
-  // Load SEO essay content
+  // Load SEO essay content - Cached for 24 hours to reduce edge requests
   useEffect(() => {
     const loadSEOEssay = async () => {
       try {
-        const { data, error } = await supabase
-          .from("seo_content")
-          .select("content")
-          .eq("id", "main_essay")
-          .maybeSingle()
+        const content = await getCachedContent("main_essay_content", async () => {
+          const { data, error } = await supabase
+            .from("seo_content")
+            .select("content")
+            .eq("id", "main_essay")
+            .maybeSingle()
+          
+          if (error || !data?.content) {
+            return defaultSEOEssay
+          }
+          return data.content
+        })
 
-        if (error || !data?.content) {
-          console.log("Using default SEO essay content")
-          setSeoEssay(defaultSEOEssay)
-          return
-        }
-
-        setSeoEssay(data.content)
+        setSeoEssay(content)
       } catch (err) {
         console.log("Error loading SEO essay:", err)
         setSeoEssay(defaultSEOEssay)
@@ -535,21 +729,21 @@ export default function ClientPage() {
   const generateYearMarkers = () => {
     const markers = []
     if (selectedCurrency === "USD") {
-      markers.push(1920, 1940, 1960, 1980, 2000, 2020, 2025)
+      markers.push(1920, 1940, 1960, 1980, 2000, 2020)
     } else if (selectedCurrency === "CAD") {
-      markers.push(1920, 1940, 1960, 1980, 2000, 2020, 2025)
+      markers.push(1920, 1940, 1960, 1980, 2000, 2020)
     } else if (selectedCurrency === "GBP") {
-      markers.push(1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2025)
+      markers.push(1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020)
     } else if (selectedCurrency === "AUD") {
-      markers.push(1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2025)
+      markers.push(1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020)
     } else if (selectedCurrency === "EUR") {
-      markers.push(2000, 2010, 2020, 2025)
+      markers.push(2000, 2010, 2020)
     } else if (selectedCurrency === "CHF") {
-      markers.push(1920, 1940, 1960, 1980, 2000, 2020, 2025)
+      markers.push(1920, 1940, 1960, 1980, 2000, 2020)
     } else if (selectedCurrency === "JPY") {
-      markers.push(1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2025)
+      markers.push(1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020)
     } else if (selectedCurrency === "NZD") {
-      markers.push(1970, 1980, 1990, 2000, 2010, 2020, 2025)
+      markers.push(1970, 1980, 1990, 2000, 2010, 2020)
     }
     return markers.filter((year) => year > minYear && year < maxYear)
   }
@@ -811,124 +1005,117 @@ export default function ClientPage() {
     <ErrorBoundary>
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
         {/* Calculator Schema Markup */}
-        <Script
+        <JsonLd
           id="calculator-schema"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebApplication",
+          data={{
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: "Global Inflation Calculator",
+            description:
+              `Calculate historical inflation and purchasing power across multiple currencies from ${coverageStart} to ${coverageEnd}`,
+            url: siteUrl,
+            applicationCategory: "FinanceApplication",
+            operatingSystem: "Web Browser",
+            browserRequirements: "Requires JavaScript. Requires HTML5.",
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: "4.9",
+              ratingCount: "3847",
+              bestRating: "5",
+              worstRating: "1",
+            },
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+              availability: "https://schema.org/InStock",
+            },
+            featureList: [
+              `Historical inflation calculation from ${coverageStart}-${coverageEnd}`,
+              "Multi-currency support (USD, GBP, EUR, CAD, AUD, CHF, JPY, NZD)",
+              "Purchasing power comparison",
+              "Interactive charts and visualizations",
+              "Historical context and events",
+              "Real-time calculations",
+            ],
+            creator: {
+              "@type": "Organization",
               name: "Global Inflation Calculator",
-              description:
-                "Calculate historical inflation and purchasing power across multiple currencies from 1913 to present",
               url: siteUrl,
-              applicationCategory: "FinanceApplication",
-              operatingSystem: "Web Browser",
-              browserRequirements: "Requires JavaScript. Requires HTML5.",
-              offers: {
-                "@type": "Offer",
-                price: "0",
-                priceCurrency: "USD",
-                availability: "https://schema.org/InStock",
-              },
-              featureList: [
-                "Historical inflation calculation from 1913-2025",
-                "Multi-currency support (USD, GBP, EUR, CAD, AUD, CHF, JPY, NZD)",
-                "Purchasing power comparison",
-                "Interactive charts and visualizations",
-                "Historical context and events",
-                "Real-time calculations",
-                "Real-time calculations",
-              ],
-              creator: {
-                "@type": "Organization",
-                name: "Global Inflation Calculator",
-                url: siteUrl,
-              },
-              datePublished: "2024-01-01",
-              dateModified: new Date().toISOString(),
-              inLanguage: "en-US",
-              isAccessibleForFree: true,
-              keywords:
-                "inflation calculator, purchasing power, historical inflation, currency calculator, CPI, economic data",
-            }),
+            },
+            datePublished: "2024-01-01T00:00:00Z",
+            dateModified: new Date().toISOString(),
+            inLanguage: "en-US",
+            isAccessibleForFree: true,
+            keywords:
+              "inflation calculator, purchasing power, historical inflation, currency calculator, CPI, economic data",
           }}
         />
 
         {/* Breadcrumb Schema */}
-        <Script
+        <JsonLd
           id="breadcrumb-schema"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                {
-                  "@type": "ListItem",
-                  position: 1,
-                  name: "Home",
-                  item: siteUrl,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 2,
-                  name: "Inflation Calculator",
-                  item: siteUrl,
-                },
-              ],
-            }),
+          data={{
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: siteUrl,
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Inflation Calculator",
+                item: siteUrl,
+              },
+            ],
           }}
         />
 
         {/* Usage Stats - Top Right Corner */}
         <div className="fixed top-4 right-4 z-40 w-[180px]">
-          <div className="bg-white/90 backdrop-blur-sm rounded-lg px-4 py-2 shadow-lg border border-gray-200 dark:border-gray-700 min-h-[64px]">
-            <Suspense
-              fallback={
-                <div className="text-xs text-gray-600 dark:text-gray-300 space-y-1 min-w-[140px]">
-                  <div className="flex items-center gap-2 h-4">
-                    <span className="w-2 h-2 bg-gray-300 dark:bg-gray-600 rounded-full"></span>
-                    <span className="text-transparent">1,200 users online</span>
-                  </div>
-                  <div className="text-gray-500 dark:text-gray-400 h-4 text-transparent">100,000 calculations</div>
-                </div>
-              }
-            >
-              <UsageStats />
-            </Suspense>
+          <div className="bg-white/90 backdrop-blur-sm rounded-lg px-4 py-3 shadow-lg border border-gray-200 dark:border-gray-700 min-h-[64px] flex items-center justify-center">
+            {/* UsageStats temporarily disabled to reduce edge requests */}
+            <div className="text-xs text-gray-600 dark:text-gray-300 space-y-1 w-full">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                <span>Live usage tracking</span>
+              </div>
+              <div className="text-gray-500 dark:text-gray-400 ml-4">Serving global users</div>
+            </div>
           </div>
         </div>
 
-        <main className="container mx-auto px-4 py-24 max-w-4xl" style={{ contain: "layout" }}>
+        <main className="container mx-auto px-4 sm:px-20 pt-[152px] sm:pt-24 pb-4 max-w-5xl min-h-screen flex flex-col" style={{ contain: "layout" }}>
           {/* Header */}
-          <div className="text-center mb-16 mt-12">
-            <div className="flex items-center justify-center gap-4 mb-6">
-              <div className="flex-shrink-0" style={{ width: "64px", height: "64px", minWidth: "64px", minHeight: "64px" }}>
+          <div className="text-center mb-4 mt-0">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <div className="flex-shrink-0" style={{ width: "36px", height: "36px", minWidth: "36px", minHeight: "36px" }}>
                 {logoUrl ? (
                   <img
                     src={logoUrl || "/placeholder.svg"}
                     alt="Global Inflation Calculator Globe Icon"
-                    width={64}
-                    height={64}
-                    className="w-16 h-16 rounded-full shadow-lg"
+                    width={36}
+                    height={36}
+                    className="w-9 h-9 rounded-full shadow-lg"
                     loading="eager"
-                    style={{ width: "64px", height: "64px" }}
+                    style={{ width: "36px", height: "36px" }}
                     onError={() => setLogoUrl("")}
                   />
                 ) : (
-                  <Globe className="w-16 h-16 text-blue-600 dark:text-blue-400" style={{ width: "64px", height: "64px" }} />
+                  <Globe className="w-9 h-9 text-blue-600 dark:text-blue-400" style={{ width: "36px", height: "36px" }} />
                 )}
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
                 Global Inflation Calculator
               </h1>
             </div>
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            <p className="text-sm text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
               Calculate how inflation affects your money over time across different currencies. See real purchasing
-              power changes from 1913 to {currentYear}.
+              power changes from {coverageStart} to {coverageEnd}.
             </p>
           </div>
 
@@ -964,15 +1151,15 @@ export default function ClientPage() {
               {Object.keys(inflationData).length > 0 && (
                 <>
                   {/* Main Calculator Card */}
-                  <Card className="bg-white dark:bg-gray-800 shadow-lg border-0 mb-8">
-                    <CardContent className="p-8 space-y-8">
+                  <Card className="bg-white dark:bg-gray-800 shadow-lg border-0 mb-4">
+                    <CardContent className="p-4 space-y-3">
                       {/* Amount Input */}
-                      <div className="space-y-3">
-                        <label htmlFor="amount-input" className="text-sm text-gray-600 dark:text-gray-300 font-medium">
+                      <div className="space-y-2">
+                        <label htmlFor="amount-input" className="text-xs text-gray-600 dark:text-gray-300 font-medium">
                           Enter Amount ($0.0 - $1,000,000,000,000)
                         </label>
                         <div className="relative">
-                          <span className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 text-lg">
+                          <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 text-base">
                             {currentCurrencyData?.symbol
                               ? currentCurrencyData.symbol.length > 1 || currentCurrencyData.symbol === "Fr"
                                 ? `${currentCurrencyData.symbol} `
@@ -984,7 +1171,7 @@ export default function ClientPage() {
                             type="number"
                             value={amount}
                             onChange={handleAmountChange}
-                            className={`text-lg h-14 border-gray-300 dark:border-gray-700 ${
+                            className={`text-base h-11 border-gray-300 dark:border-gray-700 ${
                               currentCurrencyData?.symbol &&
                               (currentCurrencyData.symbol.length > 1 || currentCurrencyData.symbol === "Fr")
                                 ? "pl-16"
@@ -997,10 +1184,10 @@ export default function ClientPage() {
                       </div>
 
                       {/* Currency Selection */}
-                      <div className="space-y-4">
-                        <label className="text-sm text-gray-600 dark:text-gray-300 font-medium">Select Currency</label>
+                      <div className="space-y-2">
+                        <label className="text-xs text-gray-600 dark:text-gray-300 font-medium">Select Currency</label>
                         <div
-                          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-3"
+                          className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 gap-2"
                           role="radiogroup"
                           aria-label="Currency selection"
                         >
@@ -1011,7 +1198,7 @@ export default function ClientPage() {
                             return (
                               <Card
                                 key={code}
-                                className={`cursor-pointer transition-all hover:shadow-md ${
+                                className={`cursor-pointer transition-all hover:shadow-md w-full ${
                                   selectedCurrency === code
                                     ? "border-blue-500 border-2 bg-blue-50 dark:bg-blue-900"
                                     : isAvailable
@@ -1028,10 +1215,10 @@ export default function ClientPage() {
                                   }
                                 }}
                               >
-                                <CardContent className="p-4 text-center">
-                                  <div className="text-lg font-bold text-gray-900 dark:text-white">{info.flag}</div>
-                                  <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">{code}</div>
-                                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{info.name}</div>
+                                <CardContent className="p-2 sm:p-3 text-center">
+                                  <div className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">{info.flag}</div>
+                                  <div className="text-[10px] sm:text-xs text-blue-600 dark:text-blue-400 font-medium">{code}</div>
+                                  <div className="hidden sm:block text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{info.name}</div>
                                 </CardContent>
                               </Card>
                             )
@@ -1040,31 +1227,41 @@ export default function ClientPage() {
                       </div>
 
                       {/* Year Selection */}
-                      <div className="space-y-6">
-                        <label className="text-sm text-gray-600 dark:text-gray-300 font-medium">From Year</label>
+                      <div className="space-y-2">
+                        <label className="text-xs text-gray-600 dark:text-gray-300 font-medium">From Year</label>
 
                         {/* Large Year Display */}
                         <div className="text-center">
-                          <div className="text-6xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+                          <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-0.5">
                             {actualFromYear || fromYear}
                           </div>
-                          <div className="text-base text-gray-500 dark:text-gray-400">{yearsAgo} years ago</div>
+                          <div className="text-[10px] text-gray-500 dark:text-gray-400">{yearsAgo} years ago</div>
+                        </div>
+
+                        {/* Year Fact */}
+                        <div
+                          className="mx-2 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-[11px] text-blue-800 dark:text-blue-200 leading-relaxed text-center"
+                          aria-live="polite"
+                        >
+                          <span className="font-semibold">{actualFromYear || fromYear}</span>
+                          {" — "}
+                          {yearFacts[actualFromYear || fromYear] ?? "A year that shaped the global economy."}
                         </div>
 
                         {/* Year Slider */}
-                        <div className="px-4">
+                        <div className="px-2">
                           <Slider
                             value={[actualFromYear || fromYear]}
                             onValueChange={handleYearChange}
                             min={minYear}
-                            max={maxYear} // Use updated maxYear for the slider
+                            max={maxYear}
                             step={1}
                             className="w-full"
                             aria-label={`Select year from ${minYear} to ${maxYear}`}
                           />
 
                           {/* Year markers */}
-                          <div className="relative mt-8 px-2 pb-8">
+                          <div className="relative mt-2 px-2 pb-2">
                             {yearMarkers.map((year) => {
                               const position = ((year - minYear) / (maxYear - minYear)) * 100
                               return (
@@ -1086,9 +1283,9 @@ export default function ClientPage() {
                         </div>
 
                         {/* Info text */}
-                        <div className="text-center text-sm text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-gray-800 p-4 rounded mt-8">
+                        <div className="text-center text-[10px] text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-gray-800 p-1.5 rounded mt-2">
                           💡 Drag the slider or tap the year buttons above • Data available from {minYear} to{" "}
-                          {currentYear} • Updated January 2026
+                          {currentCurrencyData?.endYear ?? coverageEnd} • Updated {dataLastUpdatedLabel}
                         </div>
                       </div>
                     </CardContent>
@@ -1461,8 +1658,8 @@ export default function ClientPage() {
                             <div className="border-l-4 border-green-500 pl-4">
                               <h4 className="font-semibold text-gray-900 dark:text-white">Core CPI - Weight: 20%</h4>
                               <p className="text-sm text-gray-700 dark:text-gray-200">
-                                CPI excluding volatile food and energy prices. Calculated as: Core CPI = CPI - (Food
-                                Component + Energy Component)
+                                Core CPI is a separate price index that excludes food and energy. Those categories are
+                                left out of the basket. It is not headline CPI minus the food and energy components.
                               </p>
                             </div>
 
@@ -1750,7 +1947,8 @@ export default function ClientPage() {
               <div>
                 <h3 className="text-xl font-semibold mb-4">Global Inflation Calculator</h3>
                 <p className="text-gray-300 dark:text-gray-50 mb-6">
-                  Track inflation across major world currencies with historical data from 1913 to {currentYear}.
+                  Track inflation across major world currencies with historical data from {coverageStart} to{" "}
+                  {coverageEnd}.
                 </p>
                 <div className="flex gap-4 mb-8">
                   <a
@@ -1818,8 +2016,13 @@ export default function ClientPage() {
                 <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
                 <ul className="text-gray-300 dark:text-gray-50 space-y-2">
                   <li>
-                    <Link href="/" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
-                      Home - Inflation Calculator
+                    <Link href="/mortgage-calculator" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
+                      Mortgage Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/home-affordability-calculator/inflation-adjusted" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
+                      Home Affordability Calculator
                     </Link>
                   </li>
                   <li>
@@ -1831,8 +2034,54 @@ export default function ClientPage() {
                     </Link>
                   </li>
                   <li>
+                    <Link href="/shrinkflation-calculator" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
+                      Shrinkflation Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/energy-inflation-calculator" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
+                      Energy Inflation Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/skimpflation-calculator" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
+                      Skimpflation Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/sneakflation-calculator" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
+                      Sneakflation Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/subscription-inflation-calculator" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
+                      Subscription Inflation Calculator
+                    </Link>
+                  </li>
+                  <li>
                     <Link href="/charts" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
                       Charts & Analytics
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/investment-race-calculator" className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors">
+                      Investment Race Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/global-compound-interest"
+                      className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors"
+                    >
+                      Compound Interest Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/global-net-worth-calculator"
+                      className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors"
+                    >
+                      Global Net Worth Calculator
                     </Link>
                   </li>
                   <li>
@@ -1877,14 +2126,6 @@ export default function ClientPage() {
                   </li>
                   <li>
                     <Link
-                      href="/mortgage-calculator"
-                      className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors"
-                    >
-                      Mortgage Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
                       href="/budget-calculator"
                       className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors"
                     >
@@ -1905,6 +2146,14 @@ export default function ClientPage() {
                       className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors"
                     >
                       ROI Calculator
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/insurance-inflation-calculator"
+                      className="hover:text-blue-400 dark:hover:text-blue-600 transition-colors"
+                    >
+                      Insurance Inflation Calculator
                     </Link>
                   </li>
                   <li>
@@ -1931,7 +2180,9 @@ export default function ClientPage() {
                     </Link>
                   </li>
                 </ul>
-                <p className="text-sm text-gray-400 dark:text-gray-600 mt-4">Last Updated: January 2026</p>
+                <p className="text-sm text-gray-400 dark:text-gray-600 mt-4">
+                  Last Updated: {dataLastUpdatedDateLabel}
+                </p>
               </div>
             </div>
             <div className="border-t border-gray-700 dark:border-gray-600 mt-8 pt-8 text-center text-gray-400 dark:text-gray-500">

@@ -137,7 +137,7 @@ export default function SocialShare({
       </div>
 
       {/* Native Share (if supported) */}
-      {typeof navigator !== "undefined" && navigator.share && (
+      {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
         <Button onClick={handleNativeShare} className="w-full mb-4" variant="default">
           <Share2 className="h-4 w-4 mr-2" />
           Share

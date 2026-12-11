@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import AdBanner from "@/components/ad-banner"
 import { supabase } from "@/lib/supabase"
+import { getCachedContent } from "@/lib/cached-content"
 import {
   Calculator,
   TrendingUp,
@@ -26,6 +27,21 @@ import Link from "next/link"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq" // Assuming FAQ component is available
 import { treasuryData } from "@/lib/treasury-data"
+import { loadInflationMeasure, getLatestAvailableYear } from "@/lib/inflation-measures"
+
+// Map RetirementData.currency → FAOSTAT ISO3 code
+// NZD not in FAOSTAT; fall back to AUS as nearest comparable
+const CURRENCY_TO_FAOSTAT: Record<string, string> = {
+  USD: "USA", GBP: "GBR", EUR: "DEU", CAD: "CAN",
+  AUD: "AUS", CHF: "CHE", JPY: "JPN", NZD: "AUS",
+}
+
+interface FoodCPIData {
+  foodInflationRate: number | null
+  generalInflationRate: number | null
+  year: number | null
+  snapshotDate: string
+}
 
 interface RetirementData {
   currentAge: number
@@ -399,7 +415,7 @@ export default function RetirementCalculatorPage() {
     monthlyContribution: 500,
     employerMatch: 3,
     expectedReturn: 7,
-    inflationRate: 3,
+    inflationRate: 2.8, // Will be updated with real CPI data
     retirementDuration: 25,
     desiredIncome: 80,
     gender: "male",
@@ -411,6 +427,7 @@ export default function RetirementCalculatorPage() {
   const [essayContent, setEssayContent] = useState<string>("")
   const [showTreasuryPresets, setShowTreasuryPresets] = useState(false)
   const [currentTreasuryRates, setCurrentTreasuryRates] = useState<any>(null)
+  const [foodCPIData, setFoodCPIData] = useState<FoodCPIData | null>(null)
 
   // Auto-calculate generation based on current age
   const calculateGenerationFromAge = (age: number): "babyBoomers" | "genX" | "millennials" | "genZ" => {
@@ -445,19 +462,19 @@ export default function RetirementCalculatorPage() {
     }
   }, [data.currency])
 
-  // Load essay content
+  // Load essay content - Cached for 24 hours to reduce edge requests
   useEffect(() => {
     const loadEssayContent = async () => {
       try {
-        const { data, error } = await supabase
-          .from("seo_content")
-          .select("content")
-          .eq("id", "retirement_essay")
-          .single()
-
-        if (error) {
-          console.error("Error loading essay content:", error)
-          setEssayContent(`
+        const content = await getCachedContent("retirement_essay_content", async () => {
+          const { data, error } = await supabase
+            .from("seo_content")
+            .select("content")
+            .eq("id", "retirement_essay")
+            .single()
+          
+          if (error || !data?.content) {
+            return `
 # Mastering Retirement Planning in the Modern Era
 
 Retirement planning has become increasingly complex in today's economic environment. With traditional pension plans disappearing and Social Security benefits facing uncertainty, individuals must take greater responsibility for their financial future. Understanding the key components of retirement planning is essential for building a secure and comfortable retirement.
@@ -473,50 +490,15 @@ Different generations face unique retirement planning challenges. Baby Boomers b
 ## Building a Comprehensive Strategy
 
 Successful retirement planning requires a multi-faceted approach that considers inflation, healthcare costs, longevity risk, and lifestyle goals. Our retirement calculator helps you understand these complex interactions and develop a realistic savings strategy that accounts for your generation's unique challenges and opportunities.
-          `)
-          return
-        }
-
-        if (data?.content) {
-          setEssayContent(data.content)
-        } else {
-          setEssayContent(`
-# Mastering Retirement Planning in the Modern Era
-
-Retirement planning has become increasingly complex in today's economic environment. With traditional pension plans disappearing and Social Security benefits facing uncertainty, individuals must take greater responsibility for their financial future. Understanding the key components of retirement planning is essential for building a secure and comfortable retirement.
-
-## The Retirement Crisis Reality
-
-Many Americans face a retirement savings crisis, with studies showing that a significant portion of the population has inadequate savings for retirement. The shift from defined benefit pension plans to defined contribution plans like 401(k)s has placed the burden of investment decisions and longevity risk on individuals. This makes comprehensive retirement planning more critical than ever.
-
-## Generational Challenges and Opportunities
-
-Different generations face unique retirement planning challenges. Baby Boomers benefited from stronger pension systems but face healthcare cost inflation. Generation X is caught between supporting aging parents and children while having limited time for savings growth. Millennials and Generation Z face student loan debt, housing affordability issues, and the prospect of reduced Social Security benefits, requiring them to save more aggressively.
-
-## Building a Comprehensive Strategy
-
-Successful retirement planning requires a multi-faceted approach that considers inflation, healthcare costs, longevity risk, and lifestyle goals. Our retirement calculator helps you understand these complex interactions and develop a realistic savings strategy that accounts for your generation's unique challenges and opportunities.
-          `)
-        }
+            `
+          }
+          return data.content
+        })
+        
+        setEssayContent(content)
       } catch (err) {
-        console.error("Error loading essay content:", err)
-        setEssayContent(`
-# Mastering Retirement Planning in the Modern Era
-
-Retirement planning has become increasingly complex in today's economic environment. With traditional pension plans disappearing and Social Security benefits facing uncertainty, individuals must take greater responsibility for their financial future. Understanding the key components of retirement planning is essential for building a secure and comfortable retirement.
-
-## The Retirement Crisis Reality
-
-Many Americans face a retirement savings crisis, with studies showing that a significant portion of the population has inadequate savings for retirement. The shift from defined benefit pension plans to defined contribution plans like 401(k)s has placed the burden of investment decisions and longevity risk on individuals. This makes comprehensive retirement planning more critical than ever.
-
-## Generational Challenges and Opportunities
-
-Different generations face unique retirement planning challenges. Baby Boomers benefited from stronger pension systems but face healthcare cost inflation. Generation X is caught between supporting aging parents and children while having limited time for savings growth. Millennials and Generation Z face student loan debt, housing affordability issues, and the prospect of reduced Social Security benefits, requiring them to save more aggressively.
-
-## Building a Comprehensive Strategy
-
-Successful retirement planning requires a multi-faceted approach that considers inflation, healthcare costs, longevity risk, and lifestyle goals. Our retirement calculator helps you understand these complex interactions and develop a realistic savings strategy that accounts for your generation's unique challenges and opportunities.
-        `)
+        console.error("Error loading essay content (using fallback):", err)
+        // Fallback content is already in the cache function
       }
     }
 
@@ -526,7 +508,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
   useEffect(() => {
     try {
       const latestYear = treasuryData.latest_year
-      const latestData = treasuryData.data[latestYear]
+      const latestData = treasuryData.data[latestYear as keyof typeof treasuryData.data]
 
       setCurrentTreasuryRates({
         conservative: latestData.treasury_bonds_30y, // 30-year Treasury for ultra-conservative
@@ -538,6 +520,54 @@ Successful retirement planning requires a multi-faceted approach that considers 
       console.error("Error loading Treasury rates:", error)
     }
   }, [])
+
+  // Load real CPI inflation data from comprehensive data files
+  useEffect(() => {
+    const loadInflationData = async () => {
+      try {
+        const cpiData = await loadInflationMeasure("USD", "cpi")
+        if (cpiData) {
+          const currentYear = new Date().getFullYear()
+          const latestYear = getLatestAvailableYear(cpiData, currentYear)
+          const latestData = cpiData.data[latestYear.toString()]
+
+          const yearOverYear = latestData?.year_over_year_change
+          if (typeof yearOverYear === "number") {
+            setData((prev) => ({
+              ...prev,
+              inflationRate: yearOverYear,
+            }))
+          }
+        }
+      } catch (error) {
+        console.error("Error loading CPI inflation data:", error)
+        // Keep default value if loading fails
+      }
+    }
+
+    loadInflationData()
+  }, [])
+
+  // Load FAOSTAT food-specific CPI for the selected currency's country
+  // Food inflation is especially relevant for retirees on fixed incomes
+  useEffect(() => {
+    const iso3 = CURRENCY_TO_FAOSTAT[data.currency]
+    if (!iso3) return
+
+    const loadFoodCPI = async () => {
+      try {
+        const res = await fetch(`/api/faostat?country=${iso3}&metric=food-inflation`)
+        if (!res.ok) return
+        const json = await res.json()
+        if (json?.ok && json?.data) {
+          setFoodCPIData(json.data as FoodCPIData)
+        }
+      } catch {
+        // Silently ignore — doesn't affect core calculations
+      }
+    }
+    loadFoodCPI()
+  }, [data.currency])
 
   // Calculate retirement projections - runs automatically when data changes
   useEffect(() => {
@@ -944,12 +974,12 @@ Successful retirement planning requires a multi-faceted approach that considers 
   const currentCurrency = currencyData[data.currency]
 
   return (
-    <div className="min-h-screen bg-slate-50" style={{ contain: "layout style" }}>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900" style={{ contain: "layout style" }}>
       <div className="container mx-auto max-w-7xl px-4 pt-32 pb-12">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Global Retirement Calculator</h1>
-          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">Global Retirement Calculator</h1>
+          <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
             Plan your retirement with comprehensive analysis across 8 major currencies: USD, GBP, EUR, CAD, AUD, CHF,
             JPY, and NZD. Get insights on lifestyle maintenance, crisis assessment, generational comparisons, and
             healthcare costs.
@@ -962,7 +992,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="grid w-full max-w-4xl mx-auto grid-cols-4 bg-white border border-slate-200">
+          <TabsList className="grid w-full max-w-4xl mx-auto grid-cols-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <TabsTrigger value="traditional">Traditional Retirement</TabsTrigger>
             <TabsTrigger value="healthcare">Healthcare</TabsTrigger>
             <TabsTrigger value="crisis">Crisis Assessment</TabsTrigger>
@@ -971,13 +1001,13 @@ Successful retirement planning requires a multi-faceted approach that considers 
 
           {/* Traditional Retirement Tab */}
           <TabsContent value="traditional" className="space-y-6">
-            <Card className="border-slate-200 bg-white">
+            <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-slate-900">
-                  <Calculator className="h-6 w-6 text-blue-600" />
+                <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
+                  <Calculator className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                   Your Information
                 </CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardDescription className="text-slate-600 dark:text-slate-300">
                   Enter your current financial situation and retirement goals
                 </CardDescription>
               </CardHeader>
@@ -987,10 +1017,10 @@ Successful retirement planning requires a multi-faceted approach that considers 
                     Currency
                   </Label>
                   <Select value={data.currency} onValueChange={(value: any) => setData({ ...data, currency: value })}>
-                    <SelectTrigger className="bg-white border-slate-300 text-slate-900">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white border-slate-200">
+                <SelectTrigger className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white">
+                  <SelectValue placeholder="Select currency" />
+                </SelectTrigger>
+                <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                       <SelectItem value="USD">🇺🇸 USD - US Dollar</SelectItem>
                       <SelectItem value="GBP">🇬🇧 GBP - British Pound</SelectItem>
                       <SelectItem value="EUR">🇪🇺 EUR - Euro</SelectItem>
@@ -1013,7 +1043,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                       type="number"
                       value={data.currentAge}
                       onChange={(e) => setData({ ...data, currentAge: Number.parseInt(e.target.value) || 0 })}
-                      className="bg-white border-slate-300 text-slate-900"
+                      className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                     />
                   </div>
                   <div>
@@ -1025,7 +1055,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                       type="number"
                       value={data.retirementAge}
                       onChange={(e) => setData({ ...data, retirementAge: Number.parseInt(e.target.value) || 0 })}
-                      className="bg-white border-slate-300 text-slate-900"
+                      className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -1039,7 +1069,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                     type="number"
                     value={data.currentSalary}
                     onChange={(e) => setData({ ...data, currentSalary: Number.parseInt(e.target.value) || 0 })}
-                    className="bg-white border-slate-300 text-slate-900"
+                    className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -1052,7 +1082,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                     type="number"
                     value={data.currentSavings}
                     onChange={(e) => setData({ ...data, currentSavings: Number.parseInt(e.target.value) || 0 })}
-                    className="bg-white border-slate-300 text-slate-900"
+                    className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -1065,7 +1095,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                     type="number"
                     value={data.monthlyContribution}
                     onChange={(e) => setData({ ...data, monthlyContribution: Number.parseInt(e.target.value) || 0 })}
-                    className="bg-white border-slate-300 text-slate-900"
+                    className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -1078,7 +1108,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                     type="number"
                     value={data.employerMatch}
                     onChange={(e) => setData({ ...data, employerMatch: Number.parseFloat(e.target.value) || 0 })}
-                    className="bg-white border-slate-300 text-slate-900"
+                    className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -1093,7 +1123,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                       step="0.1"
                       value={data.inflationRate}
                       onChange={(e) => setData({ ...data, inflationRate: Number.parseFloat(e.target.value) || 0 })}
-                      className="bg-white border-slate-300 text-slate-900"
+                      className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                     />
                   </div>
                   <div>
@@ -1105,7 +1135,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                       type="number"
                       value={data.desiredIncome}
                       onChange={(e) => setData({ ...data, desiredIncome: Number.parseInt(e.target.value) || 0 })}
-                      className="bg-white border-slate-300 text-slate-900"
+                      className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -1119,10 +1149,10 @@ Successful retirement planning requires a multi-faceted approach that considers 
                       value={data.gender}
                       onValueChange={(value: "male" | "female") => setData({ ...data, gender: value })}
                     >
-                      <SelectTrigger className="bg-white border-slate-300 text-slate-900">
+                      <SelectTrigger className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border-slate-200">
+                      <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                         <SelectItem value="male">Male</SelectItem>
                         <SelectItem value="female">Female</SelectItem>
                       </SelectContent>
@@ -1136,10 +1166,10 @@ Successful retirement planning requires a multi-faceted approach that considers 
                       value={data.generation}
                       onValueChange={(value: any) => setData({ ...data, generation: value })}
                     >
-                      <SelectTrigger className="bg-white border-slate-300 text-slate-900">
+                      <SelectTrigger className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border-slate-200">
+                      <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                         <SelectItem value="babyBoomers">Baby Boomers</SelectItem>
                         <SelectItem value="genX">Generation X</SelectItem>
                         <SelectItem value="millennials">Millennials</SelectItem>
@@ -1160,7 +1190,7 @@ Successful retirement planning requires a multi-faceted approach that considers 
                       type="number"
                       value={data.expectedReturn}
                       onChange={(e) => setData({ ...data, expectedReturn: Number.parseFloat(e.target.value) || 0 })}
-                      className="bg-white border-slate-300 text-slate-900"
+                      className="bg-white dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white"
                       step="0.1"
                     />
                     <button
@@ -1183,44 +1213,44 @@ Successful retirement planning requires a multi-faceted approach that considers 
                           Current Treasury Rates ({currentTreasuryRates.year})
                         </h4>
                       </div>
-                      <p className="text-xs text-slate-600 mb-3">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mb-3">
                         Use these government-backed rates for conservative retirement projections
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                         <button
                           type="button"
                           onClick={() => setData({ ...data, expectedReturn: currentTreasuryRates.bonds })}
-                          className="p-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-left transition-colors"
+                          className="p-3 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 rounded-lg text-left transition-colors"
                         >
-                          <div className="text-xs text-slate-600 mb-1">Bond Ladder (5-10yr)</div>
-                          <div className="text-lg font-bold text-blue-600">
+                          <div className="text-xs text-slate-600 dark:text-slate-400 mb-1">Bond Ladder (5-10yr)</div>
+                          <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
                             {currentTreasuryRates.bonds.toFixed(2)}%
                           </div>
-                          <div className="text-xs text-slate-500">Moderate-Conservative</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400">Moderate-Conservative</div>
                         </button>
                         <button
                           type="button"
                           onClick={() =>
                             setData({ ...data, expectedReturn: currentTreasuryRates.moderateConservative })
                           }
-                          className="p-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-left transition-colors"
+                          className="p-3 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 rounded-lg text-left transition-colors"
                         >
-                          <div className="text-xs text-slate-600 mb-1">10-Year Treasury</div>
-                          <div className="text-lg font-bold text-blue-600">
+                          <div className="text-xs text-slate-600 dark:text-slate-400 mb-1">10-Year Treasury</div>
+                          <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
                             {currentTreasuryRates.moderateConservative.toFixed(2)}%
                           </div>
-                          <div className="text-xs text-slate-500">Conservative</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400">Conservative</div>
                         </button>
                         <button
                           type="button"
                           onClick={() => setData({ ...data, expectedReturn: currentTreasuryRates.conservative })}
-                          className="p-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-left transition-colors"
+                          className="p-3 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 rounded-lg text-left transition-colors"
                         >
-                          <div className="text-xs text-slate-600 mb-1">30-Year Treasury</div>
-                          <div className="text-lg font-bold text-blue-600">
+                          <div className="text-xs text-slate-600 dark:text-slate-400 mb-1">30-Year Treasury</div>
+                          <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
                             {currentTreasuryRates.conservative.toFixed(2)}%
                           </div>
-                          <div className="text-xs text-slate-500">Ultra-Conservative</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400">Ultra-Conservative</div>
                         </button>
                       </div>
                     </div>
@@ -1230,13 +1260,13 @@ Successful retirement planning requires a multi-faceted approach that considers 
             </Card>
 
             {/* Results Panel */}
-            <Card className="border-slate-200 bg-white">
+            <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-slate-900">
+                <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                   <PiggyBank className="h-6 w-6 text-blue-600" />
                   Retirement Projection ({currentCurrency.flag} {data.currency})
                 </CardTitle>
-                <CardDescription className="text-slate-600">Key metrics for your retirement readiness</CardDescription>
+                <CardDescription className="text-slate-600 dark:text-slate-300">Key metrics for your retirement readiness</CardDescription>
               </CardHeader>
               <CardContent>
                 {results && (
@@ -1285,13 +1315,13 @@ Successful retirement planning requires a multi-faceted approach that considers 
 
           {/* Healthcare Tab */}
           <TabsContent value="healthcare" className="space-y-6">
-            <Card className="border-slate-200 bg-white">
+            <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-slate-900">
+                <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                   <Heart className="h-6 w-6 text-red-600" />
                   Healthcare Retirement Costs
                 </CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardDescription className="text-slate-600 dark:text-slate-300">
                   Factor in healthcare costs that grow faster than general inflation
                 </CardDescription>
               </CardHeader>
@@ -1317,6 +1347,70 @@ Successful retirement planning requires a multi-faceted approach that considers 
                         <p className="text-xs text-purple-600">vs general inflation</p>
                       </div>
                     </div>
+
+                    {/* FAOSTAT food inflation panel — food is a major fixed cost in retirement */}
+                    {foodCPIData && foodCPIData.foodInflationRate !== null && (
+                      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                        <div className="mb-3 flex items-center gap-2">
+                          <TrendingUp className="h-4 w-4 text-amber-600" />
+                          <h3 className="font-semibold text-amber-900">
+                            Food Inflation in Retirement ({foodCPIData.year})
+                          </h3>
+                          <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                            FAOSTAT
+                          </span>
+                        </div>
+                        <p className="mb-3 text-sm text-amber-700">
+                          Food costs are a non-discretionary expense that grows faster than general inflation — particularly
+                          important for retirees who can't reduce food spending.
+                        </p>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                          <div className="rounded bg-white p-3 text-center shadow-sm">
+                            <div className="text-xs text-slate-500">Food CPI</div>
+                            <div className="text-xl font-bold text-orange-600">
+                              {foodCPIData.foodInflationRate.toFixed(1)}%
+                            </div>
+                            <div className="text-xs text-slate-400">annual</div>
+                          </div>
+                          <div className="rounded bg-white p-3 text-center shadow-sm">
+                            <div className="text-xs text-slate-500">General CPI</div>
+                            <div className="text-xl font-bold text-blue-600">
+                              {foodCPIData.generalInflationRate !== null
+                                ? `${foodCPIData.generalInflationRate.toFixed(1)}%`
+                                : `${data.inflationRate.toFixed(1)}%`}
+                            </div>
+                            <div className="text-xs text-slate-400">annual</div>
+                          </div>
+                          <div className="rounded bg-white p-3 text-center shadow-sm">
+                            <div className="text-xs text-slate-500">Food in 20yr</div>
+                            <div className="text-xl font-bold text-red-600">
+                              {formatCurrency(
+                                (data.currentSalary * 0.15 / 12) *
+                                  Math.pow(1 + foodCPIData.foodInflationRate / 100, 20)
+                              )}
+                            </div>
+                            <div className="text-xs text-slate-400">monthly est.</div>
+                          </div>
+                          <div className="rounded bg-white p-3 text-center shadow-sm">
+                            <div className="text-xs text-slate-500">Gap vs CPI</div>
+                            <div className={`text-xl font-bold ${
+                              foodCPIData.foodInflationRate > (foodCPIData.generalInflationRate ?? data.inflationRate)
+                                ? "text-red-600"
+                                : "text-green-600"
+                            }`}>
+                              {foodCPIData.foodInflationRate > (foodCPIData.generalInflationRate ?? data.inflationRate)
+                                ? "+"
+                                : ""}
+                              {(foodCPIData.foodInflationRate - (foodCPIData.generalInflationRate ?? data.inflationRate)).toFixed(1)}%
+                            </div>
+                            <div className="text-xs text-slate-400">food vs general</div>
+                          </div>
+                        </div>
+                        <p className="mt-2 text-xs text-amber-600/70">
+                          Source: FAO Consumer Price Indices (FAOSTAT, 2015=100). Snapshot: {foodCPIData.snapshotDate}.
+                        </p>
+                      </div>
+                    )}
 
                     <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
                       <h3 className="font-semibold text-yellow-900 mb-2">Healthcare Cost Reality</h3>
@@ -1388,13 +1482,13 @@ Successful retirement planning requires a multi-faceted approach that considers 
 
           {/* Crisis Assessment Tab */}
           <TabsContent value="crisis" className="space-y-6">
-            <Card className="border-slate-200 bg-white">
+            <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-slate-900">
+                <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                   <AlertTriangle className="h-6 w-6 text-red-600" />
                   Retirement Crisis Assessment
                 </CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardDescription className="text-slate-600 dark:text-slate-300">
                   Analyze your retirement readiness and identify potential crisis points
                 </CardDescription>
               </CardHeader>
@@ -1415,15 +1509,15 @@ Successful retirement planning requires a multi-faceted approach that considers 
 
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-4">
-                      <div className="p-4 bg-slate-100 rounded-lg border border-slate-200">
-                        <h3 className="font-semibold text-slate-900">Current Savings Rate</h3>
-                        <p className="text-2xl font-bold text-slate-900">
+                      <div className="p-4 bg-slate-100 dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600">
+                        <h3 className="font-semibold text-slate-900 dark:text-white">Current Savings Rate</h3>
+                        <p className="text-2xl font-bold text-slate-900 dark:text-white">
                           {(((data.monthlyContribution * 12) / data.currentSalary) * 100).toFixed(1)}%
                         </p>
                       </div>
-                      <div className="p-4 bg-slate-100 rounded-lg border border-slate-200">
-                        <h3 className="font-semibold text-slate-900">Years to Retirement</h3>
-                        <p className="text-2xl font-bold text-slate-900">
+                      <div className="p-4 bg-slate-100 dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600">
+                        <h3 className="font-semibold text-slate-900 dark:text-white">Years to Retirement</h3>
+                        <p className="text-2xl font-bold text-slate-900 dark:text-white">
                           {data.retirementAge - data.currentAge} years
                         </p>
                       </div>
@@ -1477,13 +1571,13 @@ Successful retirement planning requires a multi-faceted approach that considers 
 
           {/* Generational Analysis Tab */}
           <TabsContent value="generation" className="space-y-6">
-            <Card className="border-slate-200 bg-white">
+            <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-slate-900">
+                <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                   <Users className="h-6 w-6 text-blue-600" />
                   Generational Retirement Gap ({currentCurrency.flag} {data.currency})
                 </CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardDescription className="text-slate-600 dark:text-slate-300">
                   Compare retirement challenges across different generations
                 </CardDescription>
               </CardHeader>
@@ -1491,10 +1585,10 @@ Successful retirement planning requires a multi-faceted approach that considers 
                 {results && currentCurrency && (
                   <div className="space-y-6">
                     <div className="text-center">
-                      <h3 className="text-lg font-semibold mb-2 text-slate-900">
+                      <h3 className="text-lg font-semibold mb-2 text-slate-900 dark:text-white">
                         You are: {getGenerationName(data.generation)}
                       </h3>
-                      <p className="text-slate-600">
+                      <p className="text-slate-600 dark:text-slate-300">
                         Born: {currentCurrency.generationData[data.generation]?.birthYears}
                       </p>
                     </div>
@@ -1504,10 +1598,10 @@ Successful retirement planning requires a multi-faceted approach that considers 
                         <div
                           key={gen}
                           className={`p-4 rounded-lg border-2 ${
-                            gen === data.generation ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white"
+                            gen === data.generation ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
                           }`}
                         >
-                          <h4 className="font-semibold text-sm text-slate-900">{getGenerationName(gen)}</h4>
+                          <h4 className="font-semibold text-sm text-slate-900 dark:text-white">{getGenerationName(gen)}</h4>
                           <div className="mt-2 space-y-1 text-xs text-slate-600">
                             <p>Avg Contribution: {genData.averageContribution}%</p>
                             <p>Median Savings: {formatCurrency(genData.medianSavings)}</p>
@@ -1550,13 +1644,13 @@ Successful retirement planning requires a multi-faceted approach that considers 
         {/* Essay Section */}
         {essayContent && (
           <div className="mb-12">
-            <Card className="border-slate-200 bg-white">
+            <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-slate-900">
+                <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                   <BookOpen className="h-6 w-6 text-blue-600" />
                   Understanding Retirement Planning
                 </CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardDescription className="text-slate-600 dark:text-slate-300">
                   Essential insights for building a secure retirement strategy
                 </CardDescription>
               </CardHeader>
@@ -1774,129 +1868,50 @@ Successful retirement planning requires a multi-faceted approach that considers 
                   <li className="text-slate-300 dark:text-slate-400">• Federal Reserve Economic Data</li>
                   <li className="text-slate-300 dark:text-slate-400">• IRS Retirement Guidelines</li>
                   <li className="text-slate-300 dark:text-slate-400">• Historical Market Returns</li>
+                  <li className="text-slate-300 dark:text-slate-400">• FAOSTAT Consumer Price Indices (FAO)</li>
                 </ul>
               </div>
 
               <div>
                 <h4 className="font-semibold text-lg mb-4">Quick Links</h4>
                 <ul className="space-y-2 text-sm">
-                  <li>
-                    <Link href="/" className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors">
-                      Home
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/deflation-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Deflation Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/charts"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Charts & Analytics
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/ppp-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      PPP Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/salary-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Salary Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/retirement-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Retirement Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/student-loan-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Student Loan Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/mortgage-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Mortgage Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/budget-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Budget Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/emergency-fund-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Emergency Fund Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/roi-calculator"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      ROI Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/legacy-planner"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Legacy Planner
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/about"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      About Us
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/privacy"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Privacy Policy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/terms"
-                      className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors"
-                    >
-                      Terms of Service
-                    </Link>
-                  </li>
+                  {[
+                    { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                    { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                    { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                    { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                    { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                    { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                    { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                    { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                    { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                    { href: "/charts",                                             label: "Charts & Analytics"                },
+                    { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                    { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                    { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                    { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                    { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                    { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                    { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                    { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                    { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                    { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                    { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                    { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                    { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                    { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                    { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                    { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                    { href: "/about",                                              label: "About Us"                          },
+                    { href: "/privacy",                                            label: "Privacy Policy"                    },
+                    { href: "/terms",                                              label: "Terms of Service"                  },
+                  ].map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="text-slate-300 dark:text-slate-400 hover:text-blue-400 transition-colors">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>

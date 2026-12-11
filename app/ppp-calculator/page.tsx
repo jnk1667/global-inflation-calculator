@@ -1,37 +1,32 @@
 import type { Metadata } from "next"
+import { JsonLd } from "@/components/json-ld"
 import PPPCalculatorPage from "./PPPCalculatorPage"
 
 export const metadata: Metadata = {
-  title: "PPP Calculator | Compare Purchasing Power Globally",
+  title: "PPP Calculator | Purchasing Power Parity — Compare Costs Across Countries",
   description:
-    "Calculate purchasing power parity across major economies. Compare real value of money using World Bank data with historical trends and sector breakdowns.",
+    "Free purchasing power parity (PPP) calculator. Compare real cost of living and salary value across 200+ countries using IMF and World Bank data — including projections through 2029.",
   keywords:
-    "PPP calculator, purchasing power parity, currency comparison, cost of living, salary comparison, World Bank PPP, international cost comparison",
+    "ppp calculator, purchasing power parity calculator, purchasing power calculator, currency comparison, cost of living comparison, salary purchasing power, World Bank PPP, international cost comparison",
   openGraph: {
-    title: "PPP Calculator - Purchasing Power Parity Comparison",
+    title: "PPP Calculator | Purchasing Power Parity — Compare Costs Across Countries",
     description:
-      "Compare the real purchasing power of money across major economies using official World Bank PPP data. Historical trends, sector breakdowns, and unique insights.",
-    url: "https://globalinflationcalculator.com/ppp-calculator",
+      "Free purchasing power parity (PPP) calculator. Compare real cost of living and salary value across 200+ countries using official IMF and World Bank data.",
+    url: "https://www.globalinflationcalculator.com/ppp-calculator",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://globalinflationcalculator.com/og-ppp-calculator.jpg",
-        width: 1200,
-        height: 630,
-        alt: "PPP Calculator - Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PPP Calculator - Purchasing Power Parity Comparison",
-    description: "Compare purchasing power across major economies with official World Bank PPP data.",
-    images: ["https://globalinflationcalculator.com/og-ppp-calculator.jpg"],
+    title: "PPP Calculator | Purchasing Power Parity — Compare Costs Across Countries",
+    description:
+      "Free PPP calculator. Compare purchasing power parity and real cost of living across 200+ countries with official IMF data.",
+    
   },
   alternates: {
-    canonical: "https://globalinflationcalculator.com/ppp-calculator",
+    canonical: "https://www.globalinflationcalculator.com/ppp-calculator",
   },
 }
 
@@ -43,7 +38,9 @@ export default function PPPCalculatorRoute() {
     applicationCategory: "FinanceApplication",
     description:
       "Calculate purchasing power parity across major global economies using World Bank data. Compare real value of money with historical trends and sector-specific breakdowns.",
-    url: "https://globalinflationcalculator.com/ppp-calculator",
+    url: "https://www.globalinflationcalculator.com/ppp-calculator",
+    operatingSystem: "Web Browser",
+    browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: "4.6",
@@ -58,11 +55,108 @@ export default function PPPCalculatorRoute() {
     },
     featureList: [
       "PPP calculations for major economies",
-      "Historical PPP trends (1990-2023)",
+      "Historical PPP trends (1990-2025)",
       "Sector-specific comparisons",
       "Multi-country comparison matrix",
       "Salary purchasing power analysis",
       "Official World Bank and OECD data",
+    ],
+  }
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "PPP Calculator - Compare Purchasing Power Parity Across Global Economies",
+    description:
+      "Comprehensive guide to calculating and comparing purchasing power parity across 200+ countries using World Bank and OECD data from 1990-2023 with sector-specific breakdowns.",
+    image: {
+      "@type": "ImageObject",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
+      width: 1200,
+      height: 630,
+    },
+    author: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: "https://www.globalinflationcalculator.com",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
+      },
+    },
+    datePublished: "2024-01-10T00:00:00Z",
+    dateModified: "2026-04-29T00:00:00Z",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": "https://www.globalinflationcalculator.com/ppp-calculator",
+    },
+  }
+
+  const datasetSchema = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Purchasing Power Parity (PPP) Conversion Factors Dataset",
+    description:
+      "Comprehensive purchasing power parity conversion factors for 200+ countries from 1990-2025, including sector-specific PPP data for 38 OECD member countries covering housing, healthcare, education, food, and transportation.",
+    url: "https://www.globalinflationcalculator.com/ppp-calculator",
+    creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    temporalCoverage: "1990/2025",
+    spatialCoverage: {
+      "@type": "Place",
+      name: "Global - 200+ Countries",
+    },
+    variableMeasured: [
+      "PPP Conversion Factor",
+      "Price Level Ratio",
+      "Comparative Price Level",
+      "Sector-specific PPP",
+      "Real GDP per capita (PPP)",
+    ],
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    isBasedOn: [
+      {
+        "@type": "Dataset",
+        name: "World Bank PPP Conversion Factors",
+        description:
+          "Official purchasing power parity conversion factors for GDP (PA.NUS.PPP) covering 200+ countries from 1990 to present, published by the World Bank International Comparison Program.",
+        url: "https://data.worldbank.org/indicator/PA.NUS.PPP",
+        creator: {
+          "@type": "Organization",
+          name: "The World Bank",
+        },
+        license: "https://creativecommons.org/licenses/by/4.0/",
+      },
+      {
+        "@type": "Dataset",
+        name: "OECD Purchasing Power Parities Data",
+        description:
+          "Detailed sector-specific purchasing power parity statistics for 38 OECD member countries, including breakdowns for housing, healthcare, education, food, transportation, and other expenditure categories.",
+        url: "https://stats.oecd.org/Index.aspx?DataSetCode=PPP",
+        creator: {
+          "@type": "Organization",
+          name: "Organisation for Economic Co-operation and Development",
+        },
+        license: "https://www.oecd.org/en/about/terms-conditions.html",
+      },
+      {
+        "@type": "Dataset",
+        name: "International Monetary Fund Price Level Index",
+        description:
+          "Comparative price levels and purchasing power indicators from IMF World Economic Outlook, providing cross-country price comparisons relative to the United States.",
+        url: "https://www.imf.org/en/Publications/WEO",
+        creator: {
+          "@type": "Organization",
+          name: "International Monetary Fund",
+        },
+        license: "https://www.imf.org/external/terms.htm",
+      },
     ],
   }
 
@@ -74,13 +168,13 @@ export default function PPPCalculatorRoute() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://globalinflationcalculator.com",
+        item: "https://www.globalinflationcalculator.com",
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "PPP Calculator",
-        item: "https://globalinflationcalculator.com/ppp-calculator",
+        item: "https://www.globalinflationcalculator.com/ppp-calculator",
       },
     ],
   }
@@ -118,7 +212,7 @@ export default function PPPCalculatorRoute() {
         name: "What countries does this PPP calculator cover?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Our calculator covers 200+ countries using official World Bank PPP conversion factors. We provide data from 1990 to 2023, allowing historical comparisons. For 38 OECD countries, we also offer detailed sector-specific PPP breakdowns for housing, healthcare, education, and other categories.",
+          text: "Our calculator covers 200+ countries using official World Bank PPP conversion factors. We provide data from 1990 to 2025, allowing historical comparisons. For 38 OECD countries, we also offer detailed sector-specific PPP breakdowns for housing, healthcare, education, and other categories.",
         },
       },
     ],
@@ -126,9 +220,11 @@ export default function PPPCalculatorRoute() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(calculatorSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <JsonLd id="schema-calculator" data={calculatorSchema} />
+      <JsonLd id="schema-breadcrumb" data={breadcrumbSchema} />
+      <JsonLd id="schema-article" data={articleSchema} />
+      <JsonLd id="schema-dataset" data={datasetSchema} />
+      <JsonLd id="schema-faq" data={faqSchema} />
       <PPPCalculatorPage />
     </>
   )

@@ -25,21 +25,15 @@ import {
   Home,
   BookOpen,
 } from "lucide-react"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer } from "recharts"
+import { Tooltip as RechartsTooltip } from "@/components/loose-tooltip"
+import { Tooltip } from "@/components/loose-tooltip"
 import AdBanner from "@/components/ad-banner"
 import FAQ from "@/components/faq"
 import { treasuryData } from "@/lib/treasury-data"
 import { trackEvent } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
+import { getCachedContent } from "@/lib/cached-content"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 
 interface ROIResult {
@@ -104,7 +98,7 @@ export default function ROICalculatorPage() {
   useEffect(() => {
     try {
       const latestYear = treasuryData.latest_year
-      const latestData = treasuryData.data[latestYear]
+      const latestData = treasuryData.data[latestYear as keyof typeof treasuryData.data]
 
       setCurrentTreasuryRates({
         bills_3m: latestData.treasury_bills_3m,
@@ -120,14 +114,12 @@ export default function ROICalculatorPage() {
   useEffect(() => {
     const loadEssayContent = async () => {
       try {
-        const { data, error } = await supabase.from("seo_content").select("content").eq("id", "roi_essay").single()
-
-        if (error || !data?.content) {
-          console.log("Using default ROI essay content")
-          return
-        }
-
-        setEssayContent(data.content)
+        const content = await getCachedContent("roi_essay_content", async () => {
+          const { data, error } = await supabase.from("seo_content").select("content").eq("id", "roi_essay").single()
+          if (error || !data?.content) return null
+          return data.content
+        })
+        if (content) setEssayContent(content)
       } catch (err) {
         console.log("Error loading ROI essay:", err)
       }
@@ -699,71 +691,87 @@ export default function ROICalculatorPage() {
               Understanding ROI: The Complete Guide
             </CardTitle>
           </CardHeader>
-          <CardContent className="prose max-w-none">
+          <CardContent className="space-y-6">
             {essayContent ? (
               <MarkdownRenderer content={essayContent} />
             ) : (
-              <>
-                <h3>What Makes Our ROI Calculator Unique</h3>
-                <p>
-                  Most ROI calculators only show basic percentage returns. Our advanced calculator reveals what your
-                  investment REALLY earned by accounting for:
-                </p>
-                <ul>
-                  <li>
-                    <strong>Inflation erosion</strong> - See your real purchasing power gains across 8 currencies
-                  </li>
-                  <li>
-                    <strong>Tax impact</strong> - Calculate after-tax returns with customizable tax rates
-                  </li>
-                  <li>
-                    <strong>Opportunity cost</strong> - Compare against risk-free Treasury rates to see if your risk was
-                    rewarded
-                  </li>
-                  <li>
-                    <strong>Multi-measure analysis</strong> - Use consensus inflation data for the most accurate real
-                    returns
-                  </li>
-                </ul>
+              <div className="space-y-8">
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold text-gray-900">What Makes Our ROI Calculator Unique</h3>
+                  <p className="text-gray-700 leading-relaxed">
+                    Most ROI calculators only show basic percentage returns. Our advanced calculator reveals what your
+                    investment REALLY earned by accounting for:
+                  </p>
+                  <ul className="space-y-3 ml-6 list-disc text-gray-700 leading-relaxed">
+                    <li>
+                      <strong>Inflation erosion</strong> - See your real purchasing power gains across 8 currencies
+                    </li>
+                    <li>
+                      <strong>Tax impact</strong> - Calculate after-tax returns with customizable tax rates
+                    </li>
+                    <li>
+                      <strong>Opportunity cost</strong> - Compare against risk-free Treasury rates to see if your risk
+                      was rewarded
+                    </li>
+                    <li>
+                      <strong>Multi-measure analysis</strong> - Use consensus inflation data for the most accurate real
+                      returns
+                    </li>
+                  </ul>
+                </div>
 
-                <h3>Why Inflation-Adjusted ROI Matters</h3>
-                <p>
-                  A 50% return over 5 years sounds impressive, but if inflation averaged 3% annually during that period,
-                  your real purchasing power only increased by about 35%. This is the difference between nominal returns
-                  (what you see in your account) and real returns (what you can actually buy).
-                </p>
-                <p>Our calculator shows both, giving you a complete picture of your investment performance.</p>
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold text-gray-900">Why Inflation-Adjusted ROI Matters</h3>
+                  <p className="text-gray-700 leading-relaxed">
+                    A 50% return over 5 years sounds impressive, but if inflation averaged 3% annually during that
+                    period, your real purchasing power only increased by about 35%. This is the difference between
+                    nominal returns (what you see in your account) and real returns (what you can actually buy).
+                  </p>
+                  <p className="text-gray-700 leading-relaxed">
+                    Our calculator shows both, giving you a complete picture of your investment performance.
+                  </p>
+                </div>
 
-                <h3>The Treasury Benchmark: Did You Beat the Risk-Free Rate?</h3>
-                <p>
-                  Every investment carries risk. The question is: were you properly compensated for that risk? By
-                  comparing your return to Treasury rates (the "risk-free" rate), you can see whether your investment
-                  justified its risk.
-                </p>
-                <p>
-                  If you earned 8% while 10-year Treasuries paid 4.5%, you earned a 3.5% "risk premium" - your reward
-                  for taking on investment risk. If you earned less than Treasuries, you took risk without being
-                  rewarded.
-                </p>
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold text-gray-900">
+                    The Treasury Benchmark: Did You Beat the Risk-Free Rate?
+                  </h3>
+                  <p className="text-gray-700 leading-relaxed">
+                    Every investment carries risk. The question is: were you properly compensated for that risk? By
+                    comparing your return to Treasury rates (the "risk-free" rate), you can see whether your investment
+                    justified its risk.
+                  </p>
+                  <p className="text-gray-700 leading-relaxed">
+                    If you earned 8% while 10-year Treasuries paid 4.5%, you earned a 3.5% "risk premium" - your reward
+                    for taking on investment risk. If you earned less than Treasuries, you took risk without being
+                    rewarded.
+                  </p>
+                </div>
 
-                <h3>Multi-Currency Inflation Analysis</h3>
-                <p>
-                  For international investors or expats, understanding returns in multiple currencies is crucial. A US
-                  stock that gained 40% over 5 years might show different real returns when adjusted for inflation in
-                  GBP, EUR, or JPY. Our calculator supports 8 major currencies with real inflation data.
-                </p>
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold text-gray-900">Multi-Currency Inflation Analysis</h3>
+                  <p className="text-gray-700 leading-relaxed">
+                    For international investors or expats, understanding returns in multiple currencies is crucial. A US
+                    stock that gained 40% over 5 years might show different real returns when adjusted for inflation in
+                    GBP, EUR, or JPY. Our calculator supports 8 major currencies with real inflation data.
+                  </p>
+                </div>
 
-                <h3>Tax Considerations</h3>
-                <p>Investment gains are taxed, and those taxes significantly impact your true return. In the US:</p>
-                <ul>
-                  <li>Long-term capital gains (held over 1 year): 0%, 15%, or 20% depending on income</li>
-                  <li>Short-term capital gains (held less than 1 year): Taxed as ordinary income (up to 37%)</li>
-                </ul>
-                <p>
-                  Our calculator lets you input your expected tax rate to see after-tax, inflation-adjusted returns -
-                  the number that matters most.
-                </p>
-              </>
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold text-gray-900">Tax Considerations</h3>
+                  <p className="text-gray-700 leading-relaxed">
+                    Investment gains are taxed, and those taxes significantly impact your true return. In the US:
+                  </p>
+                  <ul className="space-y-2 ml-6 list-disc text-gray-700 leading-relaxed">
+                    <li>Long-term capital gains (held over 1 year): 0%, 15%, or 20% depending on income</li>
+                    <li>Short-term capital gains (held less than 1 year): Taxed as ordinary income (up to 37%)</li>
+                  </ul>
+                  <p className="text-gray-700 leading-relaxed">
+                    Our calculator lets you input your expected tax rate to see after-tax, inflation-adjusted returns -
+                    the number that matters most.
+                  </p>
+                </div>
+              </div>
             )}
           </CardContent>
         </Card>
@@ -777,7 +785,7 @@ export default function ROICalculatorPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <FAQ faqs={faqs} category="roi" />
+            <FAQ category="roi-calculator" />
           </CardContent>
         </Card>
 
@@ -805,81 +813,43 @@ export default function ROICalculatorPage() {
               <div>
                 <h4 className="text-lg font-semibold mb-4 text-white">Quick Links</h4>
                 <ul className="text-gray-300 space-y-2">
-                  <li>
-                    <Link href="/" className="hover:text-blue-400 transition-colors">
-                      Home
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/deflation-calculator" className="hover:text-blue-400 transition-colors">
-                      Deflation Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/charts" className="hover:text-blue-400 transition-colors">
-                      Charts & Analytics
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/ppp-calculator" className="hover:text-blue-400 transition-colors">
-                      PPP Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/salary-calculator" className="hover:text-blue-400 transition-colors">
-                      Salary Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/retirement-calculator" className="hover:text-blue-400 transition-colors">
-                      Retirement Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/student-loan-calculator" className="hover:text-blue-400 transition-colors">
-                      Student Loan Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/mortgage-calculator" className="hover:text-blue-400 transition-colors">
-                      Mortgage Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/budget-calculator" className="hover:text-blue-400 transition-colors">
-                      Budget Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/emergency-fund-calculator" className="hover:text-blue-400 transition-colors">
-                      Emergency Fund Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/roi-calculator" className="hover:text-blue-400 transition-colors">
-                      ROI Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/legacy-planner" className="hover:text-blue-400 transition-colors">
-                      Legacy Planner
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/about" className="hover:text-blue-400 transition-colors">
-                      About Us
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/privacy" className="hover:text-blue-400 transition-colors">
-                      Privacy Policy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/terms" className="hover:text-blue-400 transition-colors">
-                      Terms of Service
-                    </Link>
-                  </li>
+                  {[
+                    { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                    { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                    { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                    { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                    { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                    { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                    { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                    { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                    { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                    { href: "/charts",                                             label: "Charts & Analytics"                },
+                    { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                    { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                    { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                    { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                    { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                    { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                    { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                    { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                    { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                    { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                    { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                    { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                    { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                    { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                    { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                    { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                    { href: "/about",                                              label: "About Us"                          },
+                    { href: "/privacy",                                            label: "Privacy Policy"                    },
+                    { href: "/terms",                                              label: "Terms of Service"                  },
+                  ].map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="hover:text-blue-400 transition-colors">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>

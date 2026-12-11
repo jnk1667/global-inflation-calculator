@@ -1,38 +1,34 @@
 import type { Metadata } from "next"
+import { JsonLd } from "@/components/json-ld"
 import SalaryCalculatorPage from "./SalaryCalculatorPage"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export const metadata: Metadata = {
-  title: "Salary Calculator | Inflation Adjustment Calculator",
+  title: "Salary Inflation Calculator | Real Wage & Purchasing Power Adjuster",
   description:
-    "Calculate how inflation affects your salary over time. Compare purchasing power and real wages from 1913-2025 with official CPI data.",
-  keywords: "salary calculator, inflation adjustment, real wages, purchasing power, salary inflation, wage calculator",
+    "Free salary inflation calculator and wage inflation calculator. See how much your salary is worth in real terms — adjust for CPI from 1913 to 2026 across USD, GBP, EUR, CAD, AUD and more.",
+  keywords:
+    "salary inflation calculator, wage inflation calculator, salary calculator, real wages calculator, purchasing power salary, inflation adjusted salary, wage calculator, salary comparison inflation",
   openGraph: {
-    title: "Salary Calculator - Adjust for Inflation",
+    title: "Salary Inflation Calculator | Real Wage & Purchasing Power Adjuster",
     description:
-      "Calculate how inflation affects your salary over time. Compare purchasing power and real wages across different years.",
-    url: "https://globalinflationcalculator.com/salary-calculator",
+      "Free salary inflation and wage inflation calculator. Adjust your salary for CPI from 1913 to 2026 across 8 currencies and see your real purchasing power.",
+    url: "https://www.globalinflationcalculator.com/salary-calculator",
     siteName: "Global Inflation Calculator",
-    images: [
-      {
-        url: "https://globalinflationcalculator.com/og-salary-calculator.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Salary Calculator - Global Inflation Calculator",
-      },
-    ],
+    
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Salary Calculator - Adjust for Inflation",
-    description: "Calculate how inflation affects your salary over time. Compare purchasing power and real wages.",
-    images: ["https://globalinflationcalculator.com/og-salary-calculator.jpg"],
+    title: "Salary Inflation Calculator | Real Wage & Purchasing Power Adjuster",
+    description:
+      "Free salary inflation calculator. Adjust your wages for CPI 1913–2026 across USD, GBP, EUR, CAD, AUD and more.",
+    
   },
   alternates: {
-    canonical: "https://globalinflationcalculator.com/salary-calculator",
+    canonical: "https://www.globalinflationcalculator.com/salary-calculator",
   },
 }
 
@@ -44,7 +40,9 @@ export default function SalaryCalculatorPageRoute() {
     applicationCategory: "FinanceApplication",
     description:
       "Calculate inflation-adjusted salary and purchasing power changes from 1913-2025 across multiple currencies.",
-    url: "https://globalinflationcalculator.com/salary-calculator",
+    url: "https://www.globalinflationcalculator.com/salary-calculator",
+    operatingSystem: "Web Browser",
+    browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: "4.8",
@@ -67,6 +65,195 @@ export default function SalaryCalculatorPageRoute() {
     ],
   }
 
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Salary Calculator - Inflation-Adjusted Wage & Real Purchasing Power Analysis",
+    description:
+      "Comprehensive guide to calculating inflation-adjusted salaries and real wages from 1913-2026. Compare nominal vs real purchasing power using official BLS Consumer Price Index data.",
+    image: {
+      "@type": "ImageObject",
+      url: "https://www.globalinflationcalculator.com/opengraph-image",
+      width: 1200,
+      height: 630,
+    },
+    author: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: "https://www.globalinflationcalculator.com",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
+      },
+    },
+    datePublished: "2024-01-20T00:00:00Z",
+    dateModified: "2026-04-29T00:00:00Z",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": "https://www.globalinflationcalculator.com/salary-calculator",
+    },
+  }
+
+  const datasetSchema = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Inflation-Adjusted Salary and Wage Dataset",
+    description:
+      "Historical Consumer Price Index (CPI) data for 8 currencies from 1913-2026, enabling accurate inflation-adjusted salary calculations and real wage comparisons across 113 years of economic data.",
+    url: "https://www.globalinflationcalculator.com/salary-calculator",
+    creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    temporalCoverage: "1913/2026",
+    spatialCoverage: [
+      {
+        "@type": "Place",
+        name: "United States",
+      },
+      {
+        "@type": "Place",
+        name: "United Kingdom",
+      },
+      {
+        "@type": "Place",
+        name: "European Union",
+      },
+      {
+        "@type": "Place",
+        name: "Canada",
+      },
+      {
+        "@type": "Place",
+        name: "Australia",
+      },
+      {
+        "@type": "Place",
+        name: "Switzerland",
+      },
+      {
+        "@type": "Place",
+        name: "Japan",
+      },
+      {
+        "@type": "Place",
+        name: "New Zealand",
+      },
+    ],
+    variableMeasured: [
+      "Consumer Price Index (CPI)",
+      "Inflation Rate",
+      "Real Wage",
+      "Nominal Wage",
+      "Purchasing Power",
+      "Cost of Living Index",
+      "Compound Annual Inflation Rate",
+    ],
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    isBasedOn: [
+      {
+        "@type": "Dataset",
+        name: "US Bureau of Labor Statistics Consumer Price Index",
+        description:
+          "Official Consumer Price Index for All Urban Consumers (CPI-U) from 1913 to 2026, the primary measure of inflation in the United States covering all goods and services purchased by urban households.",
+        url: "https://www.bls.gov/cpi/",
+        creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        license: "https://www.usa.gov/government-works",
+      },
+      {
+        "@type": "Dataset",
+        name: "UK Office for National Statistics CPI and RPI",
+        description:
+          "Consumer Prices Index (CPI) and Retail Prices Index (RPI) for the United Kingdom from 1947 to 2026, providing comprehensive inflation measures for wage adjustment calculations.",
+        url: "https://www.ons.gov.uk/economy/inflationandpriceindices",
+        creator: {
+          "@type": "Organization",
+          name: "UK Office for National Statistics",
+        },
+        license: "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      },
+      {
+        "@type": "Dataset",
+        name: "Eurostat Harmonised Index of Consumer Prices",
+        description:
+          "Harmonised Index of Consumer Prices (HICP) for the European Union and Eurozone from 1996 to 2026, standardized inflation data for cross-country salary comparisons.",
+        url: "https://ec.europa.eu/eurostat/databrowser/view/PRC_HICP_MANR",
+        creator: {
+          "@type": "Organization",
+          name: "Eurostat - European Commission",
+        },
+        license: "https://creativecommons.org/licenses/by/4.0/",
+      },
+      {
+        "@type": "Dataset",
+        name: "Statistics Canada Consumer Price Index",
+        description:
+          "Consumer Price Index for Canada from 1914 to 2026, tracking changes in the price level of a basket of consumer goods and services for Canadian wage adjustments.",
+        url: "https://www150.statcan.gc.ca/n1/en/type/data",
+        creator: {
+          "@type": "Organization",
+          name: "Statistics Canada",
+        },
+        license: "https://www.statcan.gc.ca/en/reference/licence",
+      },
+      {
+        "@type": "Dataset",
+        name: "Australian Bureau of Statistics CPI",
+        description:
+          "Consumer Price Index for Australia from 1948 to 2026, measuring quarterly changes in the price of a basket of goods and services for salary purchasing power analysis.",
+        url: "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia",
+        creator: {
+          "@type": "Organization",
+          name: "Australian Bureau of Statistics",
+        },
+        license: "https://creativecommons.org/licenses/by/4.0/",
+      },
+      {
+        "@type": "Dataset",
+        name: "Swiss Federal Statistical Office Price Index",
+        description:
+          "Swiss Consumer Price Index from 1922 to 2026, measuring inflation in Switzerland across all major expenditure categories for accurate wage comparisons.",
+        url: "https://www.bfs.admin.ch/bfs/en/home/statistics/prices.html",
+        creator: {
+          "@type": "Organization",
+          name: "Swiss Federal Statistical Office",
+        },
+        license: "https://www.bfs.admin.ch/bfs/en/home/fso/swiss-federal-statistical-office/terms-of-use.html",
+      },
+      {
+        "@type": "Dataset",
+        name: "Statistics Bureau of Japan CPI",
+        description:
+          "Consumer Price Index for Japan from 1946 to 2026, tracking price changes of goods and services consumed by households for real wage analysis.",
+        url: "https://www.stat.go.jp/english/data/cpi/",
+        creator: {
+          "@type": "Organization",
+          name: "Statistics Bureau of Japan",
+        },
+        license: "https://www.stat.go.jp/english/info/guide.html",
+      },
+      {
+        "@type": "Dataset",
+        name: "Stats NZ Consumer Price Index",
+        description:
+          "Consumer Price Index for New Zealand from 1914 to 2026, measuring the rate of price change for goods and services purchased by New Zealand households.",
+        url: "https://www.stats.govt.nz/information-releases/consumers-price-index-december-2023-quarter",
+        creator: {
+          "@type": "Organization",
+          name: "Stats NZ (Statistics New Zealand)",
+        },
+        license: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
+  }
+
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -75,13 +262,13 @@ export default function SalaryCalculatorPageRoute() {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://globalinflationcalculator.com",
+        item: "https://www.globalinflationcalculator.com",
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Salary Calculator",
-        item: "https://globalinflationcalculator.com/salary-calculator",
+        item: "https://www.globalinflationcalculator.com/salary-calculator",
       },
     ],
   }
@@ -127,9 +314,11 @@ export default function SalaryCalculatorPageRoute() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(calculatorSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <JsonLd id="schema-calculator" data={calculatorSchema} />
+      <JsonLd id="schema-breadcrumb" data={breadcrumbSchema} />
+      <JsonLd id="schema-article" data={articleSchema} />
+      <JsonLd id="schema-dataset" data={datasetSchema} />
+      <JsonLd id="schema-faq" data={faqSchema} />
       <SalaryCalculatorPage />
 
       <noscript>

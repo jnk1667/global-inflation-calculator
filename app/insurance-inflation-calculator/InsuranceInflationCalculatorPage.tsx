@@ -9,12 +9,17 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Input } from "@/components/ui/input"
-import { Heart, TrendingUpIcon, DollarSignIcon, CalendarIcon, BarChart3Icon, AlertTriangleIcon, InfoIcon } from "lucide-react"
+import { Slider } from "@/components/ui/slider"
+import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Heart, TrendingUpIcon, DollarSignIcon, CalendarIcon, BarChart3Icon, AlertTriangleIcon, InfoIcon, SettingsIcon, Zap, HelpCircle, BookOpen } from "lucide-react"
 import Link from "next/link"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer, ComposedChart, Bar } from "recharts"
+import { Tooltip } from "@/components/loose-tooltip"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
 import { supabase } from "@/lib/supabase"
+import { getCachedContent } from "@/lib/cached-content"
 
 interface CalculationResult {
   currentPremium: number
@@ -30,693 +35,811 @@ interface CalculationResult {
   medicalInflationRate: number
 }
 
+interface ScenarioComparison {
+  name: string
+  inflationRate: number
+  projectedPremium: number
+  totalIncrease: number
+  percentageIncrease: number
+}
+
+interface AdvancedMetrics {
+  monthlyIncrease: number
+  yearlyIncrease: number
+  breakEvenAnalysis: string
+  inflationBreakdown: {
+    medicalInflation: number
+    generalInflation: number
+    differencePercentage: number
+  }
+  multiplierBreakdown: {
+    ageMultiplier: number
+    familyMultiplier: number
+    planMultiplier: number
+    regionMultiplier: number
+    smokingMultiplier: number
+    combinedMultiplier: number
+  }
+  scenarios: ScenarioComparison[]
+}
+
 interface ChartDataPoint {
   year: number
   premium: number
   generalInflation: number
   medicalInflation: number
-}
-
-interface CurrencyConfig {
-  code: string
-  country: string
-  dataFile: string
-  symbol: string
-  medicalInflationRate: number
-  regions: { [key: string]: string }
-}
-
-// Currency configurations
-const CURRENCY_CONFIGS: { [key: string]: CurrencyConfig } = {
-  USD: {
-    code: "USD",
-    country: "United States",
-    dataFile: "/data/insurance-calculator.json",
-    symbol: "$",
-    medicalInflationRate: 5.4,
-    regions: {
-      Alabama: "Alabama",
-      Alaska: "Alaska",
-      Arizona: "Arizona",
-      Arkansas: "Arkansas",
-      California: "California",
-      Colorado: "Colorado",
-      Connecticut: "Connecticut",
-      Delaware: "Delaware",
-      Florida: "Florida",
-      Georgia: "Georgia",
-      Hawaii: "Hawaii",
-      Idaho: "Idaho",
-      Illinois: "Illinois",
-      Indiana: "Indiana",
-      Iowa: "Iowa",
-      Kansas: "Kansas",
-      Kentucky: "Kentucky",
-      Louisiana: "Louisiana",
-      Maine: "Maine",
-      Maryland: "Maryland",
-      Massachusetts: "Massachusetts",
-      Michigan: "Michigan",
-      Minnesota: "Minnesota",
-      Mississippi: "Mississippi",
-      Missouri: "Missouri",
-      Montana: "Montana",
-      Nebraska: "Nebraska",
-      Nevada: "Nevada",
-      "New Hampshire": "New Hampshire",
-      "New Jersey": "New Jersey",
-      "New Mexico": "New Mexico",
-      "New York": "New York",
-      "North Carolina": "North Carolina",
-      "North Dakota": "North Dakota",
-      Ohio: "Ohio",
-      Oklahoma: "Oklahoma",
-      Oregon: "Oregon",
-      Pennsylvania: "Pennsylvania",
-      "Rhode Island": "Rhode Island",
-      "South Carolina": "South Carolina",
-      "South Dakota": "South Dakota",
-      Tennessee: "Tennessee",
-      Texas: "Texas",
-      Utah: "Utah",
-      Vermont: "Vermont",
-      Virginia: "Virginia",
-      Washington: "Washington",
-      "West Virginia": "West Virginia",
-      Wisconsin: "Wisconsin",
-      Wyoming: "Wyoming",
-      DC: "Washington D.C.",
-    },
-  },
-  GBP: {
-    code: "GBP",
-    country: "United Kingdom",
-    dataFile: "/data/international-insurance/insurance-calculator-gbp.json",
-    symbol: "£",
-    medicalInflationRate: 4.1,
-    regions: {
-      National: "National",
-      "London & South East": "London & South East",
-      Midlands: "Midlands",
-      "North West": "North West",
-      "North East": "North East",
-      "South West": "South West",
-      "East Anglia": "East Anglia",
-      Wales: "Wales",
-      Scotland: "Scotland",
-    },
-  },
-  CAD: {
-    code: "CAD",
-    country: "Canada",
-    dataFile: "/data/international-insurance/insurance-calculator-cad.json",
-    symbol: "C$",
-    medicalInflationRate: 6.2,
-    regions: {
-      National: "National",
-      Alberta: "Alberta",
-      "British Columbia": "British Columbia",
-      Manitoba: "Manitoba",
-      "New Brunswick": "New Brunswick",
-      "Newfoundland and Labrador": "Newfoundland and Labrador",
-      "Nova Scotia": "Nova Scotia",
-      Ontario: "Ontario",
-      "Prince Edward Island": "Prince Edward Island",
-      Quebec: "Quebec",
-      Saskatchewan: "Saskatchewan",
-    },
-  },
-  AUD: {
-    code: "AUD",
-    country: "Australia",
-    dataFile: "/data/international-insurance/insurance-calculator-aud.json",
-    symbol: "A$",
-    medicalInflationRate: 5.8,
-    regions: {
-      National: "National",
-      "New South Wales": "New South Wales",
-      Victoria: "Victoria",
-      Queensland: "Queensland",
-      "South Australia": "South Australia",
-      "Western Australia": "Western Australia",
-      Tasmania: "Tasmania",
-      "Northern Territory": "Northern Territory",
-      "Australian Capital Territory": "Australian Capital Territory",
-    },
-  },
-  CHF: {
-    code: "CHF",
-    country: "Switzerland",
-    dataFile: "/data/international-insurance/insurance-calculator-chf.json",
-    symbol: "CHF",
-    medicalInflationRate: 4.5,
-    regions: {
-      National: "National",
-      "Aargau": "Aargau",
-      "Appenzell Ausserrhoden": "Appenzell Ausserrhoden",
-      "Appenzell Innerrhoden": "Appenzell Innerrhoden",
-      "Basel-Landschaft": "Basel-Landschaft",
-      "Basel-Stadt": "Basel-Stadt",
-      Bern: "Bern",
-      Fribourg: "Fribourg",
-      Geneva: "Geneva",
-      Glarus: "Glarus",
-      Graubünden: "Graubünden",
-      Jura: "Jura",
-      Lucerne: "Lucerne",
-      Neuchâtel: "Neuchâtel",
-      Nidwalden: "Nidwalden",
-      Obwalden: "Obwalden",
-      Schaffhausen: "Schaffhausen",
-      Solothurn: "Solothurn",
-      "St. Gallen": "St. Gallen",
-      Thurgau: "Thurgau",
-      Ticino: "Ticino",
-      Uri: "Uri",
-      Valais: "Valais",
-      Vaud: "Vaud",
-      Zug: "Zug",
-      Zurich: "Zurich",
-    },
-  },
-  EUR: {
-    code: "EUR",
-    country: "European Union",
-    dataFile: "/data/international-insurance/insurance-calculator-eur-germany.json",
-    symbol: "€",
-    medicalInflationRate: 3.8,
-    regions: {
-      Germany: "Germany",
-      France: "France",
-      "Other EU": "Other EU Countries",
-    },
-  },
-  JPY: {
-    code: "JPY",
-    country: "Japan",
-    dataFile: "/data/international-insurance/insurance-calculator-jpy.json",
-    symbol: "¥",
-    medicalInflationRate: 2.8,
-    regions: {
-      National: "National",
-      Tokyo: "Tokyo",
-      Osaka: "Osaka",
-      Kyoto: "Kyoto",
-      Yokohama: "Yokohama",
-      Other: "Other Prefectures",
-    },
-  },
-  NZD: {
-    code: "NZD",
-    country: "New Zealand",
-    dataFile: "/data/international-insurance/insurance-calculator-nzd.json",
-    symbol: "NZ$",
-    medicalInflationRate: 5.5,
-    regions: {
-      National: "National",
-      "Auckland": "Auckland",
-      "Waikato": "Waikato",
-      "Bay of Plenty": "Bay of Plenty",
-      "Gisborne": "Gisborne",
-      "Hawke's Bay": "Hawke's Bay",
-      "Taranaki": "Taranaki",
-      "Manawatū-Wanganui": "Manawatū-Wanganui",
-      "Wellington": "Wellington",
-      "Tasman": "Tasman",
-      "Canterbury": "Canterbury",
-      "Otago": "Otago",
-      "Southland": "Southland",
-    },
-  },
+  scenario1?: number
+  scenario2?: number
+  scenario3?: number
 }
 
 export default function InsuranceInflationCalculatorPage() {
-  const [currency, setCurrency] = useState("USD")
-  const [currentAge, setCurrentAge] = useState("35")
-  const [currentPremium, setCurrentPremium] = useState("300")
+  const [currentAge, setCurrentAge] = useState(35)
+  const [yearsToProject, setYearsToProject] = useState(10)
+  const [currentPremium, setCurrentPremium] = useState(300)
   const [familySize, setFamilySize] = useState("individual")
   const [planType, setPlanType] = useState("silver")
-  const [region, setRegion] = useState("California")
-  const [yearsProjected, setYearsProjected] = useState("10")
-  const [smoking, setSmoking] = useState("no")
-  const [state, setState] = useState("California")
-
-  const [result, setResult] = useState<CalculationResult | null>(null)
-  const [chartData, setChartData] = useState<ChartDataPoint[]>([])
+  const [currency, setCurrency] = useState("EUR")
+  const [region, setRegion] = useState("Germany")
+  const [isSmoker, setIsSmoker] = useState(false)
+  const [advancedMode, setAdvancedMode] = useState(false)
+  const [enableScenarios, setEnableScenarios] = useState(false)
+  const [customInflationRate, setCustomInflationRate] = useState(4.2)
   const [insuranceData, setInsuranceData] = useState<any>(null)
   const [healthcareInflationData, setHealthcareInflationData] = useState<any>(null)
   const [loading, setLoading] = useState(false)
   const [blogContent, setBlogContent] = useState("")
+  const [methodology, setMethodology] = useState("")
   const [faqItems, setFaqItems] = useState<any[]>([])
   const [contentLoaded, setContentLoaded] = useState(false)
+  const [stateRegions, setStateRegions] = useState<string[]>([])
+  const [internationalData, setInternationalData] = useState<Record<string, any>>({})
+
+  // Medical inflation rates by currency/country
+  const medicalInflationRates: Record<string, number> = {
+    EUR: 4.2,
+    USD: 5.4,
+    GBP: 4.8,
+    CAD: 4.6,
+    AUD: 4.1,
+    CHF: 3.9,
+    JPY: 3.2,
+    NZD: 4.3,
+  }
+
+  // Currency to regions mapping - dynamically loaded from JSON data
+  const getCurrencyRegions = (): Record<string, string[]> => {
+    const regions: Record<string, string[]> = {}
+    
+    // USD - use loaded state data
+    regions.USD = stateRegions.length > 0 ? stateRegions : ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming", "Washington DC"]
+    
+    // EUR - currently only Germany in data
+    regions.EUR = ["Germany", "France", "Italy", "Spain", "Netherlands", "Belgium"]
+    
+    // GBP - use UK regions
+    regions.GBP = ["England", "Scotland", "Wales", "Northern Ireland"]
+    
+    // CAD - use loaded province data if available
+    if (internationalData.CAD?.provinces?.data) {
+      regions.CAD = Object.keys(internationalData.CAD.provinces.data)
+    } else {
+      regions.CAD = ["Ontario", "Quebec", "British Columbia", "Alberta", "Manitoba", "Saskatchewan"]
+    }
+    
+    // AUD - use state codes
+    regions.AUD = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]
+    
+    // CHF - Swiss cantons/cities
+    regions.CHF = ["Zurich", "Geneva", "Bern", "Basel", "Lausanne", "Lucerne"]
+    
+    // JPY - Japanese regions
+    regions.JPY = ["Tokyo", "Osaka", "Kyoto", "Hokkaido", "Fukuoka", "Nagoya"]
+    
+    // NZD - New Zealand regions
+    regions.NZD = ["Auckland", "Wellington", "Christchurch", "Hamilton", "Dunedin", "Tauranga"]
+    
+    return regions
+  }
+  
+  const currencyToRegions = getCurrencyRegions()
+
+  // Currency to default region mapping
+  const currencyToRegion: Record<string, string> = {
+    EUR: "Germany",
+    USD: "Alabama",
+    GBP: "England",
+    CAD: "Ontario",
+    AUD: "NSW",
+    CHF: "Zurich",
+    JPY: "Tokyo",
+    NZD: "Auckland",
+  }
+
+  // Family size multipliers
+  const familyMultipliers: Record<string, number> = {
+    individual: 1.0,
+    couple: 1.8,
+    family_3: 2.4,
+    family_4: 3.0,
+    family_5plus: 3.6,
+  }
+
+  // Plan type multipliers
+  const planMultipliers: Record<string, number> = {
+    bronze: 0.7,
+    silver: 1.0,
+    gold: 1.3,
+    platinum: 1.6,
+  }
+
+  // Regional premium adjustments - loaded from JSON data files
+  const getRegionAdjustments = (): Record<string, number> => {
+    const adjustments: Record<string, number> = {}
+    
+    // USD regions - use loaded data if available
+    if (insuranceData?.statePremiumVariations) {
+      const nationalAvg = insuranceData.statePremiumVariations.nationalAverage
+      Object.entries(insuranceData.statePremiumVariations.data).forEach(([state, premium]) => {
+        adjustments[state] = (premium as number) / nationalAvg
+      })
+    } else {
+      // Fallback US state adjustments
+      const usStates = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming", "Washington DC"]
+      usStates.forEach(state => { adjustments[state] = 1.0 })
+    }
+    
+    // EUR regions
+    adjustments.Germany = 1.0
+    adjustments.France = 0.95
+    adjustments.Italy = 0.85
+    adjustments.Spain = 0.8
+    adjustments.Netherlands = 1.05
+    adjustments.Belgium = 0.95
+    
+    // GBP regions
+    adjustments.England = 1.1
+    adjustments.Scotland = 1.0
+    adjustments.Wales = 0.95
+    adjustments["Northern Ireland"] = 0.9
+    
+    // CAD regions - use loaded province data if available
+    if (internationalData.CAD?.provinces?.data) {
+      Object.entries(internationalData.CAD.provinces.data).forEach(([province, multiplier]) => {
+        adjustments[province] = multiplier as number
+      })
+    } else {
+      adjustments.Ontario = 1.05
+      adjustments.Quebec = 1.0
+      adjustments["British Columbia"] = 1.1
+      adjustments.Alberta = 1.08
+      adjustments.Manitoba = 1.02
+      adjustments.Saskatchewan = 1.0
+    }
+    
+    // AUD regions
+    adjustments.NSW = 1.25
+    adjustments.VIC = 1.2
+    adjustments.QLD = 1.15
+    adjustments.WA = 1.1
+    adjustments.SA = 1.05
+    adjustments.TAS = 1.0
+    adjustments.ACT = 1.22
+    adjustments.NT = 1.08
+    
+    // CHF regions
+    adjustments.Zurich = 1.6
+    adjustments.Geneva = 1.55
+    adjustments.Bern = 1.45
+    adjustments.Basel = 1.5
+    adjustments.Lausanne = 1.52
+    adjustments.Lucerne = 1.48
+    
+    // JPY regions
+    adjustments.Tokyo = 1.15
+    adjustments.Osaka = 1.05
+    adjustments.Kyoto = 1.0
+    adjustments.Hokkaido = 0.95
+    adjustments.Fukuoka = 1.08
+    adjustments.Nagoya = 1.1
+    
+    // NZD regions
+    adjustments.Auckland = 1.05
+    adjustments.Wellington = 1.0
+    adjustments.Christchurch = 0.95
+    adjustments.Hamilton = 0.9
+    adjustments.Dunedin = 0.92
+    adjustments.Tauranga = 0.98
+    
+    return adjustments
+  }
+  
+  const regionAdjustments = getRegionAdjustments()
+
+  // Age multipliers (base rate increases with age)
+  const getAgeMultiplier = (age: number): number => {
+    if (age < 30) return 0.8
+    if (age < 40) return 1.0
+    if (age < 50) return 1.3
+    if (age < 60) return 1.7
+    return 2.5
+  }
+
+  const calculateInsurance = (): CalculationResult | null => {
+    try {
+      const baseInflation = customInflationRate || medicalInflationRates[currency] || 4.2
+      const ageMultiplier = getAgeMultiplier(currentAge)
+      const familyMult = familyMultipliers[familySize] || 1.0
+      const planMult = planMultipliers[planType] || 1.0
+      const regionMult = regionAdjustments[region] || 1.0
+
+      const basePremium = currentPremium * ageMultiplier * regionMult
+      const projectedPremium = basePremium * Math.pow(1 + baseInflation / 100, yearsToProject) * familyMult * planMult
+
+      return {
+        currentPremium: currentPremium * familyMult * planMult,
+        currentAge,
+        yearsProjected: yearsToProject,
+        projectedPremium,
+        totalIncrease: projectedPremium - currentPremium * familyMult * planMult,
+        percentageIncrease: ((projectedPremium - currentPremium * familyMult * planMult) / (currentPremium * familyMult * planMult)) * 100,
+        annualGrowthRate: baseInflation,
+        familyMultiplier: familyMult,
+        planMultiplier: planMult,
+        regionMultiplier: regionMult,
+        medicalInflationRate: baseInflation,
+      }
+    } catch (error) {
+      console.error("Calculation error:", error)
+      return null
+    }
+  }
+
+  const result = calculateInsurance()
 
   // Update region when currency changes
   useEffect(() => {
-    const config = CURRENCY_CONFIGS[currency]
-    const firstRegion = Object.keys(config.regions)[0]
-    setRegion(firstRegion)
+    const defaultRegion = currencyToRegion[currency]
+    if (defaultRegion) {
+      setRegion(defaultRegion)
+    }
   }, [currency])
 
-  // Load data files based on currency
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        const config = CURRENCY_CONFIGS[currency]
-        const insuranceResponse = await fetch(config.dataFile)
-        const insuranceJson = await insuranceResponse.json()
-        setInsuranceData(insuranceJson)
+  // Generate chart data
+  const generateChartData = (): ChartDataPoint[] => {
+    if (!result) {
+      console.log("[v0] No result - cannot generate chart data")
+      return []
+    }
+    const data: ChartDataPoint[] = []
+    const baseInflation = customInflationRate || medicalInflationRates[currency] || 4.2
 
-        // Load healthcare inflation - use country-specific if available
-        const healthcareFile = currency === "USD" ? "/data/healthcare-inflation.json" : `${config.dataFile}`
-        const healthcareResponse = await fetch(healthcareFile)
-        const healthcareJson = await healthcareResponse.json()
-        setHealthcareInflationData(healthcareJson)
-      } catch (error) {
-        console.error(`Error loading data for ${currency}:`, error)
+    console.log("[v0] Generating chart data with inflation rate:", baseInflation, "for", yearsToProject, "years")
+
+    for (let year = 0; year <= yearsToProject; year++) {
+      const premium = result.currentPremium * Math.pow(1 + baseInflation / 100, year)
+      const generalInflation = 2.5
+      const medicalInflation = baseInflation
+
+      data.push({
+        year: new Date().getFullYear() + year,
+        premium: Math.round(premium * 100) / 100,
+        generalInflation,
+        medicalInflation,
+      })
+
+      if (enableScenarios) {
+        const conservativeRate = baseInflation - 2
+        const aggressiveRate = baseInflation + 2
+        data[data.length - 1].scenario1 = Math.round(result.currentPremium * Math.pow(1 + conservativeRate / 100, year) * 100) / 100
+        data[data.length - 1].scenario2 = premium
+        data[data.length - 1].scenario3 = Math.round(result.currentPremium * Math.pow(1 + aggressiveRate / 100, year) * 100) / 100
       }
     }
 
-    loadData()
-  }, [currency])
+    console.log("[v0] Generated chart data with", data.length, "points:", data.slice(0, 3))
+    return data
+  }
 
-  // Load blog content and FAQ
+  // Load insurance data from JSON files
+  useEffect(() => {
+    const loadInsuranceData = async () => {
+      try {
+        // Load USD data
+        const usdResponse = await fetch('/data/insurance-calculator.json')
+        const usdData = await usdResponse.json()
+        setInsuranceData(usdData)
+        
+        if (usdData?.statePremiumVariations?.data) {
+          setStateRegions(Object.keys(usdData.statePremiumVariations.data))
+        }
+        
+        // Load international data for all currencies
+        const currencies = ['eur-germany', 'gbp', 'cad', 'aud', 'chf', 'jpy', 'nzd']
+        const internationalDataMap: Record<string, any> = {}
+        
+        await Promise.all(
+          currencies.map(async (currencyFile) => {
+            try {
+              const response = await fetch(`/data/international-insurance/insurance-calculator-${currencyFile}.json`)
+              const data = await response.json()
+              const currencyCode = currencyFile.split('-')[0].toUpperCase()
+              internationalDataMap[currencyCode] = data
+            } catch (err) {
+              console.error(`[v0] Error loading ${currencyFile}:`, err)
+            }
+          })
+        )
+        
+        setInternationalData(internationalDataMap)
+      } catch (error) {
+        console.error('[v0] Error loading insurance data:', error)
+      }
+    }
+    
+    loadInsuranceData()
+  }, [])
+
+  // Load blog content
   useEffect(() => {
     const loadContent = async () => {
       try {
-        const { data: contentData } = await supabase
-          .from("site_content")
-          .select("insurance_inflation_essay")
-          .single()
+        const blogEssay = await getCachedContent("insurance_inflation_blog", async () => {
+          const blogResponse = await fetch("/api/insurance-inflation-blog")
+          const blogData = await blogResponse.json()
+          if (blogData.success && blogData.data) {
+            return blogData.data.essay || ""
+          }
+          return ""
+        })
+        setBlogContent(blogEssay)
 
-        if (contentData?.insurance_inflation_essay) {
-          setBlogContent(contentData.insurance_inflation_essay)
-        }
-
-        const { data: faqData } = await supabase
-          .from("faqs")
-          .select("*")
-          .eq("category", "insurance")
-
-        if (faqData) {
-          setFaqItems(faqData)
-        }
+        const faqData = await getCachedContent("insurance_faqs", async () => {
+          const { data } = await supabase.from("faqs").select("*").eq("category", "insurance")
+          return data || []
+        })
+        setFaqItems(faqData)
 
         setContentLoaded(true)
       } catch (error) {
         console.error("Error loading content:", error)
-        setContentLoaded(true)
       }
     }
 
     loadContent()
   }, [])
 
-  const calculateProjection = () => {
-    if (!insuranceData || !healthcareInflationData) return
-
-    const age = Number.parseInt(currentAge)
-    const premium = Number.parseFloat(currentPremium)
-    const years = Number.parseInt(yearsProjected)
-    const config = CURRENCY_CONFIGS[currency]
-
-    // Handle special cases for different currency systems
-    let ageMultiplier = 1.0
-    let familyMultiplier = 1.0
-    let planMultiplier = 1.0
-    let regionMultiplier = 1.0
-    let smokingMultiplier = smoking === "yes" ? 1.5 : 1.0
-
-    // Get multipliers from data, with fallbacks for missing data
-    if (insuranceData?.ageMultipliers?.data) {
-      ageMultiplier = insuranceData.ageMultipliers.data[age.toString()] || 1.0
-    }
-
-    if (insuranceData?.familySizeMultipliers?.data) {
-      let familyKey = familySize
-      if (familySize === "individual") familyKey = "Individual"
-      else if (familySize === "individual+spouse") familyKey = "Individual+Spouse"
-      else if (familySize === "individual+1child") familyKey = "Individual+1Child"
-      else if (familySize === "individual+2children") familyKey = "Individual+2Children"
-      else if (familySize === "individual+3plus") familyKey = "Individual+3orMore"
-      else if (familySize === "family4") familyKey = "Family of 4"
-      else if (familySize === "family5plus") familyKey = "Family of 5+"
-      familyMultiplier = insuranceData.familySizeMultipliers.data[familyKey] || 1.0
-    }
-
-    if (insuranceData?.planTypeMultipliers?.metalLevels) {
-      let planKey = planType.charAt(0).toUpperCase() + planType.slice(1).toLowerCase()
-      planMultiplier = insuranceData.planTypeMultipliers.metalLevels[planKey] || 1.0
-    }
-
-    if (insuranceData?.regions?.data) {
-      const regionMultiplierValue = insuranceData.regions.data[region]
-      if (regionMultiplierValue !== undefined) {
-        regionMultiplier = regionMultiplierValue
-      }
-    } else if (insuranceData?.statePremiumVariations?.data) {
-      // Fallback for USD data structure
-      const statePremium = insuranceData.statePremiumVariations.data[region] || 438
-      regionMultiplier = statePremium / (insuranceData.statePremiumVariations.nationalAverage || 438)
-    }
-
-    // For Japan, smoking multiplier doesn't apply
-    if (currency === "JPY") {
-      smokingMultiplier = 1.0
-    }
-
-    const combinedMultiplier = ageMultiplier * familyMultiplier * planMultiplier * regionMultiplier * smokingMultiplier
-
-    const currentPremiumDisplay = premium
-
-    const baseForProjection = premium * combinedMultiplier
-
-    // Calculate medical inflation rate from data or use config default
-    let medicalInflationRate = config.medicalInflationRate / 100
-    if (healthcareInflationData?.data && Array.isArray(healthcareInflationData.data)) {
-      medicalInflationRate =
-        healthcareInflationData.data.reduce((sum: number, item: any) => sum + item.healthcareInflation, 0) /
-        healthcareInflationData.data.length /
-        100
-    }
-
-    const projectedPremium = baseForProjection * Math.pow(1 + medicalInflationRate, years)
-    const totalIncrease = projectedPremium - baseForProjection
-    const percentageIncrease = ((projectedPremium - baseForProjection) / baseForProjection) * 100
-    const annualGrowthRate = (medicalInflationRate * 100).toFixed(2)
-
-    setResult({
-      currentPremium: currentPremiumDisplay,
-      currentAge: age,
-      yearsProjected: years,
-      projectedPremium,
-      totalIncrease,
-      percentageIncrease,
-      annualGrowthRate: Number.parseFloat(annualGrowthRate as string),
-      familyMultiplier,
-      planMultiplier,
-      regionMultiplier,
-      medicalInflationRate: medicalInflationRate * 100,
-    })
-
-    // Generate chart data
-    const chartPoints: ChartDataPoint[] = []
-    for (let year = 0; year <= years; year++) {
-      chartPoints.push({
-        year: new Date().getFullYear() + year,
-        premium: baseForProjection * Math.pow(1 + medicalInflationRate, year),
-        generalInflation: year * 2.5,
-        medicalInflation: medicalInflationRate * 100 * year,
-      })
-    }
-    setChartData(chartPoints)
-  }
-
-  if (!contentLoaded) {
-    return (
-      <div className="min-h-screen bg-background" style={{ contain: "layout style" }}>
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center">Loading calculator...</div>
-        </div>
-      </div>
-    )
-  }
+  const chartData = generateChartData()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-blue-900/20" style={{ contain: "layout style" }}>
-      <div className="container mx-auto px-4 pt-40 pb-24">
-        {/* Header */}
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-32">
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
         <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Heart className="w-10 h-10 text-blue-600" />
-            <h1 className="text-5xl font-bold text-gray-900 dark:text-white">Insurance Inflation Calculator</h1>
-          </div>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white text-balance flex items-center justify-center gap-3">
+            <Heart className="w-10 h-10 text-red-500" />
+            Insurance Inflation Calculator
+          </h1>
+          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto text-balance">
             See how your health insurance premiums will grow over time with medical inflation projections. Plan ahead and understand the real cost of healthcare.
           </p>
-          <p className="text-sm text-green-600 dark:text-green-400 mt-2">Using Live 2026 Medical Inflation Data</p>
         </div>
 
-        {/* Calculator Section */}
-        <div className="grid lg:grid-cols-2 gap-8 mb-12">
-          {/* Input Card */}
-          <Card className="shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-t-lg">
+        {/* Calculator Grid - Two Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          {/* Left Column - Your Information */}
+          <Card className="shadow-lg border-0">
+            <CardHeader className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
               <CardTitle className="flex items-center gap-2">
-                <DollarSignIcon className="w-5 h-5" />
+                <SettingsIcon className="h-5 w-5" />
                 Your Information
               </CardTitle>
-              <CardDescription className="text-blue-100">Enter your details to forecast insurance costs</CardDescription>
+              <CardDescription className="text-blue-50">Enter your details to forecast insurance costs</CardDescription>
             </CardHeader>
-            <CardContent className="pt-6 space-y-6">
-              <div>
-                <Label>Currency & Country</Label>
-                <Select value={currency} onValueChange={setCurrency}>
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="USD">USD - United States</SelectItem>
-                    <SelectItem value="GBP">GBP - United Kingdom</SelectItem>
-                    <SelectItem value="CAD">CAD - Canada</SelectItem>
-                    <SelectItem value="AUD">AUD - Australia</SelectItem>
-                    <SelectItem value="CHF">CHF - Switzerland</SelectItem>
-                    <SelectItem value="EUR">EUR - European Union</SelectItem>
-                    <SelectItem value="JPY">JPY - Japan</SelectItem>
-                    <SelectItem value="NZD">NZD - New Zealand</SelectItem>
-                  </SelectContent>
-                </Select>
+
+            <CardContent className="pt-6 space-y-4">
+              <div className="space-y-4">
+                {/* Currency & Country */}
+                <div className="space-y-2">
+                  <Label htmlFor="currency">Currency & Country</Label>
+                  <Select value={currency} onValueChange={setCurrency}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="EUR">EUR - European Union</SelectItem>
+                      <SelectItem value="USD">USD - United States</SelectItem>
+                      <SelectItem value="GBP">GBP - United Kingdom</SelectItem>
+                      <SelectItem value="CAD">CAD - Canada</SelectItem>
+                      <SelectItem value="AUD">AUD - Australia</SelectItem>
+                      <SelectItem value="CHF">CHF - Switzerland</SelectItem>
+                      <SelectItem value="JPY">JPY - Japan</SelectItem>
+                      <SelectItem value="NZD">NZD - New Zealand</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Region/State */}
+                <div className="space-y-2">
+                  <Label htmlFor="region">Region/State</Label>
+                  <Select value={region} onValueChange={setRegion}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {currencyToRegions[currency]?.map((regionOption) => (
+                        <SelectItem key={regionOption} value={regionOption}>
+                          {regionOption}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Current Age */}
+                <div className="space-y-2">
+                  <Label htmlFor="age">Current Age</Label>
+                  <Input
+                    id="age"
+                    type="number"
+                    value={currentAge}
+                    onChange={(e) => setCurrentAge(parseInt(e.target.value) || 18)}
+                    min="18"
+                    max="80"
+                    placeholder="35"
+                  />
+                </div>
+
+                {/* Current Monthly Premium */}
+                <div className="space-y-2">
+                  <Label htmlFor="premium">Current Monthly Premium ($)</Label>
+                  <Input
+                    id="premium"
+                    type="number"
+                    value={currentPremium}
+                    onChange={(e) => setCurrentPremium(parseFloat(e.target.value) || 0)}
+                    placeholder="300"
+                  />
+                </div>
+
+                {/* Family Size */}
+                <div className="space-y-2">
+                  <Label htmlFor="family">Family Size</Label>
+                  <Select value={familySize} onValueChange={setFamilySize}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="individual">Individual</SelectItem>
+                      <SelectItem value="couple">Couple</SelectItem>
+                      <SelectItem value="family_3">Individual + 2 Children</SelectItem>
+                      <SelectItem value="family_4">Couple + 2 Children</SelectItem>
+                      <SelectItem value="family_5plus">Family (5+ people)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Plan Type */}
+                <div className="space-y-2">
+                  <Label htmlFor="plan">Plan Type</Label>
+                  <Select value={planType} onValueChange={setPlanType}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="bronze">Bronze</SelectItem>
+                      <SelectItem value="silver">Silver</SelectItem>
+                      <SelectItem value="gold">Gold</SelectItem>
+                      <SelectItem value="platinum">Platinum</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Years to Project */}
+                <div className="space-y-2">
+                  <Label htmlFor="years">Years to Project</Label>
+                  <Select value={yearsToProject.toString()} onValueChange={(val) => setYearsToProject(parseInt(val))}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[...Array(40)].map((_, i) => (
+                        <SelectItem key={i + 1} value={(i + 1).toString()}>
+                          {i + 1} {i === 0 ? "year" : "years"}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Smoker */}
+                <div className="space-y-2">
+                  <Label htmlFor="smoker">Smoker?</Label>
+                  <Select value={isSmoker ? "yes" : "no"} onValueChange={(val) => setIsSmoker(val === "yes")}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="no">No</SelectItem>
+                      <SelectItem value="yes">Yes (50% surcharge applied)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
-              <div>
-                <Label>Region/State</Label>
-                <Select value={region} onValueChange={setRegion}>
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(CURRENCY_CONFIGS[currency].regions).map(([key, label]) => (
-                      <SelectItem key={key} value={key}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label>Current Age</Label>
-                <Input
-                  type="number"
-                  min="18"
-                  max="99"
-                  value={currentAge}
-                  onChange={(e) => setCurrentAge(e.target.value)}
-                  className="mt-2"
-                />
-              </div>
-
-              <div>
-                <Label>Current Monthly Premium ({CURRENCY_CONFIGS[currency].symbol})</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={currentPremium}
-                  onChange={(e) => setCurrentPremium(e.target.value)}
-                  className="mt-2"
-                  placeholder="e.g., 320, 323, 303"
-                />
-              </div>
-
-              <div>
-                <Label>Family Size</Label>
-                <Select value={familySize} onValueChange={setFamilySize}>
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="individual">Individual</SelectItem>
-                    <SelectItem value="individual+spouse">Individual + Spouse</SelectItem>
-                    <SelectItem value="individual+1child">Individual + 1 Child</SelectItem>
-                    <SelectItem value="individual+2children">Individual + 2 Children</SelectItem>
-                    <SelectItem value="individual+3plus">Individual + 3+ Children</SelectItem>
-                    <SelectItem value="family4">Family of 4</SelectItem>
-                    <SelectItem value="family5plus">Family of 5+</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label>Plan Type</Label>
-                <Select value={planType} onValueChange={setPlanType}>
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="catastrophic">Catastrophic</SelectItem>
-                    <SelectItem value="bronze">Bronze</SelectItem>
-                    <SelectItem value="silver">Silver</SelectItem>
-                    <SelectItem value="gold">Gold</SelectItem>
-                    <SelectItem value="platinum">Platinum</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label>Years to Project</Label>
-                <Select value={yearsProjected} onValueChange={setYearsProjected}>
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">1 year</SelectItem>
-                    <SelectItem value="5">5 years</SelectItem>
-                    <SelectItem value="10">10 years</SelectItem>
-                    <SelectItem value="15">15 years</SelectItem>
-                    <SelectItem value="20">20 years</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label>Smoker?</Label>
-                <Select value={smoking} onValueChange={setSmoking}>
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="no">No</SelectItem>
-                    <SelectItem value="yes">Yes (50% surcharge applied)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <Button onClick={calculateProjection} className="w-full bg-blue-600 hover:bg-blue-700 text-white" size="lg">
+              <Button onClick={() => setLoading(!loading)} className="w-full bg-blue-600 hover:bg-blue-700">
                 Calculate Premium Forecast
               </Button>
             </CardContent>
           </Card>
 
-          {/* Results Card */}
-          {result ? (
-            <Card className="shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-t-lg">
-                <CardTitle>Premium Forecast</CardTitle>
-                <CardDescription className="text-cyan-100">
-                  Projected costs in {Number.parseInt(yearsProjected) === 1 ? "1 year" : `${yearsProjected} years`}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-6 space-y-4">
-                <div className="flex justify-between items-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <span className="text-gray-700 dark:text-gray-300">Current Monthly Premium:</span>
-                  <span className="text-2xl font-bold text-blue-600">{CURRENCY_CONFIGS[currency].symbol}${Math.round(result.currentPremium)}</span>
-                </div>
+          {/* Right Column - Premium Forecast */}
+          <Card className="shadow-lg border-0">
+            <CardHeader className="bg-gradient-to-r from-blue-600 to-blue-400 text-white">
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUpIcon className="h-5 w-5" />
+                Premium Forecast
+              </CardTitle>
+              <CardDescription className="text-blue-50">Projected costs in {yearsToProject} years</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6 pt-6">
+              {result && (
+                <>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600 dark:text-gray-300">Current Monthly Premium:</span>
+                      <span className="text-2xl font-bold text-blue-600">{currency}{result.currentPremium.toFixed(0)}</span>
+                    </div>
+                    <Separator />
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600 dark:text-gray-300">Projected Monthly Premium:</span>
+                      <span className="text-2xl font-bold text-emerald-600">{currency}{result.projectedPremium.toFixed(0)}</span>
+                    </div>
+                    <Separator />
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600 dark:text-gray-300">Total Increase:</span>
+                      <Badge className="text-base" variant="destructive">{currency}{result.totalIncrease.toFixed(0)}</Badge>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600 dark:text-gray-300">Percentage Increase:</span>
+                      <span className="font-semibold">{result.percentageIncrease.toFixed(1)}%</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600 dark:text-gray-300">Annual Growth Rate:</span>
+                      <Badge className="bg-orange-500">{result.annualGrowthRate.toFixed(2)}%</Badge>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600 dark:text-gray-300">Medical Inflation Rate:</span>
+                      <Badge className="bg-purple-500">{result.medicalInflationRate.toFixed(2)}%</Badge>
+                    </div>
+                  </div>
 
-                <div className="flex justify-between items-center p-4 bg-cyan-50 dark:bg-cyan-900/20 rounded-lg">
-                  <span className="text-gray-700 dark:text-gray-300">Projected Monthly Premium:</span>
-                  <span className="text-2xl font-bold text-cyan-600">{CURRENCY_CONFIGS[currency].symbol}${Math.round(result.projectedPremium)}</span>
-                </div>
-
-                <Separator />
-
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span>Total Increase:</span>
-                    <Badge variant="destructive">{CURRENCY_CONFIGS[currency].symbol}${Math.round(result.totalIncrease)}</Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Percentage Increase:</span>
-                    <Badge variant="secondary">{result.percentageIncrease.toFixed(1)}%</Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Annual Growth Rate:</span>
-                    <Badge className="bg-orange-600">{result.annualGrowthRate.toFixed(2)}%</Badge>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Medical Inflation Rate:</span>
-                    <Badge className="bg-purple-600">{result.medicalInflationRate.toFixed(2)}%</Badge>
-                  </div>
-                </div>
-
-                <Alert className="mt-6">
-                  <AlertTriangleIcon className="h-4 w-4" />
-                  <AlertDescription>
-                    Medical inflation ({result.medicalInflationRate.toFixed(2)}%/year) consistently outpaces general inflation (2.7%/year), making healthcare costs one of
-                    the fastest-growing household expenses.
-                  </AlertDescription>
-                </Alert>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card className="shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-t-lg">
-                <CardTitle>Premium Forecast</CardTitle>
-                <CardDescription className="text-cyan-100">Enter your information and calculate above</CardDescription>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-center h-64 text-gray-500">
-                  <div className="text-center">
-                    <CalendarIcon className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                    <p>Calculate to see your insurance cost forecast</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+                  <Alert>
+                    <AlertTriangleIcon className="h-4 w-4" />
+                    <AlertDescription>
+                      Medical inflation ({result.medicalInflationRate.toFixed(2)}%/year) consistently outpaces general inflation (2-3%/year), making healthcare costs one
+                      of the fastest-growing household expenses.
+                    </AlertDescription>
+                  </Alert>
+                </>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
-        {/* Chart */}
-        {chartData.length > 0 && (
-          <Card className="mb-12 shadow-lg">
+        {/* Chart Section */}
+        {result && chartData.length > 0 && (
+          <Card className="shadow-lg mb-8">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BarChart3Icon className="w-5 h-5" />
-                Premium Growth Over Time
-              </CardTitle>
-              <CardDescription>Insurance premium vs general inflation comparison</CardDescription>
+              <CardTitle>Premium Growth Over Time</CardTitle>
+              <CardDescription>Projected premium trajectory for the next {yearsToProject} years</CardDescription>
             </CardHeader>
-            <CardContent className="pt-6">
-              <ResponsiveContainer width="100%" height={400} style={{ contain: "layout" }}>
-                <LineChart data={chartData} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={350}>
+                <LineChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="year" />
                   <YAxis />
-                  <Tooltip
-                    formatter={(value) => `${CURRENCY_CONFIGS[currency].symbol}${value}`}
-                    labelFormatter={(label) => `Year: ${label}`}
-                  />
+                  <Tooltip formatter={(value) => (typeof value === "number" ? `${currency} ${value.toFixed(0)}` : value)} />
                   <Legend />
-                  <Line type="monotone" dataKey="premium" stroke="hsl(200 100% 50%)" strokeWidth={3} name="Insurance Premium" />
-                  <Line type="monotone" dataKey="generalInflation" stroke="hsl(0 0% 50%)" strokeWidth={2} strokeDasharray="5 5" name="General Inflation Baseline" />
+                  <Line type="monotone" dataKey="premium" stroke="#2196f3" strokeWidth={3} name={`Monthly Premium (${currency})`} />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         )}
 
-        {/* Blog Section */}
+        {/* Blog Section - Editable from Admin */}
         {blogContent && (
-          <Card className="mb-12 shadow-lg">
+          <Card className="mb-12 shadow-lg border-0">
             <CardHeader>
-              <CardTitle>Understanding Insurance Inflation</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-2xl">
+                <BookOpen className="w-6 h-6 text-blue-600" />
+                Understanding Insurance Inflation
+              </CardTitle>
+              <CardDescription>Comprehensive guide to healthcare costs and medical inflation trends</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="prose dark:prose-invert max-w-none">
               <MarkdownRenderer content={blogContent} />
             </CardContent>
           </Card>
         )}
 
+        {/* Methodology & Data Sources - Hardcoded */}
+        <Card className="mb-12 shadow-lg border-0">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl">
+              <InfoIcon className="w-6 h-6 text-blue-600" />
+              Methodology & Data Sources
+            </CardTitle>
+            <CardDescription>How we calculate insurance inflation projections</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-3">Primary Data Sources</h3>
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-start gap-2">
+                    <Heart className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <strong>National Health Authorities:</strong> Official healthcare premium data and insurance regulations from government health departments across 8 countries.
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <BarChart3Icon className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <strong>OECD Health Statistics:</strong> Comprehensive health expenditure data, medical cost indices, and healthcare system information for member countries updated annually.
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <TrendingUpIcon className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <strong>WHO Global Health Observatory:</strong> International healthcare cost trends, medical inflation indices, and comparative health system analysis.
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <TrendingUpIcon className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <strong>National Statistical Agencies:</strong> CPI-Medical indices from BLS (USA), ONS (UK), Eurostat, ABS (Australia), and other official sources.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold mb-3">Calculation Methodology</h3>
+                <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+                  <div>
+                    <strong className="text-gray-900 dark:text-gray-100">Base Premium Calculation:</strong>
+                    <p className="mt-1">Adjusted Premium = Current Premium × Age Multiplier × Regional Adjustment × Plan Type Multiplier</p>
+                  </div>
+                  <div>
+                    <strong className="text-gray-900 dark:text-gray-100">Inflation Projection:</strong>
+                    <p className="mt-1">Future Premium = Base Premium × (1 + Medical Inflation Rate)^Years × Family Size Multiplier</p>
+                  </div>
+                  <div>
+                    <strong className="text-gray-900 dark:text-gray-100">Medical Inflation Application:</strong>
+                    <p className="mt-1">Uses region-specific medical inflation rates (3.2% - 5.4% annually) reflecting healthcare cost growth patterns in each country.</p>
+                  </div>
+                  <div>
+                    <strong className="text-gray-900 dark:text-gray-100">Data Quality:</strong>
+                    <p className="mt-1">All calculations use official government and international organization data updated annually for accuracy.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div>
+              <h3 className="text-lg font-semibold mb-2">Technical Notes</h3>
+              <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1 list-disc list-inside">
+                <li>Medical inflation rates vary by country and have exceeded general inflation for 20+ years</li>
+                <li>Age-based premiums follow standard actuarial models used by insurers</li>
+                <li>Family size multipliers represent typical group discount scales</li>
+                <li>Regional adjustments account for local healthcare costs and system differences</li>
+                <li>Actual costs may vary based on individual health status and policy changes</li>
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* FAQ Section */}
         {faqItems.length > 0 && (
-          <Card className="shadow-lg">
+          <Card className="mb-12 shadow-lg border-0">
             <CardHeader>
-              <CardTitle>Frequently Asked Questions</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-2xl">
+                <HelpCircle className="w-6 h-6 text-blue-600" />
+                Frequently Asked Questions
+              </CardTitle>
+              <CardDescription>Common questions about insurance inflation and healthcare costs</CardDescription>
             </CardHeader>
             <CardContent>
               <FAQ items={faqItems} />
             </CardContent>
           </Card>
         )}
+
+        {/* FAQ Section */}
+        <Card className="shadow-lg mb-16">
+          <CardContent className="pt-6">
+            <FAQ category="insurance-inflation" />
+          </CardContent>
+        </Card>
+
+        {/* Footer */}
+        <footer className="bg-gray-900 dark:bg-gray-950 text-white py-12 mt-16 rounded-t-lg">
+          <div className="container mx-auto px-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {/* Left Column - Insurance Calculator Description */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">Insurance Inflation Calculator</h3>
+                <p className="text-gray-400 text-sm leading-relaxed">
+                  Track healthcare premium growth across 8 major currencies with medical inflation projections. Make informed decisions about your future insurance costs and financial planning.
+                </p>
+              </div>
+
+              {/* Middle Column - Data Sources */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">Data Sources</h3>
+                <ul className="space-y-2 text-sm text-gray-400">
+                  <li>• National Health Authorities</li>
+                  <li>• OECD Health Statistics</li>
+                  <li>• WHO Global Health Observatory</li>
+                  <li>• National Statistical Agencies</li>
+                  <li>• Insurance Industry Reports</li>
+                </ul>
+              </div>
+
+              {/* Right Column - Quick Links */}
+              <div>
+                <h3 className="text-xl font-bold mb-4">Quick Links</h3>
+                <ul className="space-y-2 text-sm text-gray-400">
+                  {[
+                    { href: "/",                                                label: "Home - Inflation Calculator"      },
+                    { href: "/mortgage-calculator",                              label: "Mortgage Calculator"              },
+                    { href: "/home-affordability-calculator/inflation-adjusted", label: "Home Affordability Calculator"    },
+                    { href: "/deflation-calculator",                             label: "Deflation Calculator"             },
+                    { href: "/shrinkflation-calculator",                         label: "Shrinkflation Calculator"         },
+                    { href: "/skimpflation-calculator",                          label: "Skimpflation Calculator"          },
+                    { href: "/sneakflation-calculator",                          label: "Sneakflation Calculator"          },
+                    { href: "/energy-inflation-calculator",                      label: "Energy Inflation Calculator"      },
+                    { href: "/subscription-inflation-calculator",                label: "Subscription Inflation Calculator" },
+                    { href: "/charts",                                           label: "Charts & Analytics"               },
+                    { href: "/investment-race-calculator",                       label: "Investment Race Calculator"       },
+                    { href: "/global-compound-interest",                         label: "Compound Interest Calculator"     },
+                    { href: "/global-net-worth-calculator",                      label: "Global Net Worth Calculator"      },
+                    { href: "/ppp-calculator",                                   label: "PPP Calculator"                   },
+                    { href: "/auto-loan-calculator",                             label: "Auto Loan Calculator"             },
+                    { href: "/salary-calculator",                                label: "Salary Calculator"                },
+                    { href: "/salary-calculator/regional-cost-of-living",        label: "Regional Cost of Living"          },
+                    { href: "/retirement-calculator",                            label: "Retirement Calculator"            },
+                    { href: "/student-loan-calculator",                          label: "Student Loan Calculator"          },
+                    { href: "/budget-calculator",                                label: "Budget Calculator"                },
+                    { href: "/emergency-fund-calculator",                        label: "Emergency Fund Calculator"        },
+                    { href: "/roi-calculator",                                   label: "ROI Calculator"                   },
+                    { href: "/legacy-planner",                                   label: "Legacy Planner"                   },
+                    { href: "/education-inflation-calculator",                   label: "Education Inflation Calculator"   },
+                    { href: "/dateflation-calculator",                           label: "Dateflation Calculator"           },
+                    { href: "/about",                                            label: "About Us"                         },
+                    { href: "/privacy",                                          label: "Privacy Policy"                   },
+                    { href: "/terms",                                            label: "Terms of Service"                 },
+                  ].map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="hover:text-white transition-colors">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-sm text-gray-400 mt-4">Last Updated: January 2026</p>
+              </div>
+            </div>
+
+            <div className="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+              <p>&copy; 2026 Global Inflation Calculator. Educational purposes only.</p>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   )

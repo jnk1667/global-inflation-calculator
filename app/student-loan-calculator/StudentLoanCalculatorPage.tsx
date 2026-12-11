@@ -15,6 +15,7 @@ import { loadCurrencyMeasuresWithFallback } from "@/lib/data-loader"
 import { calculateConsensusInflation } from "@/lib/inflation-measures"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
+import { getCachedContent } from "@/lib/cached-content"
 
 interface SalaryData {
   [key: string]: {
@@ -45,7 +46,7 @@ interface BlogContent {
 
 export default function StudentLoanCalculatorPage() {
   const [loanAmount, setLoanAmount] = useState("30000")
-  const [interestRate, setInterestRate] = useState("5.5")
+  const [interestRate, setInterestRate] = useState("6.39")
   const [loanTerm, setLoanTerm] = useState("10")
   const [monthlyPayment, setMonthlyPayment] = useState<number | null>(null)
   const [totalInterest, setTotalInterest] = useState<number | null>(null)
@@ -62,29 +63,33 @@ export default function StudentLoanCalculatorPage() {
   const [blogContent, setBlogContent] = useState<BlogContent | null>(null)
   const [loadingBlog, setLoadingBlog] = useState(true)
 
-  // Load data on mount
+  // Load data on mount - blog content cached for 24 hours
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [salariesRes, earningsRes, inflationRes, blogRes] = await Promise.all([
+        // Fetch static JSON data (these are just files, not API calls to Supabase)
+        const [salariesRes, earningsRes, inflationRes] = await Promise.all([
           fetch("/data/student-loans/salaries-by-occupation.json"),
           fetch("/data/student-loans/earnings-by-major.json"),
           fetch("/data/usd-inflation.json"),
-          fetch("/api/student-loan-blog"),
         ])
 
         const salaries = await salariesRes.json()
         const earnings = await earningsRes.json()
         const inflation = await inflationRes.json()
-        const blog = await blogRes.json()
 
         setSalaryData(salaries)
         setEarningsData(earnings)
         setInflationData(inflation.data)
 
-        if (blog.success && blog.data) {
-          setBlogContent(blog.data)
-        }
+        // Blog content cached for 24 hours to reduce edge requests
+        const blog = await getCachedContent("student_loan_blog", async () => {
+          const blogRes = await fetch("/api/student-loan-blog")
+          const blogData = await blogRes.json()
+          if (blogData.success && blogData.data) return blogData.data
+          return null
+        })
+        if (blog) setBlogContent(blog)
       } catch (error) {
         console.error("Error loading student loan data:", error)
       } finally {
@@ -167,7 +172,7 @@ export default function StudentLoanCalculatorPage() {
   const calculateInflationAdjusted = (currentValue: number, yearsAgo: number) => {
     if (!inflationData) return null
 
-    const currentYear = 2024 // BLS data is from 2024
+    const currentYear = 2026 // BLS data is from 2026
     const pastYear = currentYear - yearsAgo
     const currentInflation = inflationData[currentYear.toString()]
     const pastInflation = inflationData[pastYear.toString()]
@@ -182,7 +187,7 @@ export default function StudentLoanCalculatorPage() {
   const calculateRealWageGrowth = (currentValue: number, yearsAgo: number) => {
     if (!inflationData) return null
 
-    const currentYear = 2024
+    const currentYear = 2026
     const pastYear = currentYear - yearsAgo
     const currentInflation = inflationData[currentYear.toString()]
     const pastInflation = inflationData[pastYear.toString()]
@@ -202,25 +207,25 @@ export default function StudentLoanCalculatorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-900 dark:to-gray-800 pt-32 pb-16" style={{ contain: "layout style" }}>
-      <div className="container mx-auto px-4 max-w-6xl">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-900 dark:to-gray-800 pt-24 sm:pt-32 pb-12 sm:pb-16" style={{ contain: "layout style" }}>
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-0 max-w-6xl">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">Student Loan Calculator</h1>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">Student Loan Calculator</h1>
+          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto px-4">
             Calculate your monthly payments, total interest costs, and compare repayment options with real salary data
           </p>
         </div>
 
-        <Tabs defaultValue="calculator" className="space-y-8">
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-3">
-            <TabsTrigger value="calculator">Calculator</TabsTrigger>
-            <TabsTrigger value="salaries">Salaries</TabsTrigger>
-            <TabsTrigger value="majors">By Major</TabsTrigger>
+        <Tabs defaultValue="calculator" className="space-y-6 sm:space-y-8">
+          <TabsList className="grid w-full max-w-md mx-auto grid-cols-3 h-auto">
+            <TabsTrigger value="calculator" className="text-xs sm:text-sm py-2">Calculator</TabsTrigger>
+            <TabsTrigger value="salaries" className="text-xs sm:text-sm py-2">Salaries</TabsTrigger>
+            <TabsTrigger value="majors" className="text-xs sm:text-sm py-2">By Major</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="calculator" className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
+          <TabsContent value="calculator" className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {/* Input Card */}
               <Card className="shadow-lg">
                 <CardHeader>
@@ -413,7 +418,7 @@ export default function StudentLoanCalculatorPage() {
             )}
 
             {/* Info Cards */}
-            <div className="grid md:grid-cols-3 gap-6 mt-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mt-6 sm:mt-8">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg">Federal Loans</CardTitle>
@@ -724,81 +729,43 @@ export default function StudentLoanCalculatorPage() {
               <div>
                 <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
                 <ul className="text-gray-300 space-y-2">
-                  <li>
-                    <Link href="/" className="hover:text-blue-400 transition-colors">
-                      Home
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/deflation-calculator" className="hover:text-blue-400 transition-colors">
-                      Deflation Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/charts" className="hover:text-blue-400 transition-colors">
-                      Charts & Analytics
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/ppp-calculator" className="hover:text-blue-400 transition-colors">
-                      PPP Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/salary-calculator" className="hover:text-blue-400 transition-colors">
-                      Salary Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/retirement-calculator" className="hover:text-blue-400 transition-colors">
-                      Retirement Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/student-loan-calculator" className="hover:text-blue-400 transition-colors">
-                      Student Loan Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/mortgage-calculator" className="hover:text-blue-400 transition-colors">
-                      Mortgage Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/budget-calculator" className="hover:text-blue-400 transition-colors">
-                      Budget Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/emergency-fund-calculator" className="hover:text-blue-400 transition-colors">
-                      Emergency Fund Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/roi-calculator" className="hover:text-blue-400 transition-colors">
-                      ROI Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/legacy-planner" className="hover:text-blue-400 transition-colors">
-                      Legacy Planner
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/about" className="hover:text-blue-400 transition-colors">
-                      About Us
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/privacy" className="hover:text-blue-400 transition-colors">
-                      Privacy Policy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/terms" className="hover:text-blue-400 transition-colors">
-                      Terms of Service
-                    </Link>
-                  </li>
+                  {[
+                    { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                    { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                    { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                    { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                    { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                    { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                    { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                    { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                    { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                    { href: "/charts",                                             label: "Charts & Analytics"                },
+                    { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                    { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                    { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                    { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                    { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                    { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                    { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                    { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                    { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                    { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                    { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                    { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                    { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                    { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                    { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                    { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                    { href: "/about",                                              label: "About Us"                          },
+                    { href: "/privacy",                                            label: "Privacy Policy"                    },
+                    { href: "/terms",                                              label: "Terms of Service"                  },
+                  ].map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="hover:text-blue-400 transition-colors">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>

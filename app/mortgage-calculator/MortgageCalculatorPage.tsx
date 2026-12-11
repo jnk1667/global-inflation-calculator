@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
+import BISPropertyPriceChart from "@/components/bis-property-price-chart"
 import { Switch } from "@/components/ui/switch"
 import {
   HomeIcon,
@@ -46,7 +47,7 @@ interface ComparisonResult {
 }
 
 export default function MortgageCalculatorPage() {
-  const [currentYear, setCurrentYear] = useState("2024")
+  const [currentYear, setCurrentYear] = useState("2026")
   const [compareYear, setCompareYear] = useState("2006")
   const [result, setResult] = useState<ComparisonResult | null>(null)
   const [loading, setLoading] = useState(false)
@@ -75,9 +76,9 @@ The mid-2000s saw an unprecedented mortgage bubble, with price-to-income ratios 
 
 ### 2012: Post-Crash Recovery
 Following the housing crash, mortgage affordability improved significantly. By 2012, ratios had fallen back to more sustainable levels around 4.8x, creating opportunities for buyers who had been priced out during the bubble.
+### 2020-2026: The New Mortgage Crisis
 
-### 2020-2024: The New Mortgage Crisis
-The COVID-19 pandemic triggered another mortgage boom, driven by low interest rates, remote work, and limited supply. By 2022, price-to-income ratios had surged to 5.75x, exceeding even the 2006 bubble peak in many markets.
+The COVID-19 pandemic triggered another mortgage boom, driven by low interest rates, remote work, and limited supply. By 2022, price-to-income ratios had surged to 5.75x, exceeding even the 2006 bubble peak. By 2026, ratios continue to remain elevated, making housing among the least affordable in modern history.
 
 ## Why This Matters
 
@@ -249,16 +250,16 @@ This calculator uses official data from:
       : "1987"
 
   const data2006 = historicalData["2006"]
-  const data2024 = historicalData["2024"]
+  const data2025 = historicalData["2025"]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-32 pb-16" style={{ contain: "layout style" }}>
-      <div className="container mx-auto px-4 max-w-6xl">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-24 sm:pt-32 pb-12 sm:pb-16" style={{ contain: "layout style" }}>
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-0 max-w-6xl">
         {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex flex-col items-center gap-4">
-            <HomeIcon className="h-12 w-12 text-blue-600 dark:text-blue-400" />
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">Mortgage Calculator</h1>
+        <div className="text-center mb-8 sm:mb-12">
+          <div className="flex flex-col items-center gap-3 sm:gap-4">
+            <HomeIcon className="h-10 w-10 sm:h-12 sm:w-12 text-blue-600 dark:text-blue-400" />
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">Mortgage Calculator</h1>
           </div>
         </div>
 
@@ -272,15 +273,15 @@ This calculator uses official data from:
         </nav>
 
         {/* Inflation adjustment toggle */}
-        <div className="flex items-center justify-center gap-3 mb-8 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-md">
-          <Label htmlFor="inflation-toggle" className="text-base font-semibold cursor-pointer">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-6 sm:mb-8 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+          <Label htmlFor="inflation-toggle" className="text-sm sm:text-base font-semibold cursor-pointer text-center">
             Show Nominal Values
           </Label>
           <Switch id="inflation-toggle" checked={inflationAdjusted} onCheckedChange={setInflationAdjusted} />
-          <Label htmlFor="inflation-toggle" className="text-base font-semibold cursor-pointer">
+          <Label htmlFor="inflation-toggle" className="text-sm sm:text-base font-semibold cursor-pointer text-center">
             Show Inflation-Adjusted Values
           </Label>
-          <InfoIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+          <InfoIcon className="h-4 w-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
         </div>
 
         {/* Explanation alert for inflation adjustment - uses opacity to prevent CLS */}
@@ -296,7 +297,7 @@ This calculator uses official data from:
         </div>
 
         {/* Main Calculator */}
-        <div className="grid md:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
           {/* Input Card */}
           <Card className="shadow-xl border-0">
             <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
@@ -348,7 +349,7 @@ This calculator uses official data from:
               <Alert className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
                 <InfoIcon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <AlertDescription className="text-blue-900 dark:text-blue-100">
-                  <strong>Key Periods:</strong> Compare 2024 to 2006 (bubble peak), 2012 (post-crash), or 1987
+                  <strong>Key Periods:</strong> Compare 2026 to 2006 (bubble peak), 2012 (post-crash), or 1987
                   (affordable era)
                 </AlertDescription>
               </Alert>
@@ -397,22 +398,26 @@ This calculator uses official data from:
               </div>
 
               <div className="p-4 bg-white dark:bg-gray-800 rounded-lg">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Current (2024)</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Current (2026)</p>
                 <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                  {data2024 ? data2024.priceToIncomeRatio.toFixed(2) : "6.80"}x
+                  {historicalData["2026"] ? historicalData["2026"].priceToIncomeRatio.toFixed(2) : "6.69"}x
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Worst affordability on record</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Near-record unaffordability</p>
               </div>
 
               <Alert className="bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800">
                 <AlertTriangleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                 <AlertDescription className="text-amber-900 dark:text-amber-100 text-sm">
-                  Mortgage is currently at the worst affordability level in recorded history, exceeding even the 2006
-                  bubble
+                  Mortgage affordability remains near historic lows in 2026, with price-to-income ratios still significantly exceeding the 2006 bubble peak
                 </AlertDescription>
               </Alert>
             </CardContent>
           </Card>
+        </div>
+
+        {/* BIS International Property Price Index Chart */}
+        <div className="mb-6 sm:mb-8">
+          <BISPropertyPriceChart />
         </div>
 
         {/* Mortgage Calculator Data Sources Info Card */}
@@ -429,6 +434,9 @@ This calculator uses official data from:
                 <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
                   <p className="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2">Data Sources:</p>
                   <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                    <li>
+                      • <span className="font-medium">BIS (Bank for International Settlements)</span> - Residential Property Price Statistics — 8 countries, quarterly, 2000–present
+                    </li>
                     <li>
                       • <span className="font-medium">Case-Shiller U.S. National Home Price Index</span> - The most
                       widely-followed measure of U.S. home prices
@@ -795,81 +803,43 @@ This calculator uses official data from:
               <div>
                 <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
                 <ul className="text-gray-300 space-y-2">
-                  <li>
-                    <Link href="/" className="hover:text-blue-400 transition-colors">
-                      Home
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/deflation-calculator" className="hover:text-blue-400 transition-colors">
-                      Deflation Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/charts" className="hover:text-blue-400 transition-colors">
-                      Charts & Analytics
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/ppp-calculator" className="hover:text-blue-400 transition-colors">
-                      PPP Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/salary-calculator" className="hover:text-blue-400 transition-colors">
-                      Salary Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/retirement-calculator" className="hover:text-blue-400 transition-colors">
-                      Retirement Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/student-loan-calculator" className="hover:text-blue-400 transition-colors">
-                      Student Loan Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/mortgage-calculator" className="hover:text-blue-400 transition-colors">
-                      Mortgage Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/budget-calculator" className="hover:text-blue-400 transition-colors">
-                      Budget Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/emergency-fund-calculator" className="hover:text-blue-400 transition-colors">
-                      Emergency Fund Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/roi-calculator" className="hover:text-blue-400 transition-colors">
-                      ROI Calculator
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/legacy-planner" className="hover:text-blue-400 transition-colors">
-                      Legacy Planner
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/about" className="hover:text-blue-400 transition-colors">
-                      About Us
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/privacy-policy" className="hover:text-blue-400 transition-colors">
-                      Privacy Policy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/terms-of-service" className="hover:text-blue-400 transition-colors">
-                      Terms of Service
-                    </Link>
-                  </li>
+                  {[
+                    { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                    { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                    { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                    { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                    { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                    { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                    { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                    { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                    { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                    { href: "/charts",                                             label: "Charts & Analytics"                },
+                    { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                    { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                    { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                    { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                    { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                    { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                    { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                    { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                    { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                    { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                    { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                    { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                    { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                    { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                    { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                    { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                    { href: "/about",                                              label: "About Us"                          },
+                    { href: "/privacy",                                            label: "Privacy Policy"                    },
+                    { href: "/terms",                                              label: "Terms of Service"                  },
+                  ].map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="hover:text-blue-400 transition-colors">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>
