@@ -1444,6 +1444,12 @@ export default function ClientPage() {
                               </div>
                             )}
 
+                            {dataThroughLine(selectedCurrency) ? (
+                              <p className="mb-6 rounded-lg border border-white/25 bg-white/10 px-4 py-3 text-xs leading-relaxed text-white/90 dark:border-white/15 dark:bg-black/25 dark:text-gray-200">
+                                {dataThroughLine(selectedCurrency)}
+                              </p>
+                            ) : null}
+
                             {/* Action Buttons */}
                             <div className="flex flex-col sm:flex-flex-row gap-3 justify-center">
                               <Button
