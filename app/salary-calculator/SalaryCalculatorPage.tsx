@@ -24,6 +24,8 @@ import {
 import Link from "next/link"
 import { trackEvent } from "@/lib/analytics"
 import { currencyFreshness, dataThroughLine } from "@/lib/data-coverage"
+import { regionalSalaryEquivalent } from "@/lib/calc/regional"
+import { adjustSalary, formatSalaryCurrency, formatSignedPercent } from "@/lib/calc/salary"
 import AdBanner from "@/components/ad-banner"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
@@ -961,32 +963,7 @@ In today's economic landscape, understanding how inflation affects your salary i
   const calculateRegionalDifference = (fromCity: CityData, toCity: CityData, baseSalary = 100000) => {
     if (!fromCity || !toCity) return null
 
-    // If currencies differ, convert baseSalary to USD, then to target currency
-    let adjustedBaseSalary = baseSalary
-    if (fromCity.currency !== toCity.currency) {
-      // Convert from source currency to USD
-      const inUSD = baseSalary * exchangeRates[fromCity.currency]
-      // Convert from USD to target currency
-      adjustedBaseSalary = inUSD / exchangeRates[toCity.currency]
-    }
-
-    const costDifference = toCity.overall / fromCity.overall
-    const adjustedSalary = adjustedBaseSalary * costDifference
-
-    const housingDiff = ((toCity.housingPercent - fromCity.housingPercent) / fromCity.housingPercent) * 100
-    const utilitiesDiff = ((toCity.utilities - fromCity.utilities) / fromCity.utilities) * 100
-    const transportDiff =
-      fromCity.transport && toCity.transport ? ((toCity.transport - fromCity.transport) / fromCity.transport) * 100 : 0
-    const overallDiff = ((toCity.overall - fromCity.overall) / fromCity.overall) * 100
-
-    return {
-      adjustedSalary,
-      housingDiff,
-      utilitiesDiff,
-      transportDiff,
-      overallDiff,
-      costDifference,
-    }
+    return regionalSalaryEquivalent(fromCity, toCity, baseSalary, exchangeRates)
   }
 
   const calculateSalaryAdjustment = async () => {
@@ -1079,30 +1056,14 @@ In today's economic landscape, understanding how inflation affects your salary i
         throw new Error(`No inflation data available for ${currency} between ${fromYearValue} and ${toYearValue}.`)
       }
 
-      // Calculate inflation rate using CPI values
-      const inflationRate = (endCPI - startCPI) / startCPI
-      const adjustedSalary = salaryValue * (1 + inflationRate)
-      const purchasingPowerLoss = ((adjustedSalary - salaryValue) / salaryValue) * 100
-      const yearsDifference = toYearValue - fromYearValue
-
-      // Calculate Compound Annual Growth Rate (CAGR) for required salary growth
-      const compoundAnnualInflationRate = Math.pow(endCPI / startCPI, 1 / yearsDifference) - 1
-      const requiredAnnualGrowthRate = compoundAnnualInflationRate * 100
-      const salaryIncreaseNeeded = adjustedSalary - salaryValue
-
-      const calculationResult: SalaryResult = {
-        originalSalary: salaryValue,
-        adjustedSalary,
-        inflationRate,
-        purchasingPowerLoss,
-        yearsDifference,
-        currency,
+      const calculationResult: SalaryResult = adjustSalary({
+        salary: salaryValue,
+        startIndex: startCPI,
+        endIndex: endCPI,
         fromYear: fromYearValue,
         toYear: toYearValue,
-        requiredAnnualGrowthRate,
-        compoundAnnualInflationRate,
-        salaryIncreaseNeeded,
-      }
+        currency,
+      })
 
       setResult(calculationResult)
       trackEvent("salary_calculation", {
@@ -1117,18 +1078,9 @@ In today's economic landscape, understanding how inflation affects your salary i
     }
   }
 
-  const formatCurrency = (amount: number, currencyCode: string) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currencyCode,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount)
-  }
+  const formatCurrency = (amount: number, currencyCode: string) => formatSalaryCurrency(amount, currencyCode)
 
-  const formatPercentage = (value: number) => {
-    return `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`
-  }
+  const formatPercentage = (value: number) => formatSignedPercent(value)
 
   const adjustedSalary = result ? result.adjustedSalary : 0
   const hasCalculatedResult = hasCalculated(result)

@@ -23,6 +23,14 @@ import {
   getDataQualityScore,
 } from "@/lib/inflation-measures"
 import { coverageEnd, coverageStart, currencyFreshness, dataLastUpdatedDateLabel, dataThroughLine } from "@/lib/data-coverage"
+import {
+  buildInflationChart,
+  computeInflationAdjustment,
+  formatCurrencyAmount,
+  getEarliestAvailableYearFromData,
+  getLatestAvailableYearFromData,
+  simulateInflationMeasures,
+} from "@/lib/calc/inflation"
 
 // Lazy load heavy components for better performance
 const SimpleLineChart = lazy(() => import("@/components/simple-line-chart"))
@@ -386,42 +394,6 @@ It is not random. It is not natural. It is the predictable, measurable, data-con
 Understanding it, measuring it, and planning around it — that is what every tool on this platform is built for. The data goes back over a century. The patterns are clear. The question is whether you use them.
 `
 
-const getLatestAvailableYearFromData = (data: Record<string, number>, requestedYear: number): number => {
-  if (data[requestedYear.toString()]) {
-    return requestedYear
-  }
-  // Find the highest year available in the data
-  const years = Object.keys(data)
-    .map((y) => Number.parseInt(y, 10))
-    .filter((y) => !isNaN(y))
-  if (years.length > 0) {
-    const maxAvailable = Math.max(...years)
-    return Math.min(maxAvailable, requestedYear) // Don't go beyond requested year
-  }
-  return requestedYear
-}
-
-const getEarliestAvailableYearFromData = (data: Record<string, number>, requestedYear: number): number => {
-  if (data[requestedYear.toString()]) {
-    return requestedYear
-  }
-  // Find the lowest year available in the data that's >= requestedYear
-  const years = Object.keys(data)
-    .map((y) => Number.parseInt(y, 10))
-    .filter((y) => !isNaN(y) && y >= requestedYear)
-  if (years.length > 0) {
-    return Math.min(...years)
-  }
-  // If no years >= requestedYear, just return the lowest available
-  const allYears = Object.keys(data)
-    .map((y) => Number.parseInt(y, 10))
-    .filter((y) => !isNaN(y))
-  if (allYears.length > 0) {
-    return Math.min(...allYears)
-  }
-  return requestedYear
-}
-
 export default function ClientPage() {
   const [amount, setAmount] = useState("100")
   const [fromYear, setFromYear] = useState(2020)
@@ -779,35 +751,26 @@ export default function ClientPage() {
       return { adjustedAmount: 0, totalInflation: 0, annualRate: 0, chartData: [], actualToYear, actualFromYear }
     }
 
-    const adjustedAmount = (amountValue * currentInflation) / fromInflation
-    const totalInflation = ((adjustedAmount - amountValue) / amountValue) * 100
-    const years = actualToYear - actualFromYear
-    const annualRate = years > 0 ? Math.pow(adjustedAmount / amountValue, 1 / years) - 1 : 0
-
-    // Generate chart data
-    const chartData = []
-    const stepSize = Math.max(1, Math.floor((actualToYear - actualFromYear) / 20))
-
-    for (let year = actualFromYear; year <= actualToYear; year += stepSize) {
-      const yearInflation = currentCurrencyData.data[year.toString()]
-      if (yearInflation && yearInflation > 0 && fromInflation > 0) {
-        const yearValue = (amountValue * yearInflation) / fromInflation
-        if (isFinite(yearValue) && yearValue > 0) {
-          chartData.push({ year, value: yearValue })
-        }
-      }
-    }
-
-    if (chartData.length === 0 || chartData[chartData.length - 1].year !== actualToYear) {
-      if (isFinite(adjustedAmount) && adjustedAmount > 0) {
-        chartData.push({ year: actualToYear, value: adjustedAmount })
-      }
-    }
+    const adjustment = computeInflationAdjustment(
+      amountValue,
+      fromInflation,
+      currentInflation,
+      actualFromYear,
+      actualToYear,
+    )
+    const chartData = buildInflationChart(
+      currentCurrencyData.data,
+      amountValue,
+      fromInflation,
+      actualFromYear,
+      actualToYear,
+      (amountValue * currentInflation) / fromInflation,
+    )
 
     return {
-      adjustedAmount: isFinite(adjustedAmount) && !isNaN(adjustedAmount) ? adjustedAmount : 0,
-      totalInflation: isFinite(totalInflation) && !isNaN(totalInflation) ? totalInflation : 0,
-      annualRate: isFinite(annualRate) && !isNaN(annualRate) ? annualRate * 100 : 0,
+      adjustedAmount: adjustment.adjustedAmount,
+      totalInflation: adjustment.totalInflation,
+      annualRate: adjustment.annualRate,
       chartData,
       actualToYear,
       actualFromYear,
@@ -875,75 +838,16 @@ export default function ClientPage() {
       return { measures: [], consensus: null, actualToYear, actualFromYear }
     }
 
-    // For now, we'll simulate different measures with slight variations
-    // In production, you'd load actual data for each measure
     const baseAdjustedAmount = (amountValue * currentInflation) / fromInflation
     const baseTotalInflation = ((baseAdjustedAmount - amountValue) / amountValue) * 100
+    const simulated = simulateInflationMeasures(baseAdjustedAmount, baseTotalInflation)
 
-    const measures = [
-      {
-        name: "Consumer Price Index (CPI)",
-        description: "Standard measure of inflation for consumer goods and services",
-        adjustedAmount: baseAdjustedAmount,
-        totalInflation: baseTotalInflation,
-        weight: 0.25,
-        confidence: "High",
-      },
-      {
-        name: "Core CPI",
-        description: "CPI excluding volatile food and energy prices",
-        adjustedAmount: baseAdjustedAmount * 0.98, // Slightly lower, more stable
-        totalInflation: baseTotalInflation * 0.98,
-        weight: 0.2,
-        confidence: "High",
-      },
-      {
-        name: "Chained CPI",
-        description: "Accounts for consumer substitution behavior",
-        adjustedAmount: baseAdjustedAmount * 0.96, // Typically lower than regular CPI
-        totalInflation: baseTotalInflation * 0.96,
-        weight: 0.15,
-        confidence: "High",
-      },
-      {
-        name: "Personal Consumption Expenditures (PCE)",
-        description: "Federal Reserve's preferred inflation measure",
-        adjustedAmount: baseAdjustedAmount * 0.97,
-        totalInflation: baseTotalInflation * 0.97,
-        weight: 0.15,
-        confidence: "High",
-      },
-      {
-        name: "Producer Price Index (PPI)",
-        description: "Measures wholesale price changes",
-        adjustedAmount: baseAdjustedAmount * 1.02, // Often higher volatility
-        totalInflation: baseTotalInflation * 1.02,
-        weight: 0.1,
-        confidence: "Medium",
-      },
-      {
-        name: "GDP Deflator",
-        description: "Measures price changes across the entire economy, including government and investment",
-        adjustedAmount: baseAdjustedAmount * 0.99, // Typically close to CPI but slightly different
-        totalInflation: baseTotalInflation * 0.99,
-        weight: 0.15, // Adjust other weights accordingly
-        confidence: "High",
-      },
-    ]
-
-    // Calculate weighted consensus
-    const consensusAdjustedAmount = measures.reduce((sum, measure) => sum + measure.adjustedAmount * measure.weight, 0)
-    const consensusTotalInflation = measures.reduce((sum, measure) => sum + measure.totalInflation * measure.weight, 0)
-
-    const consensus = {
-      name: "Consensus Inflation Rate",
-      description: "Weighted average of all available inflation measures (simulated data)",
-      adjustedAmount: consensusAdjustedAmount,
-      totalInflation: consensusTotalInflation,
-      confidence: "Very High",
+    return {
+      measures: simulated.measures,
+      consensus: simulated.consensus,
+      actualToYear,
+      actualFromYear,
     }
-
-    return { measures, consensus, actualToYear, actualFromYear }
   }
 
   const {
@@ -959,19 +863,7 @@ export default function ClientPage() {
 
   // Get proper currency symbol with spacing
   const getCurrencyDisplay = (value: number) => {
-    // Ensure value is a valid number
-    if (typeof value !== "number" || !isFinite(value) || isNaN(value)) {
-      value = 0
-    }
-
-    const symbol = currentCurrencyData?.symbol || "$"
-    const formattedValue = value.toFixed(2)
-
-    // Multi-character symbols that need spacing: C$, A$, NZ$, Fr
-    if (symbol.length > 1 || symbol === "Fr") {
-      return `${symbol} ${formattedValue}`
-    }
-    return `${symbol}${formattedValue}`
+    return formatCurrencyAmount(currentCurrencyData?.symbol || "$", value)
   }
 
   // Function to render SEO content

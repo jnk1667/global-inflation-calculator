@@ -7,10 +7,12 @@
     "dev": "next dev",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test lib/calc/inflation.test.ts lib/mcp/auth.test.ts lib/mcp/rate-limit.test.ts lib/mcp/answers.test.ts",
     "data:update": "node scripts/update-cpi-data.mjs",
     "start": "next start"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.0.0",
     "@radix-ui/react-accordion": "1.2.12",
     "@radix-ui/react-alert-dialog": "1.1.15",
     "@radix-ui/react-aspect-ratio": "1.1.8",
@@ -49,6 +51,7 @@
     "html2canvas": "1.4.1",
     "input-otp": "1.4.2",
     "lucide-react": "0.454.0",
+    "mcp-handler": "2.4.0",
     "next": "15.5.29",
     "next-themes": "0.4.6",
     "node-fetch": "3.3.2",
@@ -63,7 +66,8 @@
     "tailwind-merge": "2.6.1",
     "tailwindcss": "3.4.19",
     "tailwindcss-animate": "1.0.7",
-    "vaul": "1.1.2"
+    "vaul": "1.1.2",
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
@@ -73,6 +77,7 @@
     "eslint-config-next": "15.5.29",
     "iconv-lite": "0.7.2",
     "postcss": "8.5.34",
+    "tsx": "4.20.6",
     "typescript": "5.9.3"
   },
   "pnpm": {

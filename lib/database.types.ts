@@ -41,7 +41,7 @@ export type Database = {
         created_at: string
         updated_at: string
       }>
-      usage_stats: Table<{
+      usage_statistics: Table<{
         id: string
         total_calculations: number
         monthly_calculations: number

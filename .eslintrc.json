@@ -14,6 +14,22 @@
       "rules": {
         "@typescript-eslint/no-require-imports": "off"
       }
+    },
+    {
+      "files": ["lib/mcp/**/*.ts", "app/mcp/**/*.ts", "app/.well-known/mcp.json/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@supabase/*", "@supabase/**", "@/lib/supabase", "@/lib/supabase/**", "**/lib/supabase", "**/lib/supabase/**"],
+                "message": "MCP code cannot import Supabase."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

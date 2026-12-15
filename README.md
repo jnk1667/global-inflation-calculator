@@ -56,6 +56,32 @@ pnpm data:update
 
 The command uses keyless public files only (FRED `fredgraph.csv` and the BLS API v1 for US CPI-U, Eurostat `prc_hicp_minr`, the ONS time-series CSV, Statistics Canada vector `v41690973`, the ABS Data API, the Swiss FSO LIK workbook, the Statistics Bureau of Japan Statistics Dashboard, and the Stats NZ CPI CSV). No FRED or statistics-office API key is required. Completed years are annual averages of the published index. The current year stores the latest published index, not a forecast; `last-updated.json` records that period and the source. Nothing in this repo runs the command on a schedule. A later change can run it from a GitHub Action after the monthly CPI releases (the US release after the December 2026 refresh is 13 January 2027) and open a pull request with the updated JSON.
 
+## Public MCP server
+
+`https://www.globalinflationcalculator.com/mcp` is a stateless Streamable HTTP MCP endpoint (`mcp-handler` 2.4.0, Node.js runtime). It adjusts the eight CPI series in `public/data` (`USD`, `GBP`, `EUR`, `CAD`, `AUD`, `CHF`, `JPY`, `NZD`) by importing those JSON files. It does not fetch them over HTTP and it does not import Supabase. ESLint `no-restricted-imports` enforces that on `lib/mcp`, `app/mcp`, and the discovery route.
+
+Anonymous callers are allowed. `MCP_API_KEYS` is an optional comma-separated list of SHA-256 hex hashes. A matching `Authorization: Bearer` key gets a higher in-memory per-instance limit (300 requests / 10 minutes, versus 30 / 10 minutes per IP). A missing or unknown key stays anonymous. A malformed header is a JSON-RPC error. Request bodies larger than 32 KB are rejected. The in-memory limiter is defense in depth; the production limit for `/mcp` is a Vercel firewall rule configured outside this repo.
+
+Tools: `list_currencies`, `data_freshness`, `calculate_inflation`, `salary_adjustment`, `compare_currencies`. Each returns one computed answer, a data-through note, and a link to the canonical site. None of them return the raw CPI series. `compare_currencies` accepts at most eight currencies.
+
+A browser `GET` with `Accept: text/html` and no MCP session returns a short HTML explanation. MCP clients keep using `POST`. Discovery is `https://www.globalinflationcalculator.com/.well-known/mcp.json`. The blue navigation dot's info menu links to `/mcp`.
+
+Generate a key (print it once; store only the hash):
+
+```bash
+node scripts/generate-mcp-key.mjs
+```
+
+Local check:
+
+```bash
+pnpm dev
+curl -s http://localhost:3000/mcp \
+  -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
 ## Admin
 
 `/admin-manage-content` and `/admin-blog` sign in through `POST /api/admin/login`. Write routes under `/api/admin` and the content APIs (FAQs, SEO content, site settings, about content, legacy planner, student-loan blog, IndexNow) require that session cookie.
