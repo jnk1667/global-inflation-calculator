@@ -162,10 +162,21 @@ export const getSiteSettings = async () => {
   return data as SiteSettings
 }
 
+/** Server-only read of usage_statistics. The anon key must not write this table. */
 export const getUsageStats = async () => {
-  const { data, error } = await supabase.from("usage_stats").select("*").eq("id", "main").single()
+  const supabase = getServiceClient()
+  const { data, error } = await supabase.from("usage_statistics").select("*").eq("id", "main").maybeSingle()
 
   if (error) throw error
+  if (!data) {
+    return {
+      id: "main",
+      total_calculations: 0,
+      monthly_calculations: 0,
+      popular_currencies: {},
+      last_updated: new Date(0).toISOString(),
+    } as UsageStats
+  }
   return data as UsageStats
 }
 
