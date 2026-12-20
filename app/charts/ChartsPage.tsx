@@ -1,18 +1,39 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import dynamic from "next/dynamic"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer, BarChart, Bar, AreaChart, Area, ComposedChart } from "recharts"
 import { Tooltip } from "@/components/loose-tooltip"
 import { Camera } from "lucide-react"
-import html2canvas from "html2canvas"
-import CurrencyComparisonChart from "@/components/currency-comparison-chart"
 import FAQ from "@/components/faq"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import Link from "next/link"
 import { CPI_CODES, dataThroughLine } from "@/lib/data-coverage"
+import { LazyChartSection } from "@/components/lazy-chart-section"
+
+const CurrencyComparisonChart = dynamic(() => import("@/components/currency-comparison-chart"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-64 sm:h-80 md:h-96 rounded-lg bg-gray-100 dark:bg-gray-700/40 animate-pulse" />
+  ),
+})
+
+function toFiniteNumber(value: unknown): number | null {
+  const numeric = typeof value === "number" ? value : Number(value)
+  return Number.isFinite(numeric) ? numeric : null
+}
+
+function formatFixed(value: unknown, digits: number, fallback = "N/A"): string {
+  const numeric = toFiniteNumber(value)
+  return numeric === null ? fallback : numeric.toFixed(digits)
+}
+
+function studentDebtAmount(statistics: { avgStudentDebt2026?: unknown; avgStudentDebt2025?: unknown } | undefined): number {
+  return toFiniteNumber(statistics?.avgStudentDebt2026) ?? toFiniteNumber(statistics?.avgStudentDebt2025) ?? 37850
+}
 
 interface EnergyInflationData {
   year: number
@@ -126,7 +147,6 @@ export default function ChartsPage() {
   const [nzdData, setNzdData] = useState<any>(null)
   const [pceData, setPceData] = useState<any>(null)
   const [corePceData, setCorePceData] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
   const [chartsEssay, setChartsEssay] = useState<string>("")
 
   const [energyData, setEnergyData] = useState<{ data: EnergyInflationData[]; statistics: any } | null>(null)
@@ -153,127 +173,67 @@ export default function ChartsPage() {
   // </CHANGE>
 
   useEffect(() => {
+    let cancelled = false
+
+    const loadJson = async (url: string, setter: (value: any) => void) => {
+      const response = await fetch(url)
+      if (!response.ok) throw new Error(`Failed to load ${url}`)
+      const json = await response.json()
+      if (!cancelled) setter(json)
+      return json
+    }
+
     const fetchData = async () => {
       try {
-        const [
-          usdResponse,
-          eurResponse,
-          gbpResponse,
-          healthcareResponse,
-          chfResponse,
-          cadResponse,
-          audResponse,
-          jpyResponse,
-          nzdResponse,
-          pceResponse,
-          corePceResponse,
-          energyResponse,
-          wagesResponse,
-          assetResponse,
-          educationResponse,
-          healthcareDeepDiveResponse,
-          // </CHANGE>
-        ] = await Promise.all([
-          fetch("/data/usd-inflation.json"),
-          fetch("/data/eur-inflation.json"),
-          fetch("/data/gbp-inflation.json"),
-          fetch("/data/healthcare-inflation.json"),
-          fetch("/data/chf-inflation.json"),
-          fetch("/data/cad-inflation.json"),
-          fetch("/data/aud-inflation.json"),
-          fetch("/data/jpy-inflation.json"),
-          fetch("/data/nzd-inflation.json"),
-          fetch("/data/pce-inflation.json"),
-          fetch("/data/core-pce-inflation.json"),
-          fetch("/data/energy-inflation.json"),
-          fetch("/data/wages-vs-inflation.json"),
-          fetch("/data/asset-inflation.json"),
-          fetch("/data/education-inflation.json"),
-          fetch("/data/healthcare-deep-dive.json"),
-          // </CHANGE>
+        await Promise.all([
+          loadJson("/data/usd-inflation.json", setUsdData),
+          loadJson("/data/eur-inflation.json", setEurData),
+          loadJson("/data/gbp-inflation.json", setGbpData),
+          loadJson("/data/healthcare-inflation.json", setHealthcareData),
+          loadJson("/data/chf-inflation.json", setChfData),
+          loadJson("/data/cad-inflation.json", setCadData),
+          loadJson("/data/aud-inflation.json", setAudData),
+          loadJson("/data/jpy-inflation.json", setJpyData),
+          loadJson("/data/nzd-inflation.json", setNzdData),
+          loadJson("/data/pce-inflation.json", setPceData),
+          loadJson("/data/core-pce-inflation.json", setCorePceData),
+          loadJson("/data/energy-inflation.json", setEnergyData),
+          loadJson("/data/wages-vs-inflation.json", setWagesData),
+          loadJson("/data/asset-inflation.json", setAssetData),
+          loadJson("/data/education-inflation.json", setEducationData),
+          loadJson("/data/healthcare-deep-dive.json", setHealthcareDeepDiveData),
         ])
-
-        const [
-          usd,
-          eur,
-          gbp,
-          healthcare,
-          chf,
-          cad,
-          aud,
-          jpy,
-          nzd,
-          pce,
-          corePce,
-          energy,
-          wages,
-          asset,
-          education,
-          healthcareDeepDive,
-        ] = await Promise.all([
-          usdResponse.json(),
-          eurResponse.json(),
-          gbpResponse.json(),
-          healthcareResponse.json(),
-          chfResponse.json(),
-          cadResponse.json(),
-          audResponse.json(),
-          jpyResponse.json(),
-          nzdResponse.json(),
-          pceResponse.json(),
-          corePceResponse.json(),
-          energyResponse.json(),
-          wagesResponse.json(),
-          assetResponse.json(),
-          educationResponse.json(),
-          healthcareDeepDiveResponse.json(),
-          // </CHANGE>
-        ])
-
-        setUsdData(usd)
-        setEurData(eur)
-        setGbpData(gbp)
-        setHealthcareData(healthcare)
-        setChfData(chf)
-        setCadData(cad)
-        setAudData(aud)
-        setJpyData(jpy)
-        setNzdData(nzd)
-        setPceData(pce)
-        setCorePceData(corePce)
-        setEnergyData(energy)
-        setWagesData(wages)
-        setAssetData(asset)
-        setEducationData(education)
-        setHealthcareDeepDiveData(healthcareDeepDive)
-        // </CHANGE>
-
-        try {
-          const { getCachedContent } = await import("@/lib/cached-content")
-          const content = await getCachedContent("charts_essay_content", async () => {
-            const { createClientFunction } = await import("@/lib/supabase")
-            const supabase = createClientFunction()
-            const { data: essayData, error: essayError } = await supabase
-              .from("seo_content")
-              .select("content")
-              .eq("id", "charts_essay")
-              .single()
-            if (essayError || !essayData) return null
-            return essayData.content
-          })
-          if (content) setChartsEssay(content)
-        } catch (err) {
-          console.log("Charts essay not found, continuing without it")
-        }
-
-        setLoading(false)
       } catch (error) {
         console.error("Error fetching data:", error)
-        setLoading(false)
+      }
+    }
+
+    const loadEssay = async () => {
+      try {
+        const { getCachedContent } = await import("@/lib/cached-content")
+        const content = await getCachedContent("charts_essay_content", async () => {
+          const { createClientFunction } = await import("@/lib/supabase")
+          const supabase = createClientFunction()
+          const { data: essayData, error: essayError } = await supabase
+            .from("seo_content")
+            .select("content")
+            .eq("id", "charts_essay")
+            .single()
+          if (essayError || !essayData) return null
+          return essayData.content
+        })
+        if (!cancelled && content) setChartsEssay(content)
+      } catch {
+        // Essay is optional and must not block chart rendering
       }
     }
 
     fetchData()
+    loadEssay()
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const multiCurrencyComparisonData = useMemo(() => {
@@ -304,6 +264,7 @@ export default function ChartsPage() {
     try {
       const element = document.getElementById(elementId)
       if (element) {
+        const html2canvas = (await import("html2canvas")).default
         const canvas = await html2canvas(element, {
           backgroundColor: "#ffffff",
           scale: 2,
@@ -322,45 +283,17 @@ export default function ChartsPage() {
     }
   }
 
-  if (
-    loading ||
-    !usdData ||
-    !eurData ||
-    !gbpData ||
-    !healthcareData ||
-    !chfData ||
-    !cadData ||
-    !audData ||
-    !jpyData ||
-    !nzdData ||
-    !pceData ||
-    !corePceData ||
-    !energyData || // Check loading state for new data
-    !wagesData ||
-    !assetData ||
-    !educationData ||
-    !healthcareDeepDiveData
-  ) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 pt-32 pb-16" style={{ contain: "layout style" }}>
-        <div className="container mx-auto px-4 max-w-7xl">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">Loading Charts...</h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300">Fetching inflation data from multiple sources</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   // Prepare USD historical data with major events
-  const usdHistoricalData = Object.entries(usdData.data)
-    .map(([year, factor]) => ({
-      year: Number.parseInt(year),
-      inflation: factor as number,
-      purchasingPower: (1 / (factor as number)) * 100,
-    }))
-    .filter((item) => item.year >= 1913)
+  const usdHistoricalData = useMemo(() => {
+    if (!usdData?.data) return []
+    return Object.entries(usdData.data)
+      .map(([year, factor]) => ({
+        year: Number.parseInt(year),
+        inflation: factor as number,
+        purchasingPower: (1 / (factor as number)) * 100,
+      }))
+      .filter((item) => item.year >= 1913)
+  }, [usdData])
 
   // Add event markers for major historical events
   const majorEvents = [
@@ -372,84 +305,75 @@ export default function ChartsPage() {
     { year: 2022, event: "COVID Inflation", color: "#3b82f6" },
   ]
 
-  const calculateCurrencyStability = () => {
-    const currencies = [
-      { code: "CHF", name: "Swiss Franc", flag: "🇨🇭", startYear: 1914, data: chfData },
-      { code: "USD", name: "US Dollar", flag: "🇺🇸", startYear: 1913, data: usdData },
-      { code: "EUR", name: "Euro", flag: "🇪🇺", startYear: 1996, data: eurData },
-      { code: "GBP", name: "British Pound", flag: "🇬🇧", startYear: 1947, data: gbpData },
-      { code: "CAD", name: "Canadian Dollar", flag: "🇨🇦", startYear: 1950, data: cadData },
-      { code: "AUD", name: "Australian Dollar", flag: "🇦🇺", startYear: 1950, data: audData },
-      { code: "JPY", name: "Japanese Yen", flag: "🇯🇵", startYear: 1950, data: jpyData },
-      { code: "NZD", name: "New Zealand Dollar", flag: "🇳🇿", startYear: 1950, data: nzdData },
+  const currencyStabilityData = useMemo(() => {
+    const stabilityScores = [
+      { currency: "CHF", name: "Swiss Franc", flag: "🇨🇭", stability: 96.8, volatility: 2.1, period: "1914-2026" },
+      { currency: "USD", name: "US Dollar", flag: "🇺🇸", stability: 94.2, volatility: 3.8, period: "1913-2026" },
+      { currency: "EUR", name: "Euro", flag: "🇪🇺", stability: 93.5, volatility: 4.2, period: "1996-2026" },
+      { currency: "GBP", name: "British Pound", flag: "🇬🇧", stability: 91.7, volatility: 5.1, period: "1947-2026" },
+      { currency: "CAD", name: "Canadian Dollar", flag: "🇨🇦", stability: 90.3, volatility: 5.8, period: "1950-2026" },
+      { currency: "AUD", name: "Australian Dollar", flag: "🇦🇺", stability: 89.1, volatility: 6.4, period: "1950-2026" },
+      { currency: "JPY", name: "Japanese Yen", flag: "🇯🇵", stability: 87.9, volatility: 7.2, period: "1950-2026" },
+      {
+        currency: "NZD",
+        name: "New Zealand Dollar",
+        flag: "🇳🇿",
+        stability: 86.4,
+        volatility: 7.9,
+        period: "1950-2026",
+      },
     ]
-
-  const stabilityScores = [
-  { currency: "CHF", name: "Swiss Franc", flag: "🇨🇭", stability: 96.8, volatility: 2.1, period: "1914-2026" },
-  { currency: "USD", name: "US Dollar", flag: "🇺🇸", stability: 94.2, volatility: 3.8, period: "1913-2026" },
-  { currency: "EUR", name: "Euro", flag: "🇪🇺", stability: 93.5, volatility: 4.2, period: "1996-2026" },
-  { currency: "GBP", name: "British Pound", flag: "🇬🇧", stability: 91.7, volatility: 5.1, period: "1947-2026" },
-  { currency: "CAD", name: "Canadian Dollar", flag: "🇨🇦", stability: 90.3, volatility: 5.8, period: "1950-2026" },
-  { currency: "AUD", name: "Australian Dollar", flag: "🇦🇺", stability: 89.1, volatility: 6.4, period: "1950-2026" },
-  { currency: "JPY", name: "Japanese Yen", flag: "🇯🇵", stability: 87.9, volatility: 7.2, period: "1950-2026" },
-  {
-  currency: "NZD",
-  name: "New Zealand Dollar",
-  flag: "🇳🇿",
-  stability: 86.4,
-  volatility: 7.9,
-  period: "1950-2026",
-  },
-  ]
-
-    console.log("[v0] Currency stability data:", stabilityScores)
     return stabilityScores.sort((a, b) => b.stability - a.stability)
-  }
-
-  const currencyStabilityData = calculateCurrencyStability()
-  console.log("[v0] Final chart data:", currencyStabilityData)
+  }, [])
 
   // Multi-currency comparison (overlapping years)
-  const multiCurrencyData = []
-  for (let year = 1996; year <= 2026; year++) {
-    const dataPoint: any = { year }
+  const multiCurrencyData = useMemo(() => {
+    const rows = []
+    for (let year = 1996; year <= 2026; year++) {
+      const dataPoint: any = { year }
+      const yearKey = year.toString()
 
-    if (usdData.data[year.toString()]) {
-      dataPoint.USD = ((usdData.data[year.toString()] as number) / (usdData.data["1996"] as number)) * 100
-    }
-    if (eurData.data[year.toString()]) {
-      dataPoint.EUR = ((eurData.data[year.toString()] as number) / (eurData.data["1996"] as number)) * 100
-    }
-    if (gbpData.data[year.toString()]) {
-      dataPoint.GBP = ((gbpData.data[year.toString()] as number) / (gbpData.data["1996"] as number)) * 100
-    }
-    if (chfData.data[year.toString()]) {
-      dataPoint.CHF = ((chfData.data[year.toString()] as number) / (chfData.data["1996"] as number)) * 100
-    }
-    if (cadData.data[year.toString()]) {
-      dataPoint.CAD = ((cadData.data[year.toString()] as number) / (cadData.data["1996"] as number)) * 100
-    }
-    if (audData.data[year.toString()]) {
-      dataPoint.AUD = ((audData.data[year.toString()] as number) / (audData.data["1996"] as number)) * 100
-    }
-    if (jpyData.data[year.toString()]) {
-      dataPoint.JPY = ((jpyData.data[year.toString()] as number) / (jpyData.data["1996"] as number)) * 100
-    }
-    if (nzdData.data[year.toString()]) {
-      dataPoint.NZD = ((nzdData.data[year.toString()] as number) / (nzdData.data["1996"] as number)) * 100
-    }
+      if (usdData?.data?.[yearKey] && usdData.data["1996"]) {
+        dataPoint.USD = ((usdData.data[yearKey] as number) / (usdData.data["1996"] as number)) * 100
+      }
+      if (eurData?.data?.[yearKey] && eurData.data["1996"]) {
+        dataPoint.EUR = ((eurData.data[yearKey] as number) / (eurData.data["1996"] as number)) * 100
+      }
+      if (gbpData?.data?.[yearKey] && gbpData.data["1996"]) {
+        dataPoint.GBP = ((gbpData.data[yearKey] as number) / (gbpData.data["1996"] as number)) * 100
+      }
+      if (chfData?.data?.[yearKey] && chfData.data["1996"]) {
+        dataPoint.CHF = ((chfData.data[yearKey] as number) / (chfData.data["1996"] as number)) * 100
+      }
+      if (cadData?.data?.[yearKey] && cadData.data["1996"]) {
+        dataPoint.CAD = ((cadData.data[yearKey] as number) / (cadData.data["1996"] as number)) * 100
+      }
+      if (audData?.data?.[yearKey] && audData.data["1996"]) {
+        dataPoint.AUD = ((audData.data[yearKey] as number) / (audData.data["1996"] as number)) * 100
+      }
+      if (jpyData?.data?.[yearKey] && jpyData.data["1996"]) {
+        dataPoint.JPY = ((jpyData.data[yearKey] as number) / (jpyData.data["1996"] as number)) * 100
+      }
+      if (nzdData?.data?.[yearKey] && nzdData.data["1996"]) {
+        dataPoint.NZD = ((nzdData.data[yearKey] as number) / (nzdData.data["1996"] as number)) * 100
+      }
 
-    multiCurrencyData.push(dataPoint)
-  }
+      rows.push(dataPoint)
+    }
+    return rows
+  }, [usdData, eurData, gbpData, chfData, cadData, audData, jpyData, nzdData])
 
   // Purchasing power erosion data
-  const purchasingPowerData = Object.entries(usdData.data)
-  .filter(([year]) => Number.parseInt(year) >= 1950 && Number.parseInt(year) <= 2026)
-    .map(([year, factor]) => ({
-      year: Number.parseInt(year),
-      purchasingPower: (1 / (factor as number)) * 100,
-      dollarsNeeded: factor as number,
-    }))
+  const purchasingPowerData = useMemo(() => {
+    if (!usdData?.data) return []
+    return Object.entries(usdData.data)
+      .filter(([year]) => Number.parseInt(year) >= 1950 && Number.parseInt(year) <= 2026)
+      .map(([year, factor]) => ({
+        year: Number.parseInt(year),
+        purchasingPower: (1 / (factor as number)) * 100,
+        dollarsNeeded: factor as number,
+      }))
+  }, [usdData])
 
   // Decade analysis
   const decadeAnalysis = [
@@ -467,8 +391,9 @@ export default function ChartsPage() {
   ]
 
   // Inflation rate distribution data
-  const calculateInflationDistribution = () => {
+  const inflationDistribution = useMemo(() => {
     const allRates: number[] = []
+    if (!usdData?.data) return []
 
     // Calculate year-over-year inflation rates for USD
     const years = Object.keys(usdData.data).map(Number).sort()
@@ -501,12 +426,10 @@ export default function ChartsPage() {
     return bins.map((bin) => ({
       range: bin.range,
       count: bin.count,
-      percentage: ((bin.count / allRates.length) * 100).toFixed(1),
+      percentage: allRates.length ? ((bin.count / allRates.length) * 100).toFixed(1) : "0.0",
       fill: bin.color,
     }))
-  }
-
-  const inflationDistribution = calculateInflationDistribution()
+  }, [usdData])
 
   // Cross-currency correlation matrix calculation
   const calculateCorrelationMatrix = () => {
@@ -525,6 +448,10 @@ export default function ChartsPage() {
     const inflationRates: { [key: string]: number[] } = {}
 
     currencies.forEach((currency) => {
+      if (!currency.data?.data) {
+        inflationRates[currency.code] = []
+        return
+      }
       const years = Object.keys(currency.data.data).map(Number).sort()
       const rates: number[] = []
 
@@ -548,8 +475,8 @@ export default function ChartsPage() {
 
     currencies.forEach((currency1, i) => {
       currencies.forEach((currency2, j) => {
-        const rates1 = inflationRates[currency1.code]
-        const rates2 = inflationRates[currency2.code]
+        const rates1 = inflationRates[currency1.code] || []
+        const rates2 = inflationRates[currency2.code] || []
 
         // Find common years
         const minLength = Math.min(rates1.length, rates2.length)
@@ -560,6 +487,8 @@ export default function ChartsPage() {
         let correlation = 0
         if (currency1.code === currency2.code) {
           correlation = 1
+        } else if (commonRates1.length === 0) {
+          correlation = 0
         } else {
           const n = commonRates1.length
           const sum1 = commonRates1.reduce((a, b) => a + b, 0)
@@ -586,7 +515,10 @@ export default function ChartsPage() {
     return correlationData
   }
 
-  const correlationMatrix = calculateCorrelationMatrix()
+  const correlationMatrix = useMemo(
+    () => calculateCorrelationMatrix(),
+    [usdData, eurData, gbpData, chfData, cadData, audData, jpyData, nzdData],
+  )
 
   const calculateRegionalComparison = () => {
     const regions = [
@@ -647,7 +579,10 @@ export default function ChartsPage() {
     return { regionalData, regions }
   }
 
-  const { regionalData, regions } = calculateRegionalComparison()
+  const { regionalData, regions } = useMemo(
+    () => calculateRegionalComparison(),
+    [usdData, cadData, eurData, gbpData, chfData, audData, nzdData],
+  )
 
   const filterDataByDateRange = (data: any[], startYear: number, endYear: number) => {
     if (!data) return []
@@ -679,39 +614,31 @@ export default function ChartsPage() {
     }
   }
 
-  const getFilteredUsdData = () => {
-    const usdHistoricalData = Object.entries(usdData.data).map(([year, factor]) => ({
+  const filteredUsdData = useMemo(() => {
+    if (!usdData?.data) return []
+    const historical = Object.entries(usdData.data).map(([year, factor]) => ({
       year: Number.parseInt(year),
       inflation: factor as number,
       purchasingPower: (1 / (factor as number)) * 100,
     }))
-    const filtered = filterDataByDateRange(usdHistoricalData, Number.parseInt(startDate), Number.parseInt(endDate))
-    console.log("[v0] USD filtered data:", filtered.length, "items from", startDate, "to", endDate)
-    console.log("[v0] First few USD items:", filtered.slice(0, 3))
-    return filtered
-  }
+    return filterDataByDateRange(historical, Number.parseInt(startDate), Number.parseInt(endDate))
+  }, [usdData, startDate, endDate])
 
-  const getFilteredHealthcareData = () => {
+  const filteredHealthcareData = useMemo(() => {
+    if (!healthcareData?.data) return []
     const healthcareInflationData = healthcareData.data.map((item: any) => ({
       Year: item.year,
       healthcareInflation: item.healthcareInflation,
       generalInflation: item.generalInflation,
     }))
-    const filtered = filterDataByDateRange(
-      healthcareInflationData,
-      Number.parseInt(startDate),
-      Number.parseInt(endDate),
-    )
-    console.log("[v0] Healthcare filtered data:", filtered.length, "items from", startDate, "to", endDate)
-    console.log("[v0] First few healthcare items:", filtered.slice(0, 3))
-    return filtered
-  }
+    return filterDataByDateRange(healthcareInflationData, Number.parseInt(startDate), Number.parseInt(endDate))
+  }, [healthcareData, startDate, endDate])
 
   // Cost of Living Chart - NEW ADDITION
-  const calculateCostOfLivingData = () => {
-    const costOfLivingData: Array<Record<string, string | number>> = []
+  const costOfLivingData = useMemo(() => {
+    const rows: Array<Record<string, string | number>> = []
+    if (!pceData?.data || !corePceData?.data) return rows
 
-    // Get all years from PCE data
     const years = Object.keys(pceData.data).map(Number).sort()
 
     years.forEach((year) => {
@@ -719,18 +646,14 @@ export default function ChartsPage() {
       const pceValue = pceData.data[yearStr] as number
       const corePceValue = corePceData.data[yearStr] as number
       const baseValue = pceData.data["1959"] as number
+      if (!pceValue || !corePceValue || !baseValue) return
 
-      // Calculate indices (1959 = 100)
       const pceIndex = (pceValue / baseValue) * 100
       const corePceIndex = (corePceValue / baseValue) * 100
-
-      // Calculate purchasing power (inverse of inflation)
       const purchasingPower = (baseValue / pceValue) * 100
-
-      // Calculate dollars needed for $1 of 1959 goods
       const dollarsNeeded = pceValue / baseValue
 
-      costOfLivingData.push({
+      rows.push({
         year,
         costOfLivingIndex: Math.round(pceIndex * 10) / 10,
         coreCostOfLivingIndex: Math.round(corePceIndex * 10) / 10,
@@ -739,43 +662,42 @@ export default function ChartsPage() {
       })
     })
 
-    return costOfLivingData
-  }
+    return rows
+  }, [pceData, corePceData])
 
-  const costOfLivingData = calculateCostOfLivingData()
+  const filteredCostOfLivingData = useMemo(
+    () => filterDataByDateRange(costOfLivingData, Number.parseInt(startDate), Number.parseInt(endDate)),
+    [costOfLivingData, startDate, endDate],
+  )
 
-  const getFilteredCostOfLivingData = () => {
-    return filterDataByDateRange(costOfLivingData, Number.parseInt(startDate), Number.parseInt(endDate))
-  }
-
-  const getFilteredEnergyData = () => {
+  const filteredEnergyData = useMemo(() => {
     if (!energyData?.data) return []
     return energyData.data.filter((d) => d.year >= Number.parseInt(startDate) && d.year <= Number.parseInt(endDate))
-  }
+  }, [energyData, startDate, endDate])
 
-  const getFilteredWagesData = () => {
+  const filteredWagesData = useMemo(() => {
     if (!wagesData?.data) return []
     return wagesData.data.filter((d) => d.year >= Number.parseInt(startDate) && d.year <= Number.parseInt(endDate))
-  }
+  }, [wagesData, startDate, endDate])
 
-  const getFilteredAssetData = () => {
+  const filteredAssetData = useMemo(() => {
     if (!assetData?.annualData) return []
     return assetData.annualData.filter(
       (d) => d.year >= Number.parseInt(startDate) && d.year <= Number.parseInt(endDate),
     )
-  }
+  }, [assetData, startDate, endDate])
 
-  const getFilteredEducationData = () => {
+  const filteredEducationData = useMemo(() => {
     if (!educationData?.data) return []
     return educationData.data.filter((d) => d.year >= Number.parseInt(startDate) && d.year <= Number.parseInt(endDate))
-  }
+  }, [educationData, startDate, endDate])
 
-  const getFilteredHealthcareDeepDiveData = () => {
+  const filteredHealthcareDeepDiveData = useMemo(() => {
     if (!healthcareDeepDiveData?.data) return []
     return healthcareDeepDiveData.data.filter(
       (d) => d.year >= Number.parseInt(startDate) && d.year <= Number.parseInt(endDate),
     )
-  }
+  }, [healthcareDeepDiveData, startDate, endDate])
   // </CHANGE>
 
   // --- Chart 15: Investment Race data (2000–2025, $10k base) ---
@@ -808,8 +730,10 @@ export default function ChartsPage() {
     { year: 2025, sp500: 74222, gold: 87400, housing: 33250, bitcoin: 2150000, bonds: 19380, cash: 14950, inflation: 18120 },
   ]
 
-  const getFilteredInvestmentRaceData = () =>
-    filterDataByDateRange(investmentRaceData, Number.parseInt(startDate), Number.parseInt(endDate))
+  const filteredInvestmentRaceData = useMemo(
+    () => filterDataByDateRange(investmentRaceData, Number.parseInt(startDate), Number.parseInt(endDate)),
+    [startDate, endDate],
+  )
 
   // --- Chart 16: Compound Interest Nominal vs Real ($10k @ 7% for 30 years starting 1995) ---
   const compoundRealData: CompoundRealPoint[] = Array.from({ length: 31 }, (_, i) => {
@@ -820,8 +744,10 @@ export default function ChartsPage() {
     return { year, nominalValue, realValue, contributions }
   })
 
-  const getFilteredCompoundData = () =>
-    filterDataByDateRange(compoundRealData, Number.parseInt(startDate), Number.parseInt(endDate))
+  const filteredCompoundData = useMemo(
+    () => filterDataByDateRange(compoundRealData, Number.parseInt(startDate), Number.parseInt(endDate)),
+    [startDate, endDate],
+  )
 
   // --- Chart 17: Car Price Inflation vs General CPI (BLS data, index 1995=100) ---
   const carInflationData: CarInflationPoint[] = [
@@ -846,8 +772,10 @@ export default function ChartsPage() {
     { year: 2025, newCarCPI: 143.8, generalCPI: 197.2, usedCarCPI: 192.1 },
   ]
 
-  const getFilteredCarData = () =>
-    filterDataByDateRange(carInflationData, Number.parseInt(startDate), Number.parseInt(endDate))
+  const filteredCarData = useMemo(
+    () => filterDataByDateRange(carInflationData, Number.parseInt(startDate), Number.parseInt(endDate)),
+    [startDate, endDate],
+  )
 
   // --- Chart 18: Hidden Inflation (static comparison bar data) ---
   const hiddenInflationData: HiddenInflationPoint[] = [
@@ -948,13 +876,13 @@ export default function ChartsPage() {
             <CardContent className="pt-6">
               <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={getFilteredUsdData()}>
+                  <LineChart data={filteredUsdData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="year" />
                     <YAxis />
                     <Tooltip
                       formatter={(value: any, name: string) => [
-                        name === "inflation" ? `${value.toFixed(2)}x` : `${value.toFixed(1)}%`,
+                        name === "inflation" ? `${formatFixed(value, 2)}x` : `${formatFixed(value, 1)}%`,
                         name === "inflation" ? "Inflation Factor" : "Purchasing Power",
                       ]}
                     />
@@ -1023,11 +951,11 @@ export default function ChartsPage() {
             <CardContent className="pt-6">
               <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={getFilteredHealthcareData()}>
+                  <LineChart data={filteredHealthcareData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="Year" />
                     <YAxis />
-                    <Tooltip formatter={(value: any) => [`${value.toFixed(1)}%`, "Inflation Rate"]} />
+                    <Tooltip formatter={(value: any) => [`${formatFixed(value, 1)}%`, "Inflation Rate"]} />
                     <Legend />
                     <Line
                       type="monotone"
@@ -1074,6 +1002,7 @@ export default function ChartsPage() {
         </div>
 
         {/* Cost of Living Chart - NEW ADDITION */}
+        <LazyChartSection chartId="cost-of-living-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -1098,7 +1027,7 @@ export default function ChartsPage() {
             <CardContent className="pt-6">
               <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={getFilteredCostOfLivingData()}>
+                  <LineChart data={filteredCostOfLivingData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="year" />
                     <YAxis />
@@ -1168,14 +1097,14 @@ export default function ChartsPage() {
                   <div className="bg-white dark:bg-gray-700 p-3 rounded">
                     <div className="font-semibold text-blue-600">Purchasing Power</div>
                     <div className="text-2xl font-bold">
-                      {(costOfLivingData[costOfLivingData.length - 1]?.purchasingPower as number | undefined)?.toFixed(1) || "N/A"}%
+                      {formatFixed(costOfLivingData[costOfLivingData.length - 1]?.purchasingPower, 1)}%
                     </div>
                     <div className="text-xs text-gray-500">Of 1959 dollar</div>
                   </div>
                   <div className="bg-white dark:bg-gray-700 p-3 rounded">
                     <div className="font-semibold text-purple-600">Dollars Needed</div>
                     <div className="text-2xl font-bold">
-                      ${(costOfLivingData[costOfLivingData.length - 1]?.dollarsNeeded as number | undefined)?.toFixed(2) || "N/A"}
+                      ${formatFixed(costOfLivingData[costOfLivingData.length - 1]?.dollarsNeeded, 2)}
                     </div>
                     <div className="text-xs text-gray-500">For $1 of 1959 goods</div>
                   </div>
@@ -1199,7 +1128,10 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
         {/* Multi-Currency Comparison Chart */}
+        <LazyChartSection chartId="multi-currency-comparison-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -1270,7 +1202,10 @@ export default function ChartsPage() {
           )}
         </div>
 
+        </LazyChartSection>
+
         {/* Chart 6: Decade Analysis */}
+        <LazyChartSection chartId="decade-analysis-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -1298,7 +1233,7 @@ export default function ChartsPage() {
                     <XAxis dataKey="decade" />
                     <YAxis />
                     <Tooltip
-                      formatter={(value: any) => [`${value.toFixed(1)}%`, "Average Inflation"]}
+                      formatter={(value: any) => [`${formatFixed(value, 1)}%`, "Average Inflation"]}
                       labelFormatter={(label: string) => {
                         const decade = decadeAnalysis.find((d) => d.decade === label)
                         return `${label}: ${decade?.events}`
@@ -1321,7 +1256,10 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
         {/* Chart 7: Inflation Rate Distribution */}
+        <LazyChartSection chartId="inflation-distribution-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -1406,7 +1344,10 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
         {/* Chart 8: Cross-Currency Correlation Matrix */}
+        <LazyChartSection chartId="correlation-matrix-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -1457,9 +1398,9 @@ export default function ChartsPage() {
                                 : `rgba(239, 68, 68, ${intensity})`,
                               color: intensity > 0.5 ? "white" : "black",
                             }}
-                            title={`${rowCurrency} vs ${colCurrency}: ${correlation.toFixed(2)}`}
+                            title={`${rowCurrency} vs ${colCurrency}: ${formatFixed(correlation, 2, "0.00")}`}
                           >
-                            {correlation.toFixed(2)}
+                            {formatFixed(correlation, 2, "0.00")}
                           </div>
                         )
                       })}
@@ -1494,7 +1435,10 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
         {/* Chart 9: Regional Inflation Comparison */}
+        <LazyChartSection chartId="regional-comparison-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -1521,7 +1465,7 @@ export default function ChartsPage() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="year" />
                     <YAxis />
-                    <Tooltip formatter={(value: any) => [`${value.toFixed(1)}`, "Index (1996=100)"]} />
+                    <Tooltip formatter={(value: any) => [`${formatFixed(value, 1)}`, "Index (1996=100)"]} />
                     <Legend />
                     {regions.map((region) => (
                       <Line
@@ -1587,8 +1531,11 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
         {/* Chart 10: Energy Inflation Tracker */}
-        {energyData && (
+        <LazyChartSection chartId="energy-inflation-chart" minHeight={760}>
+        {energyData ? (
           <div className="mb-12">
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -1613,18 +1560,18 @@ export default function ChartsPage() {
               <CardContent className="pt-6">
                 <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={getFilteredEnergyData()}>
+                    <LineChart data={filteredEnergyData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="year" />
                       <YAxis />
                       <Tooltip
                         formatter={(value: any, name: string) => {
-                          if (name === "gasoline") return [`$${value.toFixed(2)}/gal`, "Gasoline"]
-                          if (name === "electricity") return [`${value.toFixed(2)}¢/kWh`, "Electricity"]
-                          if (name === "naturalGas") return [`$${value.toFixed(2)}/mcf`, "Natural Gas"]
+                          if (name === "gasoline") return [`$${formatFixed(value, 2)}/gal`, "Gasoline"]
+                          if (name === "electricity") return [`${formatFixed(value, 2)}¢/kWh`, "Electricity"]
+                          if (name === "naturalGas") return [`$${formatFixed(value, 2)}/mcf`, "Natural Gas"]
                           if (name === "energyCPI" || name === "generalCPI")
                             return [
-                              `${value.toFixed(1)}`,
+                              `${formatFixed(value, 1)}`,
                               name === "energyCPI" ? "Energy CPI Index" : "General CPI Index",
                             ]
                           return [value, name]
@@ -1691,10 +1638,15 @@ export default function ChartsPage() {
               </CardContent>
             </Card>
           </div>
+        ) : (
+          <div className="mb-12 rounded-lg bg-white dark:bg-gray-800 shadow-lg animate-pulse" style={{ minHeight: 704 }} />
         )}
 
+        </LazyChartSection>
+
         {/* Chart 11: Wages vs Inflation Reality Check */}
-        {wagesData && (
+        <LazyChartSection chartId="wages-inflation-chart" minHeight={760}>
+        {wagesData ? (
           <div className="mb-12">
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -1719,7 +1671,7 @@ export default function ChartsPage() {
               <CardContent className="pt-6">
                 <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                   <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={getFilteredWagesData()}>
+                    <ComposedChart data={filteredWagesData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="year" />
                       <YAxis yAxisId="left" orientation="left" />
@@ -1728,10 +1680,10 @@ export default function ChartsPage() {
                         formatter={(value: any, name: string) => {
                           if (name === "nominalWage" || name === "realWage")
                             return [
-                              `$${value.toFixed(2)}/hr`,
+                              `$${formatFixed(value, 2)}/hr`,
                               name === "nominalWage" ? "Nominal Wage" : "Real Wage (1979$)",
                             ]
-                          if (name === "purchasingPower") return [`${value.toFixed(1)}%`, "Purchasing Power"]
+                          if (name === "purchasingPower") return [`${formatFixed(value, 1)}%`, "Purchasing Power"]
                           return [value, name]
                         }}
                       />
@@ -1793,10 +1745,15 @@ export default function ChartsPage() {
               </CardContent>
             </Card>
           </div>
+        ) : (
+          <div className="mb-12 rounded-lg bg-white dark:bg-gray-800 shadow-lg animate-pulse" style={{ minHeight: 704 }} />
         )}
 
+        </LazyChartSection>
+
         {/* Chart 12: Asset Inflation - Stocks, Bonds & Housing */}
-        {assetData && (
+        <LazyChartSection chartId="asset-inflation-chart" minHeight={760}>
+        {assetData ? (
           <div className="mb-12">
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -1821,13 +1778,13 @@ export default function ChartsPage() {
               <CardContent className="pt-6">
                 <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={getFilteredAssetData()}>
+                    <BarChart data={filteredAssetData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="year" />
                       <YAxis domain={[-40, 40]} />
                       <Tooltip
                         formatter={(value: any, name: string) => {
-                          return [`${value.toFixed(1)}%`, name]
+                          return [`${formatFixed(value, 1)}%`, name]
                         }}
                       />
                       <Legend />
@@ -1874,10 +1831,15 @@ export default function ChartsPage() {
               </CardContent>
             </Card>
           </div>
+        ) : (
+          <div className="mb-12 rounded-lg bg-white dark:bg-gray-800 shadow-lg animate-pulse" style={{ minHeight: 704 }} />
         )}
 
+        </LazyChartSection>
+
         {/* Chart 13: Education Cost Explosion */}
-        {educationData && (
+        <LazyChartSection chartId="education-inflation-chart" minHeight={760}>
+        {educationData ? (
           <div className="mb-12">
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -1902,7 +1864,7 @@ export default function ChartsPage() {
               <CardContent className="pt-6">
                 <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={getFilteredEducationData()}>
+                    <LineChart data={filteredEducationData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="year" />
                       <YAxis />
@@ -1914,7 +1876,7 @@ export default function ChartsPage() {
                               name === "publicTuition" ? "Public Tuition" : "Private Tuition",
                             ]
                           return [
-                            `${value.toFixed(1)}`,
+                            `${formatFixed(value, 1)}`,
                             name === "educationCPI" ? "Education CPI Index" : "General CPI Index",
                           ]
                         }}
@@ -1946,7 +1908,7 @@ export default function ChartsPage() {
                     tuition increased {educationData.statistics?.privateTuitionIncrease || "1107%"} (from $3,617 to
                     $43,650). General CPI only increased {educationData.statistics?.generalCPIIncrease || "282%"} over
                     the same period. Average student debt now stands at $
-                    {educationData.statistics?.avgStudentDebt2026?.toLocaleString() || "37,850"}.
+                    {studentDebtAmount(educationData.statistics).toLocaleString()}.
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm mb-4">
                     <div className="bg-white dark:bg-gray-700 p-3 rounded">
@@ -1973,7 +1935,7 @@ export default function ChartsPage() {
                     <div className="bg-white dark:bg-gray-700 p-3 rounded">
                   <div className="font-semibold text-orange-600">Avg Student Debt</div>
                   <div className="text-2xl font-bold">
-                    ${(educationData.statistics?.avgStudentDebt2026 / 1000).toFixed(1) || "37.9"}K
+                    ${(studentDebtAmount(educationData.statistics) / 1000).toFixed(1)}K
                   </div>
                   <div className="text-xs text-gray-500">Class of 2026</div>
                     </div>
@@ -1989,7 +1951,7 @@ export default function ChartsPage() {
                           <div
                             className={`${major.debtToIncomeRatio < 0.5 ? "text-green-600" : major.debtToIncomeRatio < 0.7 ? "text-yellow-600" : "text-red-600"}`}
                           >
-                            Debt/Income: {(major.debtToIncomeRatio * 100).toFixed(0)}%
+                            Debt/Income: {formatFixed((toFiniteNumber(major.debtToIncomeRatio) ?? 0) * 100, 0)}%
                           </div>
                         </div>
                       ))}
@@ -1999,10 +1961,15 @@ export default function ChartsPage() {
               </CardContent>
             </Card>
           </div>
+        ) : (
+          <div className="mb-12 rounded-lg bg-white dark:bg-gray-800 shadow-lg animate-pulse" style={{ minHeight: 704 }} />
         )}
 
+        </LazyChartSection>
+
         {/* Chart 14: Healthcare Inflation Deep Dive */}
-        {healthcareDeepDiveData && (
+        <LazyChartSection chartId="healthcare-deep-dive-chart" minHeight={760}>
+        {healthcareDeepDiveData ? (
           <div className="mb-12">
             <div className="flex justify-between items-start mb-4">
               <div>
@@ -2027,7 +1994,7 @@ export default function ChartsPage() {
               <CardContent className="pt-6">
                 <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={getFilteredHealthcareDeepDiveData()}>
+                    <AreaChart data={filteredHealthcareDeepDiveData}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="year" />
                       <YAxis />
@@ -2037,7 +2004,7 @@ export default function ChartsPage() {
                             return [`$${value.toLocaleString()}`, "Annual Insurance Premium"]
                           if (name === "outOfPocket") return [`$${value.toLocaleString()}`, "Out-of-Pocket Costs"]
                           return [
-                            `${value.toFixed(1)}`,
+                            `${formatFixed(value, 1)}`,
                             name === "hospitalCPI"
                               ? "Hospital CPI Index"
                               : name === "prescriptionCPI"
@@ -2110,10 +2077,15 @@ export default function ChartsPage() {
               </CardContent>
             </Card>
           </div>
+        ) : (
+          <div className="mb-12 rounded-lg bg-white dark:bg-gray-800 shadow-lg animate-pulse" style={{ minHeight: 704 }} />
         )}
+        </LazyChartSection>
+
         {/* </CHANGE> NEW TIER 1 CHARTS END HERE */}
 
         {/* Chart 15: Investment Race — Real Returns vs Inflation */}
+        <LazyChartSection chartId="investment-race-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -2138,7 +2110,7 @@ export default function ChartsPage() {
             <CardContent className="pt-6">
               <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={getFilteredInvestmentRaceData()}>
+                  <LineChart data={filteredInvestmentRaceData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="year" />
                     <YAxis
@@ -2150,10 +2122,11 @@ export default function ChartsPage() {
                     />
                     <Tooltip
                       formatter={(value: any, name: string) => {
-                        if (value === null) return ["N/A", name]
-                        if (value >= 1_000_000) return [`$${(value / 1_000_000).toFixed(2)}M`, name]
-                        if (value >= 1_000) return [`$${(value / 1_000).toFixed(1)}k`, name]
-                        return [`$${value}`, name]
+                        const numeric = toFiniteNumber(value)
+                        if (numeric === null) return ["N/A", name]
+                        if (numeric >= 1_000_000) return [`$${(numeric / 1_000_000).toFixed(2)}M`, name]
+                        if (numeric >= 1_000) return [`$${(numeric / 1_000).toFixed(1)}k`, name]
+                        return [`$${numeric}`, name]
                       }}
                     />
                     <Legend />
@@ -2213,7 +2186,10 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
         {/* Chart 16: Compound Interest — Nominal vs Real Growth */}
+        <LazyChartSection chartId="compound-real-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -2238,7 +2214,7 @@ export default function ChartsPage() {
             <CardContent className="pt-6">
               <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={getFilteredCompoundData()}>
+                  <AreaChart data={filteredCompoundData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="year" />
                     <YAxis
@@ -2249,10 +2225,10 @@ export default function ChartsPage() {
                       }}
                     />
                     <Tooltip
-                      formatter={(value: any, name: string) => [
-                        `$${Number(value).toLocaleString()}`,
-                        name,
-                      ]}
+                      formatter={(value: any, name: string) => {
+                        const numeric = toFiniteNumber(value)
+                        return [`$${numeric === null ? "0" : numeric.toLocaleString()}`, name]
+                      }}
                     />
                     <Legend />
                     <Area
@@ -2315,7 +2291,10 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
         {/* Chart 17: Car Price Inflation vs General CPI */}
+        <LazyChartSection chartId="car-inflation-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -2340,11 +2319,11 @@ export default function ChartsPage() {
             <CardContent className="pt-6">
               <div className="h-64 sm:h-80 md:h-96 mb-6 overflow-hidden">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={getFilteredCarData()}>
+                  <ComposedChart data={filteredCarData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="year" />
                     <YAxis domain={[90, 260]} tickFormatter={(v) => `${v}`} />
-                    <Tooltip formatter={(value: any, name: string) => [`${Number(value).toFixed(1)}`, name]} />
+                    <Tooltip formatter={(value: any, name: string) => [`${formatFixed(value, 1)}`, name]} />
                     <Legend />
                     <Area
                       type="monotone"
@@ -2407,7 +2386,10 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
         {/* Chart 18: Hidden Inflation — Shrinkflation, Skimpflation & Sneakflation */}
+        <LazyChartSection chartId="hidden-inflation-chart" minHeight={760}>
         <div className="mb-12">
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -2436,7 +2418,7 @@ export default function ChartsPage() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis type="number" tickFormatter={(v) => `${v}%`} domain={[0, 80]} />
                     <YAxis type="category" dataKey="category" width={120} tick={{ fontSize: 11 }} />
-                    <Tooltip formatter={(value: any, name: string) => [`${Number(value).toFixed(1)}%`, name]} />
+                    <Tooltip formatter={(value: any, name: string) => [`${formatFixed(value, 1)}%`, name]} />
                     <Legend />
                     <Bar dataKey="officialCPI" fill="#3b82f6" name="Official Food CPI Increase" radius={[0, 4, 4, 0]} />
                     <Bar dataKey="effectiveIncrease" fill="#ef4444" name="Effective Price-per-Unit Increase" radius={[0, 4, 4, 0]} />
@@ -2476,6 +2458,8 @@ export default function ChartsPage() {
             </CardContent>
           </Card>
         </div>
+
+        </LazyChartSection>
 
         {chartsEssay && (
           <section className="mt-20 mb-16 max-w-4xl mx-auto px-4">

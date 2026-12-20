@@ -2,11 +2,35 @@ import { NextResponse } from "next/server"
 import { requireAdminAuth } from "@/lib/admin-auth"
 import { submitFAQUpdate } from "@/lib/indexnow"
 import { getServiceClient } from "@/lib/supabase"
+import { readPublicDataJson } from "@/lib/read-public-data-json"
+
+async function loadFallbackFaqs(category: string | null) {
+  const json = await readPublicDataJson<{
+    faqs?: Array<{ id?: string; question: string; answer: string; category?: string; tags?: string[] }>
+  }>("faqs.json")
+
+  return (json.faqs ?? []).map((faq, index) => ({
+    id: faq.id || String(index + 1),
+    question: faq.question,
+    answer: faq.answer,
+    category: faq.category || category || "general",
+    tags: faq.tags || [],
+  }))
+}
+
+function faqResponse(faqs: unknown) {
+  return NextResponse.json(faqs, {
+    headers: {
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+    },
+  })
+}
 
 export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url)
+  const category = searchParams.get("category")
+
   try {
-    const { searchParams } = new URL(request.url)
-    const category = searchParams.get("category")
     const supabase = getServiceClient()
 
     let query = supabase.from("faqs").select("*").eq("is_active", true).order("order_index")
@@ -18,7 +42,7 @@ export async function GET(request: Request) {
 
     if (error) {
       console.error("Error fetching FAQs:", error)
-      return NextResponse.json({ error: "Failed to fetch FAQs" }, { status: 500 })
+      return faqResponse(await loadFallbackFaqs(category))
     }
 
     const transformedFaqs = (faqs ?? []).map((faq) => ({
@@ -29,14 +53,19 @@ export async function GET(request: Request) {
       tags: faq.tags || [],
     }))
 
-    return NextResponse.json(transformedFaqs, {
-      headers: {
-        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-      },
-    })
+    if (transformedFaqs.length === 0) {
+      return faqResponse(await loadFallbackFaqs(category))
+    }
+
+    return faqResponse(transformedFaqs)
   } catch (error) {
     console.error("Error in FAQs API:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    try {
+      return faqResponse(await loadFallbackFaqs(category))
+    } catch (fallbackError) {
+      console.error("FAQ fallback failed:", fallbackError)
+      return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    }
   }
 }
 

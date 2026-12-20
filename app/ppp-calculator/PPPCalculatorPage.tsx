@@ -193,29 +193,38 @@ export default function PPPCalculatorPage() {
       setDataLoading(false)
     }
 
-    // Step 2: Try the live IMF API directly from the browser (not via server route)
-    // The IMF blocks server/datacenter IPs (403) but allows browser requests
+    // Step 2: Refresh from the same-origin IMF proxy / snapshot. Never call imf.org from the browser.
     try {
-      const countries = ["USA", "GBR", "DEU", "JPN", "CAN", "AUS", "CHE", "FRA"]
-      const liveUrl = `https://www.imf.org/external/datamapper/api/v1/PPPEX/${countries.join("/")}`
-      const res = await fetch(liveUrl, { headers: { Accept: "application/json" } })
-      if (!res.ok) throw new Error(`IMF API ${res.status}`)
+      const res = await fetch("/api/imf?indicator=ppp-rate")
+      if (!res.ok) return
       const json = await res.json()
-      const countryData = json.values?.PPPEX as Record<string, Record<string, number>> | undefined
-      if (!countryData) throw new Error("No PPPEX values in response")
+      const payload = json?.data ?? json
+      const series = Array.isArray(payload?.series) ? payload.series : null
+      if (!series) return
 
       const rates: PPPRates = {}
-      for (const [country, yearVals] of Object.entries(countryData)) {
-        rates[country] = {}
-        for (const [year, value] of Object.entries(yearVals)) {
-          if (value !== null && value !== undefined) rates[country][year] = Number(value)
+      for (const row of series) {
+        if (!row?.country || !row?.observations) continue
+        rates[row.country] = {}
+        for (const [year, observation] of Object.entries(row.observations as Record<string, { value?: number | null } | number>)) {
+          const value = typeof observation === "object" && observation !== null ? observation.value : observation
+          if (value !== null && value !== undefined && Number.isFinite(Number(value))) {
+            rates[row.country][year] = Number(value)
+          }
         }
       }
+
+      if (Object.keys(rates).length === 0) return
       setPPPRates(rates)
-      setIsLiveData(true)
-      setSnapshotDate(new Date().toISOString().split("T")[0])
+      const usedFallback = Boolean(json?.fallback || payload?.isStaticFallback)
+      setIsLiveData(!usedFallback)
+      if (!usedFallback) {
+        setSnapshotDate(new Date().toISOString().split("T")[0])
+      } else if (typeof payload?.fetchedAt === "string" && payload.fetchedAt !== "static") {
+        setSnapshotDate(payload.fetchedAt)
+      }
     } catch {
-      // Live API unavailable from browser — static fallback already loaded above, no action needed
+      // Proxy unavailable — static fallback already loaded above
     }
   }, [])
 

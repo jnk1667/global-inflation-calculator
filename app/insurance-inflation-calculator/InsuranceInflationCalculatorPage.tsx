@@ -18,7 +18,6 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContain
 import { Tooltip } from "@/components/loose-tooltip"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
-import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
 import { dataLastUpdatedDateLabel } from "@/lib/data-coverage"
 
@@ -88,7 +87,7 @@ export default function InsuranceInflationCalculatorPage() {
   const [customInflationRate, setCustomInflationRate] = useState(4.2)
   const [insuranceData, setInsuranceData] = useState<any>(null)
   const [healthcareInflationData, setHealthcareInflationData] = useState<any>(null)
-  const [loading, setLoading] = useState(false)
+  const [forecastRequested, setForecastRequested] = useState(false)
   const [blogContent, setBlogContent] = useState("")
   const [methodology, setMethodology] = useState("")
   const [faqItems, setFaqItems] = useState<any[]>([])
@@ -297,6 +296,24 @@ export default function InsuranceInflationCalculatorPage() {
   }
 
   const result = calculateInsurance()
+  const currencySymbols: Record<string, string> = {
+    EUR: "€",
+    USD: "$",
+    GBP: "£",
+    CAD: "C$",
+    AUD: "A$",
+    CHF: "CHF",
+    JPY: "¥",
+    NZD: "NZ$",
+  }
+  const currencySymbol = currencySymbols[currency] || currency
+
+  const handleCalculateForecast = () => {
+    setForecastRequested(true)
+    requestAnimationFrame(() => {
+      document.getElementById("premium-forecast")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    })
+  }
 
   // Update region when currency changes
   useEffect(() => {
@@ -396,8 +413,10 @@ export default function InsuranceInflationCalculatorPage() {
         setBlogContent(blogEssay)
 
         const faqData = await getCachedContent("insurance_faqs", async () => {
-          const { data } = await supabase.from("faqs").select("*").eq("category", "insurance")
-          return data || []
+          const response = await fetch("/api/faqs?category=insurance")
+          if (!response.ok) return []
+          const data = await response.json()
+          return Array.isArray(data) ? data : []
         })
         setFaqItems(faqData)
 
@@ -492,7 +511,7 @@ export default function InsuranceInflationCalculatorPage() {
 
                 {/* Current Monthly Premium */}
                 <div className="space-y-2">
-                  <Label htmlFor="premium">Current Monthly Premium ($)</Label>
+                  <Label htmlFor="premium">Current Monthly Premium ({currencySymbol})</Label>
                   <Input
                     id="premium"
                     type="number"
@@ -567,14 +586,20 @@ export default function InsuranceInflationCalculatorPage() {
                 </div>
               </div>
 
-              <Button onClick={() => setLoading(!loading)} className="w-full bg-blue-600 hover:bg-blue-700">
+              <Button onClick={handleCalculateForecast} className="w-full bg-blue-600 hover:bg-blue-700">
                 Calculate Premium Forecast
               </Button>
+              {forecastRequested && result && (
+                <p className="text-sm text-center text-blue-700 dark:text-blue-300">
+                  Forecast updated: {currencySymbol}
+                  {result.projectedPremium.toFixed(0)} in {yearsToProject} years
+                </p>
+              )}
             </CardContent>
           </Card>
 
           {/* Right Column - Premium Forecast */}
-          <Card className="shadow-lg border-0">
+          <Card id="premium-forecast" className="shadow-lg border-0">
             <CardHeader className="bg-gradient-to-r from-blue-600 to-blue-400 text-white">
               <CardTitle className="flex items-center gap-2">
                 <TrendingUpIcon className="h-5 w-5" />

@@ -409,11 +409,26 @@ export default function LegacyPlannerPage() {
 
                   <Card className="border-red-200 bg-red-50 dark:bg-red-900/20">
                     <CardContent className="p-4 text-center">
-                      <TrendingDown className="h-6 w-6 text-red-600 mx-auto mb-2" />
-                      <div className="text-xl font-bold text-red-800 dark:text-red-200">
-                        {(100 - (generationData[generationData.length - 1]?.purchasingPowerRetained || 0)).toFixed(1)}%
-                      </div>
-                      <div className="text-sm text-red-700 dark:text-red-300">Purchasing Power Lost</div>
+                      {(() => {
+                        const retained = generationData[generationData.length - 1]?.purchasingPowerRetained ?? 0
+                        const lost = 100 - retained
+                        const gained = lost < 0
+                        return (
+                          <>
+                            {gained ? (
+                              <TrendingUp className="h-6 w-6 text-red-600 mx-auto mb-2" />
+                            ) : (
+                              <TrendingDown className="h-6 w-6 text-red-600 mx-auto mb-2" />
+                            )}
+                            <div className="text-xl font-bold text-red-800 dark:text-red-200">
+                              {gained ? `+${(retained - 100).toFixed(1)}%` : `${Math.max(0, lost).toFixed(1)}%`}
+                            </div>
+                            <div className="text-sm text-red-700 dark:text-red-300">
+                              {gained ? "Purchasing Power Gained" : "Purchasing Power Lost"}
+                            </div>
+                          </>
+                        )
+                      })()}
                     </CardContent>
                   </Card>
                 </div>
