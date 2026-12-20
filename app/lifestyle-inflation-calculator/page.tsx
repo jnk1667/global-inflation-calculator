@@ -19,6 +19,7 @@ const calculatorSchema = {
   browserRequirements: "Requires JavaScript. Requires HTML5.",
   aggregateRating: {
     "@type": "AggregateRating",
+    name: "Lifestyle Inflation Calculator aggregate rating",
     ratingValue: "4.8",
     ratingCount: "512",
     bestRating: "5",
@@ -26,6 +27,7 @@ const calculatorSchema = {
   },
   offers: {
     "@type": "Offer",
+    name: "Free",
     price: "0",
     priceCurrency: "USD",
   },
@@ -43,11 +45,13 @@ const calculatorSchema = {
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
+  name: "Lifestyle Inflation Calculator — Track Creep & Real Costs",
   headline: "Lifestyle Inflation Calculator — Track Creep & Real Costs",
   description:
     "Calculate your personal lifestyle inflation rate. See how much of your income growth has gone to lifestyle creep vs real price inflation, with category breakdowns across 8 currencies.",
   image: {
     "@type": "ImageObject",
+    name: "Lifestyle Inflation Calculator preview image",
     url: `${siteUrl}/opengraph-image`,
     width: 1200,
     height: 630,
@@ -62,6 +66,7 @@ const articleSchema = {
     name: "Global Inflation Calculator",
     logo: {
       "@type": "ImageObject",
+      name: "Global Inflation Calculator logo",
       url: `${siteUrl}/favicon-96x96.png`,
     },
   },
@@ -69,6 +74,7 @@ const articleSchema = {
   dateModified: "2026-07-08T00:00:00Z",
   mainEntityOfPage: {
     "@type": "WebPage",
+    name: "Lifestyle Inflation Calculator",
     "@id": `${siteUrl}${PAGE_PATH}`,
   },
 }
@@ -76,6 +82,7 @@ const articleSchema = {
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
+  name: "Lifestyle Inflation Calculator Breadcrumbs",
   itemListElement: [
     {
       "@type": "ListItem",
@@ -95,6 +102,7 @@ const breadcrumbSchema = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  name: "Lifestyle Inflation Calculator FAQ",
   mainEntity: [
     {
       "@type": "Question",
@@ -159,6 +167,11 @@ const datasetSchema = {
     name: "Global Inflation Calculator",
     url: siteUrl,
   },
+  publisher: {
+    "@type": "Organization",
+    name: "Global Inflation Calculator",
+    url: siteUrl,
+  },
   temporalCoverage: "2000/2025",
   spatialCoverage: {
     "@type": "Place",
@@ -185,6 +198,10 @@ const datasetSchema = {
         "U.S. Consumer Price Index sub-category series including food away from home (CUSR0000SEFV), transportation (CUSR0000SAT), apparel (CUSR0000SAA), shelter (CUSR0000SAH), airline fares (CUSR0000SETG01), and motor vehicle insurance. Annual index values 2000–2025. Used to compute official inflation benchmarks for USD lifestyle category spending.",
       url: "https://www.bls.gov/cpi/",
       creator: { "@type": "Organization", name: "U.S. Bureau of Labor Statistics" },
+      publisher: {
+        "@type": "Organization",
+        name: "U.S. Bureau of Labor Statistics",
+      },
       license: "https://www.bls.gov/bls/linksite.htm",
     },
     {
@@ -194,6 +211,10 @@ const datasetSchema = {
         "UK Consumer Prices Index including owner occupiers' housing costs (CPIH) sub-category data covering clothing & footwear (CP03), transport (CP07), restaurants & hotels (CP11), and airfares (CP073). Annual index values 2000–2025, base year 2015=100. Used to compute official GBP inflation benchmarks per spending category.",
       url: "https://www.ons.gov.uk/economy/inflationandpriceindices",
       creator: { "@type": "Organization", name: "UK Office for National Statistics" },
+      publisher: {
+        "@type": "Organization",
+        name: "UK Office for National Statistics",
+      },
       license: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
     },
     {
@@ -203,6 +224,10 @@ const datasetSchema = {
         "Harmonised Index of Consumer Prices (HICP) sub-category data for the Euro area covering clothing & footwear (CP03), transport (CP07), restaurants & hotels (CP11), and package holidays (CP096). Annual index values 2000–2025, base year 2015=100. Used to compute official EUR inflation benchmarks per spending category.",
       url: "https://ec.europa.eu/eurostat/web/hicp",
       creator: { "@type": "Organization", name: "Eurostat" },
+      publisher: {
+        "@type": "Organization",
+        name: "Eurostat",
+      },
       license: "https://creativecommons.org/licenses/by/4.0/",
     },
     {
@@ -212,6 +237,10 @@ const datasetSchema = {
         "Statistics Canada Consumer Price Index components covering clothing & footwear, transportation, food purchased from restaurants, and travel services for Canada. Annual index values 2000–2025, base year 2002=100. Used to compute official CAD inflation benchmarks per spending category.",
       url: "https://www.statcan.gc.ca/en/subjects-start/prices_and_price_indexes/consumer_price_indexes",
       creator: { "@type": "Organization", name: "Statistics Canada" },
+      publisher: {
+        "@type": "Organization",
+        name: "Statistics Canada",
+      },
       license: "https://www.statcan.gc.ca/en/reference/licence",
     },
     {
@@ -221,6 +250,10 @@ const datasetSchema = {
         "Australian Consumer Price Index CPI groups covering clothing & footwear, transport, food & non-alcoholic beverages (dining-out component), and recreation & culture. Annual index values 2000–2025, base year 2011–12=100. Used to compute official AUD inflation benchmarks per spending category.",
       url: "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia",
       creator: { "@type": "Organization", name: "Australian Bureau of Statistics" },
+      publisher: {
+        "@type": "Organization",
+        name: "Australian Bureau of Statistics",
+      },
       license: "https://creativecommons.org/licenses/by/4.0/",
     },
     {
@@ -230,6 +263,10 @@ const datasetSchema = {
         "Swiss Federal Statistical Office Consumer Price Index components covering clothing & footwear, transport, restaurants & hotels, and package holidays for Switzerland. Annual index values 2000–2025, base year 2020=100. Used to compute official CHF inflation benchmarks per spending category.",
       url: "https://www.bfs.admin.ch/bfs/en/home/statistics/prices/consumer-price-index.html",
       creator: { "@type": "Organization", name: "Swiss Federal Statistical Office" },
+      publisher: {
+        "@type": "Organization",
+        name: "Swiss Federal Statistical Office",
+      },
       license: "https://www.admin.ch/gov/en/start/terms-and-conditions.html",
     },
     {
@@ -239,6 +276,10 @@ const datasetSchema = {
         "Statistics Bureau of Japan Consumer Price Index by sub-group covering clothing & footwear, transport & communication, food (eating out), and travel. Annual index values 2000–2025, base year 2020=100. Used to compute official JPY inflation benchmarks per spending category.",
       url: "https://www.stat.go.jp/english/data/cpi/",
       creator: { "@type": "Organization", name: "Statistics Bureau of Japan" },
+      publisher: {
+        "@type": "Organization",
+        name: "Statistics Bureau of Japan",
+      },
       license: "https://creativecommons.org/licenses/by/4.0/",
     },
     {
@@ -248,6 +289,10 @@ const datasetSchema = {
         "Statistics New Zealand Consumer Price Index by division covering clothing & footwear, transport, restaurant meals & ready-to-eat food, and accommodation for New Zealand. Annual index values 2000–2025, base year 2017 Q2=1000. Used to compute official NZD inflation benchmarks per spending category.",
       url: "https://www.stats.govt.nz/topics/consumers-price-index",
       creator: { "@type": "Organization", name: "Stats NZ" },
+      publisher: {
+        "@type": "Organization",
+        name: "Stats NZ",
+      },
       license: "https://creativecommons.org/licenses/by/4.0/",
     },
   ],

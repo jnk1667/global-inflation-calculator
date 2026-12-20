@@ -71,6 +71,7 @@ export default function Page() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Inflation Charts & Analytics aggregate rating",
       ratingValue: "4.7",
       ratingCount: "1543",
       bestRating: "5",
@@ -78,6 +79,7 @@ export default function Page() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -86,6 +88,7 @@ export default function Page() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Charts Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -105,11 +108,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Inflation Charts & Analytics - Visualize Currency Trends Across Time",
     headline: "Inflation Charts & Analytics - Visualize Currency Trends Across Time",
     description:
       "Interactive inflation charts and analytics across 8 currencies from 1913-2025. Visualize purchasing power erosion, currency stability, healthcare inflation, and historical trends.",
     image: {
       "@type": "ImageObject",
+      name: "Charts preview image",
       url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
@@ -124,6 +129,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
       },
     },
@@ -131,6 +137,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Charts",
       "@id": "https://www.globalinflationcalculator.com/charts",
     },
   }
@@ -143,6 +150,10 @@ export default function Page() {
       "Comprehensive visualization dataset for inflation rates, purchasing power changes, currency stability rankings, and cross-currency correlations from 1913-2025.",
     url: "https://www.globalinflationcalculator.com/charts",
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -171,6 +182,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -179,6 +194,10 @@ export default function Page() {
         description: "Economic time series for inflation analysis including CPI, PCE, GDP deflator, and cross-country purchasing power parity data from the Federal Reserve Bank of St. Louis.",
         url: "https://fred.stlouisfed.org/",
         creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
@@ -193,6 +212,10 @@ export default function Page() {
           "@type": "Organization",
           name: "UK Office for National Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "UK Office for National Statistics",
+        },
         license: "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
       },
       {
@@ -201,6 +224,10 @@ export default function Page() {
         description: "Harmonised Index of Consumer Prices (HICP) for visualization and cross-country comparison across all European Union member states from 1996 onwards.",
         url: "https://ec.europa.eu/eurostat/",
         creator: {
+          "@type": "Organization",
+          name: "Eurostat - European Commission",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Eurostat - European Commission",
         },
@@ -215,6 +242,10 @@ export default function Page() {
           "@type": "Organization",
           name: "Organisation for Economic Co-operation and Development",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Organisation for Economic Co-operation and Development",
+        },
         license: "https://www.oecd.org/en/about/terms-conditions.html",
       },
     ],
@@ -223,6 +254,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Inflation Charts FAQ",
     mainEntity: [
       {
         "@type": "Question",

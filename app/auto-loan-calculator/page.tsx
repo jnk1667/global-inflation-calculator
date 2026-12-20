@@ -78,6 +78,7 @@ export default function Page() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Auto Loan Calculator aggregate rating",
       ratingValue: "4.7",
       ratingCount: "1789",
       bestRating: "5",
@@ -85,6 +86,7 @@ export default function Page() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -104,11 +106,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Auto Loan Calculator - Car Payment & Inflation-Adjusted Ownership Costs",
     headline: "Auto Loan Calculator - Car Payment & Inflation-Adjusted Ownership Costs",
     description:
       "Comprehensive guide to calculating auto loan payments with inflation analysis. Understand how car price inflation and gas costs have changed from 1985-2026 using Federal Reserve and EIA data.",
     image: {
       "@type": "ImageObject",
+      name: "Auto Loan Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -123,6 +127,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -130,6 +135,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Auto Loan Calculator",
       "@id": `${siteUrl}/auto-loan-calculator`,
     },
   }
@@ -142,6 +148,10 @@ export default function Page() {
       "Historical vehicle price inflation data and gasoline cost trends from 1985-2026, including Consumer Price Index for new vehicles, used cars, and automotive fuel prices.",
     url: `${siteUrl}/auto-loan-calculator`,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -170,6 +180,10 @@ export default function Page() {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
         license: "https://fred.stlouisfed.org/legal/",
       },
       {
@@ -179,6 +193,10 @@ export default function Page() {
           "Consumer Price Index for used cars and trucks (CUSR0000SETA02), providing historical pricing trends for the secondary automobile market from 1985 onwards.",
         url: "https://fred.stlouisfed.org/series/CUSR0000SETA02",
         creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
@@ -194,6 +212,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Energy Information Administration",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Energy Information Administration",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -206,6 +228,10 @@ export default function Page() {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
         license: "https://fred.stlouisfed.org/legal/",
       },
     ],
@@ -214,6 +240,7 @@ export default function Page() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Auto Loan Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -233,6 +260,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Auto Loan Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

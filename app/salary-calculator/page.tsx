@@ -45,6 +45,7 @@ export default function SalaryCalculatorPageRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Salary Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "2156",
       bestRating: "5",
@@ -52,6 +53,7 @@ export default function SalaryCalculatorPageRoute() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -68,11 +70,13 @@ export default function SalaryCalculatorPageRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Salary Calculator - Inflation-Adjusted Wage & Real Purchasing Power Analysis",
     headline: "Salary Calculator - Inflation-Adjusted Wage & Real Purchasing Power Analysis",
     description:
       "Comprehensive guide to calculating inflation-adjusted salaries and real wages from 1913-2026. Compare nominal vs real purchasing power using official BLS Consumer Price Index data.",
     image: {
       "@type": "ImageObject",
+      name: "Salary Calculator preview image",
       url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
@@ -87,6 +91,7 @@ export default function SalaryCalculatorPageRoute() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
       },
     },
@@ -94,6 +99,7 @@ export default function SalaryCalculatorPageRoute() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Salary Calculator",
       "@id": "https://www.globalinflationcalculator.com/salary-calculator",
     },
   }
@@ -106,6 +112,10 @@ export default function SalaryCalculatorPageRoute() {
       "Historical Consumer Price Index (CPI) data for 8 currencies from 1913-2026, enabling accurate inflation-adjusted salary calculations and real wage comparisons across 113 years of economic data.",
     url: "https://www.globalinflationcalculator.com/salary-calculator",
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -165,6 +175,10 @@ export default function SalaryCalculatorPageRoute() {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -174,6 +188,10 @@ export default function SalaryCalculatorPageRoute() {
           "Consumer Prices Index (CPI) and Retail Prices Index (RPI) for the United Kingdom from 1947 to 2026, providing comprehensive inflation measures for wage adjustment calculations.",
         url: "https://www.ons.gov.uk/economy/inflationandpriceindices",
         creator: {
+          "@type": "Organization",
+          name: "UK Office for National Statistics",
+        },
+        publisher: {
           "@type": "Organization",
           name: "UK Office for National Statistics",
         },
@@ -189,6 +207,10 @@ export default function SalaryCalculatorPageRoute() {
           "@type": "Organization",
           name: "Eurostat - European Commission",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Eurostat - European Commission",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
       {
@@ -198,6 +220,10 @@ export default function SalaryCalculatorPageRoute() {
           "Consumer Price Index for Canada from 1914 to 2026, tracking changes in the price level of a basket of consumer goods and services for Canadian wage adjustments.",
         url: "https://www150.statcan.gc.ca/n1/en/type/data",
         creator: {
+          "@type": "Organization",
+          name: "Statistics Canada",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Statistics Canada",
         },
@@ -213,6 +239,10 @@ export default function SalaryCalculatorPageRoute() {
           "@type": "Organization",
           name: "Australian Bureau of Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Australian Bureau of Statistics",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
       {
@@ -222,6 +252,10 @@ export default function SalaryCalculatorPageRoute() {
           "Swiss Consumer Price Index from 1922 to 2026, measuring inflation in Switzerland across all major expenditure categories for accurate wage comparisons.",
         url: "https://www.bfs.admin.ch/bfs/en/home/statistics/prices.html",
         creator: {
+          "@type": "Organization",
+          name: "Swiss Federal Statistical Office",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Swiss Federal Statistical Office",
         },
@@ -237,6 +271,10 @@ export default function SalaryCalculatorPageRoute() {
           "@type": "Organization",
           name: "Statistics Bureau of Japan",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Statistics Bureau of Japan",
+        },
         license: "https://www.stat.go.jp/english/info/guide.html",
       },
       {
@@ -249,6 +287,10 @@ export default function SalaryCalculatorPageRoute() {
           "@type": "Organization",
           name: "Stats NZ (Statistics New Zealand)",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Stats NZ (Statistics New Zealand)",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
     ],
@@ -257,6 +299,7 @@ export default function SalaryCalculatorPageRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Salary Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -276,6 +319,7 @@ export default function SalaryCalculatorPageRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Salary Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

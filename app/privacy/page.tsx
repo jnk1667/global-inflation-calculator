@@ -62,6 +62,7 @@ export default function PrivacyPolicy() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Privacy Policy Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",

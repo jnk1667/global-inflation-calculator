@@ -76,6 +76,7 @@ export default function AboutPage() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "About Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",

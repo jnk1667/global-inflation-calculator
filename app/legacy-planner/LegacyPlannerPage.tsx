@@ -102,6 +102,7 @@ const structuredData = {
   operatingSystem: "Web Browser",
   offers: {
     "@type": "Offer",
+    name: "Free",
     price: "0",
     priceCurrency: "USD",
   },

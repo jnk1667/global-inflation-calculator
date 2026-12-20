@@ -78,6 +78,7 @@ export default function EducationInflationCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Education Inflation Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "741",
       bestRating: "5",
@@ -86,8 +87,10 @@ export default function EducationInflationCalculatorRoute() {
     review: [
       {
         "@type": "Review",
+        name: "Tuition rose much faster than general inflation",
         reviewRating: {
           "@type": "Rating",
+          name: "Review rating",
           ratingValue: "5",
           bestRating: "5",
         },
@@ -100,8 +103,10 @@ export default function EducationInflationCalculatorRoute() {
       },
       {
         "@type": "Review",
+        name: "UK tuition history is well sourced",
         reviewRating: {
           "@type": "Rating",
+          name: "Review rating",
           ratingValue: "5",
           bestRating: "5",
         },
@@ -115,6 +120,7 @@ export default function EducationInflationCalculatorRoute() {
     ],
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -133,6 +139,7 @@ export default function EducationInflationCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Education Inflation Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -152,12 +159,14 @@ export default function EducationInflationCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Education Inflation Calculator 2026 — How Much Has University Tuition Really Risen?",
     headline:
       "Education Inflation Calculator 2026 — How Much Has University Tuition Really Risen?",
     description:
       "A comprehensive education cost inflation calculator comparing tuition rises to official Education CPI across 8 currencies (1990–2025). Uses data from BLS CUSR0000SAE1, ONS D7C5, Eurostat HICP CP10, Statistics Canada Table 18-10-0004-01, ABS CPI 6401.0, Swiss FSO, Statistics Bureau of Japan, Stats NZ Group 11, and NCES IPEDS.",
     image: {
       "@type": "ImageObject",
+      name: "Education Inflation Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -172,6 +181,7 @@ export default function EducationInflationCalculatorRoute() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -179,6 +189,7 @@ export default function EducationInflationCalculatorRoute() {
     dateModified: "2026-06-12T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Education Inflation Calculator",
       "@id": `${siteUrl}${PAGE_PATH}`,
     },
   }
@@ -237,6 +248,11 @@ export default function EducationInflationCalculatorRoute() {
           name: "US Bureau of Labor Statistics (BLS)",
           url: "https://www.bls.gov",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "US Bureau of Labor Statistics (BLS)",
+          url: "https://www.bls.gov",
+        },
         url: "https://www.bls.gov/cpi/",
         license: "https://www.bls.gov/bls/linksite.htm",
       },
@@ -246,6 +262,11 @@ export default function EducationInflationCalculatorRoute() {
         description:
           "UK Office for National Statistics CPIH sub-index D7C5 (CP09 — Education), annual series. Tuition fee history from UK Parliament records: England capped fees from £1,000 (1998) through £3,000 (2006), £9,000 (2012), to £9,250 (2017).",
         creator: {
+          "@type": "Organization",
+          name: "Office for National Statistics (ONS)",
+          url: "https://www.ons.gov.uk",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Office for National Statistics (ONS)",
           url: "https://www.ons.gov.uk",
@@ -263,6 +284,11 @@ export default function EducationInflationCalculatorRoute() {
           name: "Eurostat",
           url: "https://ec.europa.eu/eurostat",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Eurostat",
+          url: "https://ec.europa.eu/eurostat",
+        },
         url: "https://ec.europa.eu/eurostat/web/education-and-training/data/database",
         license: "https://ec.europa.eu/eurostat/web/main/about-us/policies/copyright",
       },
@@ -272,6 +298,11 @@ export default function EducationInflationCalculatorRoute() {
         description:
           "Statistics Canada CPI Table 18-10-0004-01 vector v41691198 (Education sub-component, 2002=100, monthly 1973–2026) and Table 37-10-0045-01 average undergraduate tuition fees by field of study and province, 2006/07–2025/26.",
         creator: {
+          "@type": "Organization",
+          name: "Statistics Canada",
+          url: "https://www.statcan.gc.ca",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Statistics Canada",
           url: "https://www.statcan.gc.ca",
@@ -319,6 +350,7 @@ export default function EducationInflationCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Education Inflation Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

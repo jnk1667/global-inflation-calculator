@@ -81,6 +81,7 @@ export default function StudentLoanCalculator() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Student Loan Calculator aggregate rating",
       ratingValue: "4.6",
       ratingCount: "1892",
       bestRating: "5",
@@ -88,6 +89,7 @@ export default function StudentLoanCalculator() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -105,11 +107,13 @@ export default function StudentLoanCalculator() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Student Loan Calculator - Compare Repayment Plans & Income-Driven Options",
     headline: "Student Loan Calculator - Compare Repayment Plans & Income-Driven Options",
     description:
       "Comprehensive guide to calculating student loan payments with real BLS salary data by occupation and College Scorecard earnings by major. Compare federal and private loan repayment plans.",
     image: {
       "@type": "ImageObject",
+      name: "Student Loan Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -124,6 +128,7 @@ export default function StudentLoanCalculator() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -131,6 +136,7 @@ export default function StudentLoanCalculator() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Student Loan Calculator",
       "@id": `${siteUrl}/student-loan-calculator`,
     },
   }
@@ -143,6 +149,10 @@ export default function StudentLoanCalculator() {
       "Comprehensive dataset combining federal student loan interest rates (2013-2026), BLS occupational salary data, College Scorecard earnings by major, and HHS poverty guidelines for income-driven repayment calculations.",
     url: `${siteUrl}/student-loan-calculator`,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -172,6 +182,10 @@ export default function StudentLoanCalculator() {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -181,6 +195,10 @@ export default function StudentLoanCalculator() {
           "Median earnings data by college major (CIP code) 10 years after enrollment, including 25th and 75th percentile earnings and sample sizes for over 1,000 fields of study from the College Scorecard API.",
         url: "https://collegescorecard.ed.gov/data/",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Department of Education",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Department of Education",
         },
@@ -196,6 +214,10 @@ export default function StudentLoanCalculator() {
           "@type": "Organization",
           name: "U.S. Department of Education - Federal Student Aid",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Department of Education - Federal Student Aid",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -205,6 +227,10 @@ export default function StudentLoanCalculator() {
           "Annual poverty guidelines issued by the Department of Health and Human Services for the 48 contiguous states and DC, Alaska, and Hawaii, used to calculate discretionary income for income-driven repayment plans.",
         url: "https://aspe.hhs.gov/poverty-guidelines",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Department of Health and Human Services",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Department of Health and Human Services",
         },
@@ -220,6 +246,10 @@ export default function StudentLoanCalculator() {
           "@type": "Organization",
           name: "Internal Revenue Service",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Internal Revenue Service",
+        },
         license: "https://www.usa.gov/government-works",
       },
     ],
@@ -228,6 +258,7 @@ export default function StudentLoanCalculator() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Student Loan Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -247,6 +278,7 @@ export default function StudentLoanCalculator() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Student Loan Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

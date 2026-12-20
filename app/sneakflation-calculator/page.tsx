@@ -83,6 +83,7 @@ export default function SneakflationCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Free Sneakflation Calculator aggregate rating",
       ratingValue: "4.9",
       ratingCount: "183",
       bestRating: "5",
@@ -90,6 +91,7 @@ export default function SneakflationCalculatorRoute() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -114,7 +116,10 @@ export default function SneakflationCalculatorRoute() {
         reviewBody:
           "I loaded the airline preset and added my streaming services on top. Came out to over £800 a year in fees I didn't realise I was paying compared to 5 years ago. The 5-year projection was genuinely alarming. Brilliant tool.",
         name: "Revealed £800+ in hidden annual fees I hadn't noticed",
-        reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5", worstRating: "1" },
+        reviewRating: {
+          "@type": "Rating",
+          name: "Review rating",
+          ratingValue: "5", bestRating: "5", worstRating: "1" },
       },
       {
         "@type": "Review",
@@ -123,7 +128,10 @@ export default function SneakflationCalculatorRoute() {
         reviewBody:
           "As someone who travels frequently for work, the airline and hotel preset was eye-opening. The checked bag, seat selection, and resort fee combined to $2,400 extra per year compared to what I was paying in 2019. This calculator should be required reading.",
         name: "The travel fee burden is staggering — this calculator proves it",
-        reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5", worstRating: "1" },
+        reviewRating: {
+          "@type": "Rating",
+          name: "Review rating",
+          ratingValue: "5", bestRating: "5", worstRating: "1" },
       },
     ],
   }
@@ -198,6 +206,11 @@ export default function SneakflationCalculatorRoute() {
           name: "Bureau of Transportation Statistics, US Department of Transportation",
           url: "https://www.bts.gov",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Bureau of Transportation Statistics, US Department of Transportation",
+          url: "https://www.bts.gov",
+        },
         license: "https://www.usa.gov/government-copyright",
         url: "https://www.bts.gov/topics/airlines-and-airports/baggage-fees",
       },
@@ -207,6 +220,11 @@ export default function SneakflationCalculatorRoute() {
         description:
           "Published reports and enforcement actions by the US Federal Trade Commission documenting the scope and financial impact of hidden fees, drip pricing, and junk fees across consumer service sectors including hospitality, banking, and telecommunications.",
         creator: {
+          "@type": "Organization",
+          name: "US Federal Trade Commission (FTC)",
+          url: "https://www.ftc.gov",
+        },
+        publisher: {
           "@type": "Organization",
           name: "US Federal Trade Commission (FTC)",
           url: "https://www.ftc.gov",
@@ -224,6 +242,11 @@ export default function SneakflationCalculatorRoute() {
           name: "Financial Conduct Authority (FCA)",
           url: "https://www.fca.org.uk",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Financial Conduct Authority (FCA)",
+          url: "https://www.fca.org.uk",
+        },
         license: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
         url: "https://www.fca.org.uk/publications/market-studies/ms19-1-3-retail-banking-market-study-final-report",
       },
@@ -233,6 +256,7 @@ export default function SneakflationCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Sneakflation Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -252,12 +276,14 @@ export default function SneakflationCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Free Sneakflation Calculator 2026 — Expose Every Hidden Fee, Surcharge, and Removed Perk",
     headline:
       "Free Sneakflation Calculator 2026 — Expose Every Hidden Fee, Surcharge, and Removed Perk",
   description:
   "A comprehensive guide to understanding and calculating sneakflation — the hidden inflation caused by companies adding new fees, raising existing ones, or quietly removing previously included benefits while keeping the headline price unchanged. Includes a free interactive multi-row fee tracker for 8 currencies with annual totals, historical estimates, and 5-year projections.",
   image: {
   "@type": "ImageObject",
+  name: "Sneakflation Calculator preview image",
   url: `${siteUrl}/opengraph-image`,
   width: 1200,
   height: 630,
@@ -272,6 +298,7 @@ export default function SneakflationCalculatorRoute() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -279,6 +306,7 @@ export default function SneakflationCalculatorRoute() {
   dateModified: "2026-04-29T00:00:00Z",
   mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Sneakflation Calculator",
       "@id": `${siteUrl}${PAGE_PATH}`,
     },
   }
@@ -332,6 +360,7 @@ export default function SneakflationCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Sneakflation Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

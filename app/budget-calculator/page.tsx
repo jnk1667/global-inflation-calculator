@@ -66,11 +66,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "50/30/20 Budget Calculator - Master the Simple Budgeting Rule",
     headline: "50/30/20 Budget Calculator - Master the Simple Budgeting Rule",
     description:
       "Comprehensive guide to the 50/30/20 budget rule with inflation-adjusted planning. Split your income into 50% needs, 30% wants, and 20% savings using official BLS and Federal Reserve data.",
     image: {
       "@type": "ImageObject",
+      name: "50/30/20 Budget Calculator preview image",
       url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
@@ -85,6 +87,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
       },
     },
@@ -92,6 +95,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "50/30/20 Budget Calculator",
       "@id": "https://www.globalinflationcalculator.com/budget-calculator",
     },
   }
@@ -104,6 +108,10 @@ export default function Page() {
       `Comprehensive dataset combining U.S. inflation (${currencyFreshness("USD")?.annualRate} as of ${currencyFreshness("USD")?.latestPeriod}), Treasury savings rates, median household income data, and consumer spending patterns from BLS and the Federal Reserve for 50/30/20 budget planning.`,
     url: "https://www.globalinflationcalculator.com/budget-calculator",
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -133,6 +141,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -142,6 +154,10 @@ export default function Page() {
           "Annual survey data on household spending patterns across housing, transportation, food, healthcare, and entertainment categories, providing real-world benchmarks for validating 50/30/20 budget allocations against average American spending.",
         url: "https://www.bls.gov/cex/",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
@@ -157,6 +173,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Census Bureau",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Census Bureau",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -166,6 +186,10 @@ export default function Page() {
           "Historical personal saving rate data from FRED showing how American households allocate income to savings versus consumption, validating the 20% savings target in the 50/30/20 rule.",
         url: "https://fred.stlouisfed.org/series/PSAVERT",
         creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
@@ -181,6 +205,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Department of the Treasury",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury",
+        },
         license: "https://www.usa.gov/government-works",
       },
     ],
@@ -189,6 +217,7 @@ export default function Page() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "50/30/20 Budget Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -216,6 +245,7 @@ export default function Page() {
     operatingSystem: "Any",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "50/30/20 Budget Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "1654",
       bestRating: "5",
@@ -223,6 +253,7 @@ export default function Page() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -231,6 +262,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "50/30/20 Budget Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

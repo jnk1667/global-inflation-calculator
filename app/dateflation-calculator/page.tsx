@@ -45,6 +45,7 @@ export default function DateflationCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Dateflation Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "892",
       bestRating: "5",
@@ -52,6 +53,7 @@ export default function DateflationCalculatorRoute() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -77,12 +79,13 @@ export default function DateflationCalculatorRoute() {
     operatingSystem: "Web",
     url: `${siteUrl}/dateflation-calculator`,
     offers: {
-      "@type": "Offer",
+      "@type": "Offer", name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Dateflation Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "412",
       bestRating: "5",
@@ -97,7 +100,10 @@ export default function DateflationCalculatorRoute() {
         reviewBody:
           "Finally a calculator that shows exactly how much dateflation has hit my wallet. I started dating in 2019 and had no idea my dinner dates had gone up nearly 60% until I used this. The CPI comparison feature is brilliant.",
         name: "Opened my eyes to how much dating has inflated",
-        reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5", worstRating: "1" },
+        reviewRating: {
+          "@type": "Rating",
+          name: "Review rating",
+          ratingValue: "5", bestRating: "5", worstRating: "1" },
       },
       {
         "@type": "Review",
@@ -106,7 +112,10 @@ export default function DateflationCalculatorRoute() {
         reviewBody:
           "The pre-filled survey data is a really smart touch — I just tweaked the numbers slightly and got my exact situation. The annual extra spend was genuinely shocking. Great for a budget conversation with a partner.",
         name: "Smart tool, shocking results — highly recommended",
-        reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5", worstRating: "1" },
+        reviewRating: {
+          "@type": "Rating",
+          name: "Review rating",
+          ratingValue: "5", bestRating: "5", worstRating: "1" },
       },
       {
         "@type": "Review",
@@ -115,7 +124,10 @@ export default function DateflationCalculatorRoute() {
         reviewBody:
           "Love that it includes Japanese Yen support with the correct gender-split context. Most global finance tools ignore Japan entirely. The eating-out CPI data is from the Statistics Bureau of Japan which is authoritative.",
         name: "Great Japanese Yen support — rare for a dating cost tool",
-        reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5", worstRating: "1" },
+        reviewRating: {
+          "@type": "Rating",
+          name: "Review rating",
+          ratingValue: "5", bestRating: "5", worstRating: "1" },
       },
     ],
   }
@@ -123,6 +135,7 @@ export default function DateflationCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Dateflation Calculator Breadcrumbs",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
       { "@type": "ListItem", position: 2, name: "Dateflation Calculator", item: `${siteUrl}/dateflation-calculator` },
@@ -132,12 +145,14 @@ export default function DateflationCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Dateflation Calculator: How Much More Expensive Has Dating Become?",
     headline:
       "Dateflation Calculator: How Much More Expensive Has Dating Become?",
     description:
       "A comprehensive guide to understanding and calculating dateflation — the hidden inflation in the cost of going on dates. Covers survey data from the US, UK, Canada, Australia, and Japan, with a free interactive calculator comparing personal date cost increases to official eating-out CPI benchmarks.",
     image: {
       "@type": "ImageObject",
+      name: "Dateflation Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -150,11 +165,11 @@ export default function DateflationCalculatorRoute() {
     publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
-      logo: { "@type": "ImageObject", url: `${siteUrl}/favicon-96x96.png` },
+      logo: { "@type": "ImageObject", name: "Global Inflation Calculator logo", url: `${siteUrl}/favicon-96x96.png` },
     },
     datePublished: "2026-05-16T00:00:00Z",
     dateModified: "2026-05-16T00:00:00Z",
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}/dateflation-calculator` },
+    mainEntityOfPage: { "@type": "WebPage", name: "Dateflation Calculator", "@id": `${siteUrl}/dateflation-calculator` },
   }
 
   const datasetSchema = {
@@ -209,6 +224,10 @@ export default function DateflationCalculatorRoute() {
         description:
           "Nationally representative annual survey of financial wellbeing and spending behaviour conducted by Ipsos for BMO Financial Group. Covers n=2,500 US adults and n=2,500 Canadian adults. Reports average per-date spending for respondents who dated in the prior 12 months: US $168 (2025), $189 (2026); Canada CA$173 (2025), CA$174 (2026).",
         creator: { "@type": "Organization", name: "BMO Financial Group / Ipsos" },
+        publisher: {
+          "@type": "Organization",
+          name: "BMO Financial Group / Ipsos",
+        },
         url: "https://usnewsroom.bmo.com/2026-02-11-Date-flation-Hits-Hard-Average-Date-Spend-Nears-200-BMO-Real-Financial-Progress-Index",
         license: "https://www.bmo.com/en-ca/main/about-bmo/legal/",
       },
@@ -218,6 +237,10 @@ export default function DateflationCalculatorRoute() {
         description:
           "Official US Consumer Price Index sub-series CUUS0000SEFV, measuring price change for food consumed away from home (restaurants, fast food, cafes). Published monthly by the US Bureau of Labor Statistics; annual averages used here from 2010 to 2025 as the official CPI benchmark for US date cost comparisons.",
         creator: { "@type": "Organization", name: "US Bureau of Labor Statistics" },
+        publisher: {
+          "@type": "Organization",
+          name: "US Bureau of Labor Statistics",
+        },
         url: "https://fred.stlouisfed.org/series/CUUS0000SEFV",
         license: "https://www.bls.gov/bls/linksite.htm",
       },
@@ -227,6 +250,10 @@ export default function DateflationCalculatorRoute() {
         description:
           "UK Consumer Price Index including owner-occupiers' housing costs (CPIH) sub-index series L557, covering restaurants and cafes (division 11.1.1), base year 2015=100. Published by the UK Office for National Statistics; annual averages from 2015 to 2025 used as the official CPI benchmark for GBP date cost comparisons.",
         creator: { "@type": "Organization", name: "UK Office for National Statistics" },
+        publisher: {
+          "@type": "Organization",
+          name: "UK Office for National Statistics",
+        },
         url: "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/l557/mm23",
         license: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
       },
@@ -236,6 +263,10 @@ export default function DateflationCalculatorRoute() {
         description:
           "Statistics Canada Consumer Price Index vector v41692930, measuring price change for food purchased from restaurants across Canada. Annual averages from 2015 to 2025 used as the official CPI benchmark for CAD date cost comparisons and historical back-calculation of Canadian date costs prior to the 2025 BMO survey anchor.",
         creator: { "@type": "Organization", name: "Statistics Canada" },
+        publisher: {
+          "@type": "Organization",
+          name: "Statistics Canada",
+        },
         url: "https://www150.statcan.gc.ca/t1/tbl1/en/dtbl/54155460",
         license: "https://www.statcan.gc.ca/en/reference/licence",
       },
@@ -245,6 +276,10 @@ export default function DateflationCalculatorRoute() {
         description:
           "Australian Bureau of Statistics Consumer Price Index sub-series A2325807C, measuring price change for meals out and take-away foods across Australian capital cities. Annual averages from 2015 to 2025 used as the official CPI benchmark for AUD date cost comparisons and projection from the 2022 Yahoo Finance Australia survey anchor.",
         creator: { "@type": "Organization", name: "Australian Bureau of Statistics" },
+        publisher: {
+          "@type": "Organization",
+          name: "Australian Bureau of Statistics",
+        },
         url: "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia",
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
@@ -254,6 +289,10 @@ export default function DateflationCalculatorRoute() {
         description:
           "Consumer Price Index eating-out sub-index published by the Statistics Bureau of Japan, Ministry of Internal Affairs and Communications, base year 2020=100. Annual averages from 2015 to 2025 used as the official CPI benchmark for JPY date cost comparisons and historical back-calculation from the 2023 trami.jp survey anchor (n=1,000+, average date cost ¥12,491).",
         creator: { "@type": "Organization", name: "Statistics Bureau of Japan, Ministry of Internal Affairs and Communications" },
+        publisher: {
+          "@type": "Organization",
+          name: "Statistics Bureau of Japan, Ministry of Internal Affairs and Communications",
+        },
         url: "https://www.stat.go.jp/english/data/cpi/",
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
@@ -309,6 +348,7 @@ export default function DateflationCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Dateflation Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

@@ -80,6 +80,7 @@ export default function EmergencyFundCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Emergency Fund Calculator aggregate rating",
       ratingValue: "4.7",
       ratingCount: "1523",
       bestRating: "5",
@@ -87,6 +88,7 @@ export default function EmergencyFundCalculatorRoute() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -104,11 +106,13 @@ export default function EmergencyFundCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Emergency Fund Calculator - Build Financial Security with 3-6 Month Savings",
     headline: "Emergency Fund Calculator - Build Financial Security with 3-6 Month Savings",
     description:
       "Comprehensive guide to calculating emergency fund needs with inflation adjustment. Plan for recession using real BLS salary data and Treasury interest rates for optimal savings strategies.",
     image: {
       "@type": "ImageObject",
+      name: "Emergency Fund Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -123,6 +127,7 @@ export default function EmergencyFundCalculatorRoute() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -130,6 +135,7 @@ export default function EmergencyFundCalculatorRoute() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Emergency Fund Calculator",
       "@id": `${siteUrl}/emergency-fund-calculator`,
     },
   }
@@ -142,6 +148,10 @@ export default function EmergencyFundCalculatorRoute() {
       "Comprehensive dataset combining BLS occupational salary data, U.S. Treasury savings rates (3-month bills at 3.67%, I-Bonds at 4.03%), Federal Reserve economic indicators, and inflation data for emergency fund planning in 2026.",
     url: `${siteUrl}/emergency-fund-calculator`,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -171,6 +181,10 @@ export default function EmergencyFundCalculatorRoute() {
           "@type": "Organization",
           name: "U.S. Department of the Treasury",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -180,6 +194,10 @@ export default function EmergencyFundCalculatorRoute() {
           "2024 Occupational Employment and Wage Statistics (OEWS) survey data providing mean annual wages and hourly wages for over 800 detailed occupations, used for calculating personalized emergency fund targets based on actual income.",
         url: "https://www.bls.gov/oes/",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
@@ -195,6 +213,10 @@ export default function EmergencyFundCalculatorRoute() {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
         license: "https://fred.stlouisfed.org/legal/",
       },
       {
@@ -204,6 +226,10 @@ export default function EmergencyFundCalculatorRoute() {
           `U.S. Bureau of Labor Statistics Consumer Price Index (CPI-U) data through ${currencyFreshness("USD")?.latestPeriod}, used to calculate inflation-adjusted emergency fund targets and maintain real purchasing power over time.`,
         url: "https://www.bls.gov/cpi/",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
@@ -219,6 +245,10 @@ export default function EmergencyFundCalculatorRoute() {
           "@type": "Organization",
           name: "Federal Deposit Insurance Corporation",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Federal Deposit Insurance Corporation",
+        },
         license: "https://www.usa.gov/government-works",
       },
     ],
@@ -227,6 +257,7 @@ export default function EmergencyFundCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Emergency Fund Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -246,6 +277,7 @@ export default function EmergencyFundCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Emergency Fund Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

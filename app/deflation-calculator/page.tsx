@@ -82,6 +82,7 @@ export default function DeflationCalculator() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Deflation Calculator aggregate rating",
       ratingValue: "4.7",
       ratingCount: "1834",
       bestRating: "5",
@@ -89,6 +90,7 @@ export default function DeflationCalculator() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -107,6 +109,7 @@ export default function DeflationCalculator() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Deflation Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -126,11 +129,13 @@ export default function DeflationCalculator() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Deflation Calculator - Track Purchasing Power Growth with Scarce Assets",
     headline: "Deflation Calculator - Track Purchasing Power Growth with Scarce Assets",
     description:
       "Learn how deflationary assets like Gold, Silver, Crude Oil, Bitcoin, and Ethereum help preserve and grow purchasing power over time through scarcity mechanisms.",
     image: {
       "@type": "ImageObject",
+      name: "Deflation Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -145,6 +150,7 @@ export default function DeflationCalculator() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -152,6 +158,7 @@ export default function DeflationCalculator() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Deflation Calculator",
       "@id": `${siteUrl}/deflation-calculator`,
     },
   }
@@ -164,6 +171,10 @@ export default function DeflationCalculator() {
       "Historical price data for scarce assets including Gold (1985-2025), Silver (1985-2025), Crude Oil WTI (1985-2025), Bitcoin (2013-2025), and Ethereum (2015-2025).",
     url: `${siteUrl}/deflation-calculator`,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -180,6 +191,10 @@ export default function DeflationCalculator() {
           "@type": "Organization",
           name: "ICE Benchmark Administration",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "ICE Benchmark Administration",
+        },
         license: "https://www.lbma.org.uk/prices-and-data/lbma-gold-price",
       },
       {
@@ -188,6 +203,10 @@ export default function DeflationCalculator() {
         description: "Historical West Texas Intermediate (WTI) crude oil spot prices and petroleum market statistics from 1985 to present, published by the U.S. Department of Energy.",
         url: "https://www.eia.gov/petroleum/",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Energy Information Administration",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Energy Information Administration",
         },
@@ -202,6 +221,10 @@ export default function DeflationCalculator() {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
         license: "https://fred.stlouisfed.org/legal/",
       },
     ],
@@ -210,6 +233,7 @@ export default function DeflationCalculator() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Deflation Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

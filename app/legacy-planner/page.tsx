@@ -82,6 +82,7 @@ export default function LegacyPlannerPageWrapper() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Legacy Planner aggregate rating",
       ratingValue: "4.7",
       ratingCount: "1089",
       bestRating: "5",
@@ -89,6 +90,7 @@ export default function LegacyPlannerPageWrapper() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -106,11 +108,13 @@ export default function LegacyPlannerPageWrapper() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Legacy Planner - Multi-Generation Wealth Transfer Calculator",
     headline: "Legacy Planner - Multi-Generation Wealth Transfer Calculator",
     description:
       "Comprehensive guide to legacy planning and multi-generational wealth transfer. Calculate how inflation and healthcare costs affect inheritance across generations with official BLS inflation data.",
     image: {
       "@type": "ImageObject",
+      name: "Legacy Planner preview image",
       url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
@@ -125,6 +129,7 @@ export default function LegacyPlannerPageWrapper() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
       },
     },
@@ -132,6 +137,7 @@ export default function LegacyPlannerPageWrapper() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Legacy Planner",
       "@id": "https://www.globalinflationcalculator.com/legacy-planner",
     },
   }
@@ -144,6 +150,10 @@ export default function LegacyPlannerPageWrapper() {
       "Comprehensive dataset combining U.S. inflation rates, healthcare cost inflation (81% higher than general inflation), estate tax exemption levels ($13.99M individual/$27.98M couple for 2026), and multi-generational wealth erosion analysis for legacy planning across 100+ years.",
     url: "https://www.globalinflationcalculator.com/legacy-planner",
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -173,6 +183,10 @@ export default function LegacyPlannerPageWrapper() {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -182,6 +196,10 @@ export default function LegacyPlannerPageWrapper() {
           "Healthcare inflation runs 81% higher than general inflation (approximately 5.1% for USD vs 2.8% general inflation), significantly impacting long-term legacy planning as medical expenses erode wealth faster than other categories, particularly affecting elderly generations.",
         url: "https://www.bls.gov/cpi/factsheets/medical-care.htm",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
@@ -197,6 +215,10 @@ export default function LegacyPlannerPageWrapper() {
           "@type": "Organization",
           name: "Internal Revenue Service",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Internal Revenue Service",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -206,6 +228,10 @@ export default function LegacyPlannerPageWrapper() {
           "Actuarial life expectancy data used to calculate realistic multi-generational wealth transfer timelines, average inheritance ages by generation, and longevity-adjusted estate planning scenarios spanning 100+ years.",
         url: "https://www.ssa.gov/oact/STATS/table4c6.html",
         creator: {
+          "@type": "Organization",
+          name: "Social Security Administration",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Social Security Administration",
         },
@@ -221,6 +247,10 @@ export default function LegacyPlannerPageWrapper() {
           "@type": "Organization",
           name: "S&P 500 Historical Data",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "S&P 500 Historical Data",
+        },
         license: "https://www.investopedia.com/legal-4768893#toc-license-to-use-website",
       },
     ],
@@ -229,6 +259,7 @@ export default function LegacyPlannerPageWrapper() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Legacy Planner Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -248,6 +279,7 @@ export default function LegacyPlannerPageWrapper() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Legacy Planner FAQ",
     mainEntity: [
       {
         "@type": "Question",

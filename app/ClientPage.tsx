@@ -911,6 +911,7 @@ export default function ClientPage() {
             browserRequirements: "Requires JavaScript. Requires HTML5.",
             aggregateRating: {
               "@type": "AggregateRating",
+              name: "Global Inflation Calculator aggregate rating",
               ratingValue: "4.9",
               ratingCount: "3847",
               bestRating: "5",
@@ -918,6 +919,7 @@ export default function ClientPage() {
             },
             offers: {
               "@type": "Offer",
+              name: "Free",
               price: "0",
               priceCurrency: "USD",
               availability: "https://schema.org/InStock",
@@ -950,6 +952,7 @@ export default function ClientPage() {
           data={{
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
+            name: "Inflation Calculator Breadcrumbs",
             itemListElement: [
               {
                 "@type": "ListItem",

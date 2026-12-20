@@ -55,6 +55,7 @@ export default function Page() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Mortgage Calculator aggregate rating",
       ratingValue: "4.7",
       ratingCount: "2345",
       bestRating: "5",
@@ -62,6 +63,7 @@ export default function Page() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -78,11 +80,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Mortgage Calculator - Historical Home Affordability & Price-to-Income Analysis",
     headline: "Mortgage Calculator - Historical Home Affordability & Price-to-Income Analysis",
     description:
       "Comprehensive guide to calculating mortgage affordability using Case-Shiller Home Price Index and median income data from 1987-2026. Analyze how home affordability has changed over nearly 40 years.",
     image: {
       "@type": "ImageObject",
+      name: "Mortgage Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -97,6 +101,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -104,6 +109,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Mortgage Calculator",
       "@id": `${siteUrl}/mortgage-calculator`,
     },
   }
@@ -116,6 +122,10 @@ export default function Page() {
       "Comprehensive dataset combining S&P CoreLogic Case-Shiller Home Price Index with U.S. Census Bureau median household income data from 1987-2026, enabling detailed analysis of home affordability trends and price-to-income ratios across 40 years.",
     url: `${siteUrl}/mortgage-calculator`,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -145,6 +155,10 @@ export default function Page() {
           "@type": "Organization",
           name: "S&P Dow Jones Indices and CoreLogic",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "S&P Dow Jones Indices and CoreLogic",
+        },
         license: "https://www.spglobal.com/spdji/en/terms-of-use/",
       },
       {
@@ -154,6 +168,10 @@ export default function Page() {
           "Time series data of the S&P/Case-Shiller U.S. National Home Price Index (CSUSHPINSA), providing monthly observations of home price changes for economic and housing market analysis.",
         url: "https://fred.stlouisfed.org/series/CSUSHPINSA",
         creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
@@ -169,6 +187,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Census Bureau",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Census Bureau",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -178,6 +200,10 @@ export default function Page() {
           "Historical 30-year fixed-rate mortgage average from 1987 to present, tracking how borrowing costs have affected home affordability alongside price and income changes.",
         url: "https://fred.stlouisfed.org/series/MORTGAGE30US",
         creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
@@ -193,6 +219,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
     ],
@@ -201,6 +231,7 @@ export default function Page() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Mortgage Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -220,6 +251,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Mortgage Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",
