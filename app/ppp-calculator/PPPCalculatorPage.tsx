@@ -53,20 +53,54 @@ import type { BigMacFile, WorldBankCountry, WorldBankPppFile } from "@/lib/ppp/d
 
 const DEFAULT_PPP_ESSAY = `## What Is Purchasing Power Parity?
 
-Purchasing Power Parity (PPP) compares the real value of money across countries. Instead of converting with today's market exchange rate, PPP asks how much local currency buys the same basket of goods and services.
+Imagine you earn $100,000 a year in New York. Your friend earns the equivalent in London. Who is actually better off? The answer is not as straightforward as comparing the numbers, because the same amount of money buys very different things depending on where you live. That is the problem Purchasing Power Parity (PPP) was designed to solve.
 
-## Household PPP vs GDP PPP
+PPP compares the real value of money across countries. Instead of converting currencies with today's exchange rate, PPP asks how much you would need to spend in each country to buy the same basket of goods and services.
 
-Household consumption PPP (\`PA.NUS.PRVT.PP\`) is the right default for salaries, remote work, and cost of living. GDP PPP (\`PA.NUS.PPP\`) is the macroeconomic measure used to compare national output.
+## Exchange Rates vs. Purchasing Power
+
+When you convert currencies using a market exchange rate, you are measuring what one currency trades for relative to another on financial markets. This rate is influenced by interest rates, investor sentiment, trade flows, and speculation, not by whether a coffee costs $3 in Chicago or £4 in London.
+
+PPP focuses on the cost of goods and services in each country. If a basket that costs $100 in the United States costs £70 in the United Kingdom, then for real purchasing power £70 = $100, regardless of what the exchange rate says.
+
+## How the Calculation Works
+
+Each country is assigned a PPP factor: how many units of local currency buy the same amount as 1 US dollar does in the United States.
 
 **The formula is:**
-*Local equivalent = Amount × (Target PPP ÷ Source PPP)*
+*Local equivalent = Your amount × (Target country PPP ÷ Source country PPP)*
 
-## Why This Matters
+For example, converting $100,000 to UK purchasing power equivalent uses the published household PPP factors for the selected year. The result is a national-average standard-of-living equivalent, not a market-exchange-rate conversion.
 
-A salary offer abroad, a remote job paid in dollars, or a SaaS price in another country can look generous or cheap until PPP is applied. Market exchange rates move with interest rates and capital flows. PPP tracks local prices.
+## Why This Matters in Real Life
+
+**Relocating for work.** If you are offered a salary abroad, a PPP conversion tells you whether the offer actually maintains your standard of living.
+
+**Remote work.** Earning a salary set in one economy while living in another can change your real quality of life once local prices are taken into account.
+
+**Comparing salaries across countries.** Two job offers with different headline numbers can be compared once you account for local purchasing power.
+
+**Understanding global economics.** Economists compare the size of economies with PPP-adjusted figures rather than raw exchange rates.
+
+## What PPP Does Not Capture
+
+PPP is a useful lens, but it has limits:
+
+- It uses national averages. London and rural Wales have different costs of living, but both sit under the same UK PPP factor.
+- It assumes goods are equivalent. A standard meal may differ in quality or availability across countries.
+- It does not fully reflect access to public services such as healthcare or subsidised housing.
+- It is updated periodically, not in real time.
 
 *Last updated: ${dataLastUpdatedDateLabel}. ${dataThroughLine("USD")}*`
+
+function sanitizePppEssay(content: string): string {
+  return content
+    .split("\n")
+    .filter((line) => line.trim() !== "---")
+    .join("\n")
+    .replace(/Last updated:\s*March 2026/gi, `Last updated: ${dataLastUpdatedDateLabel}`)
+    .replace(/Last Updated:\s*March 2026/gi, `Last updated: ${dataLastUpdatedDateLabel}`)
+}
 
 type SortKey = "name" | "pli" | "householdPpp" | "gdpPpp" | "fx" | "salaryEquivalent"
 
@@ -229,9 +263,9 @@ export default function PPPCalculatorPage() {
         const content = await getCachedContent("ppp_calculator_essay_content", async () => {
           const { data, error } = await supabase.from("seo_content").select("content").eq("id", "ppp_calculator_essay").single()
           if (error || !data?.content) return DEFAULT_PPP_ESSAY
-          return data.content
+          return sanitizePppEssay(data.content)
         })
-        setBlogEssay(content)
+        setBlogEssay(sanitizePppEssay(content))
       } catch {
         setBlogEssay(DEFAULT_PPP_ESSAY)
       }
@@ -444,12 +478,7 @@ export default function PPPCalculatorPage() {
 
   return (
     <ErrorBoundary>
-      <div
-        className="bg-gradient-to-b from-blue-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900"
-        style={{ contain: "layout style" }}
-      >
-        <div className="container mx-auto px-3 sm:px-4 pb-6 sm:pb-8 max-w-7xl">
-          <main>
+      <main>
             <Card className="shadow-2xl border-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm mb-8" id="ppp-calculator-hero">
               <CardHeader>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -972,36 +1001,135 @@ export default function PPPCalculatorPage() {
               </Card>
             </div>
 
-            <div className="mt-12">
+            <div className="mt-12" id="ppp-methodology">
               <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Info className="h-5 w-5 text-blue-600" />
                     Methodology & Data Sources
                   </CardTitle>
-                  <CardDescription>World Bank WDI CC-BY 4.0 and Economist Big Mac Index MIT</CardDescription>
+                  <CardDescription>World Bank WDI CC-BY 4.0, Economist Big Mac Index MIT, and site CPI series</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4 text-sm text-gray-600 dark:text-gray-400">
-                  <p>
-                    Salary mode uses household consumption PPP (`PA.NUS.PRVT.PP`). GDP mode uses `PA.NUS.PPP`. Price levels use `PA.NUS.PRVT.PLI` or `PA.NUS.GDP.PLI`. Market rates use `PA.NUS.FCRF`. Equivalent = Amount × (Target PPP ÷ Source PPP).
-                  </p>
-                  <p>
-                    If a year is unpublished, the calculator uses that country&apos;s latest available observation and prints the year. It never substitutes a factor of 1. Refresh the static files with `node scripts/update-ppp-data.mjs`.
-                  </p>
-                  <p>
-                    Related tools: <Link href="/salary-calculator" className="text-blue-600 hover:underline">Salary Calculator</Link>
-                    {" · "}
-                    <Link href="/charts" className="text-blue-600 hover:underline">Charts</Link>
-                    {" · "}
-                    <Link href="/salary-calculator/regional-cost-of-living" className="text-blue-600 hover:underline">Regional Cost of Living</Link>
-                  </p>
+                <CardContent className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div>
+                      <h3 className="text-lg font-semibold mb-3">Primary Data Sources</h3>
+                      <div className="space-y-3 text-sm">
+                        <div className="flex items-start gap-2">
+                          <Globe className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
+                          <div>
+                            <strong>World Bank World Development Indicators:</strong> Household consumption PPP
+                            (PA.NUS.PRVT.PP), GDP PPP (PA.NUS.PPP), price level indexes (PA.NUS.PRVT.PLI and
+                            PA.NUS.GDP.PLI), and official exchange rates (PA.NUS.FCRF) for {dataset?.metadata.countryCount ?? 216} economies
+                            from 1990 through {latestYear}. Licensed CC-BY 4.0.
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <BarChart3 className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
+                          <div>
+                            <strong>The Economist Big Mac Index:</strong> Local Big Mac prices, dollar prices, and
+                            implied PPP for {bigMac?.metadata.countryCount ?? 56} countries. Latest release{" "}
+                            {bigMac?.metadata.latestDate ?? "—"}. Licensed MIT.
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <TrendingUp className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
+                          <div>
+                            <strong>Site CPI series and OECD snapshot:</strong> The inflation combo uses this
+                            site&apos;s official CPI files for USD, GBP, EUR, CAD, AUD, CHF, JPY, and NZD. OECD PPP
+                            figures are a dated static snapshot from {oecd?.snapshotDate ?? "2026-04-29"}.
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold mb-3">Calculation Methodology</h3>
+                      <div className="space-y-4 text-sm text-gray-600 dark:text-gray-400">
+                        <div>
+                          <strong className="text-gray-900 dark:text-gray-100">Household and GDP PPP conversion</strong>
+                          <code className="block mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+                            Equivalent = Amount × (Target PPP ÷ Source PPP)
+                          </code>
+                          <p className="mt-1">
+                            Salary / cost-of-living mode uses household consumption PPP (PA.NUS.PRVT.PP). GDP / macro
+                            mode uses PA.NUS.PPP. United States PPP factors are 1.0.
+                          </p>
+                        </div>
+                        <div>
+                          <strong className="text-gray-900 dark:text-gray-100">Price Level Index and valuation vs market FX</strong>
+                          <code className="block mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+                            PLI = (PPP ÷ Market FX) × 100
+                          </code>
+                          <code className="block mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+                            Valuation (%) = ((PPP − Market FX) ÷ Market FX) × 100
+                          </code>
+                          <p className="mt-1">
+                            Published World Bank PLI uses United States = 100. The calculator shows the published
+                            household or GDP PLI for the selected mode. Valuation uses the same ratio form as the
+                            formula above, applied to the selected country pair: a negative result means the target
+                            currency is undervalued versus the source currency at market rates.
+                          </p>
+                        </div>
+                        <div>
+                          <strong className="text-gray-900 dark:text-gray-100">Historical PPP + inflation combo</strong>
+                          <code className="block mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+                            Inflated amount = Past amount × (Latest CPI ÷ CPI in salary year)
+                          </code>
+                          <code className="block mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+                            PPP equivalent = Inflated amount × (Target household PPP ÷ Source household PPP)
+                          </code>
+                          <p className="mt-1">
+                            The combo first adjusts the source-country salary for CPI inflation to the latest published
+                            CPI year, then converts that inflated amount with {latestYear} household PPP.
+                          </p>
+                        </div>
+                        <div>
+                          <strong className="text-gray-900 dark:text-gray-100">SaaS / app regional pricing</strong>
+                          <code className="block mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+                            Local price = US base price × household PPP
+                          </code>
+                          <p className="mt-1">
+                            The US base price is scaled by each economy&apos;s World Bank household PPP factor, then
+                            rounded with the selected style: charm (.99), nearest whole unit, or raw. Household PLI is
+                            shown beside each local price as context.
+                          </p>
+                        </div>
+                        <div>
+                          <strong className="text-gray-900 dark:text-gray-100">Big Mac Index cross-check</strong>
+                          <code className="block mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+                            Implied Big Mac PPP = Local Big Mac Price ÷ US Big Mac Price
+                          </code>
+                          <p className="mt-1">
+                            The table compares Economist implied PPP with World Bank GDP PPP and the market exchange
+                            rate. USD valuation is the Economist raw dollar valuation versus the US dollar.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <h3 className="text-lg font-semibold mb-2">Data Coverage, Fallback, and Attribution</h3>
+                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1 list-disc list-inside">
+                      <li>World Bank coverage is {dataset?.metadata.countryCount ?? 216} economies with annual observations from 1990 through {latestYear}, licensed CC-BY 4.0.</li>
+                      <li>If a requested year is unpublished, the calculator uses that country&apos;s latest available observation and prints the year. It never substitutes a PPP factor of 1.</li>
+                      <li>The Big Mac cross-check covers {bigMac?.metadata.countryCount ?? 56} countries from The Economist dataset, licensed MIT.</li>
+                      <li>OECD PPP figures, when shown, are a dated static snapshot from {oecd?.snapshotDate ?? "2026-04-29"}.</li>
+                      <li>PPP rates differ from market exchange rates because they account for local price levels.</li>
+                    </ul>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
+                      Related tools: <Link href="/salary-calculator" className="text-blue-600 hover:underline">Salary Calculator</Link>
+                      {" · "}
+                      <Link href="/charts" className="text-blue-600 hover:underline">Charts</Link>
+                      {" · "}
+                      <Link href="/salary-calculator/regional-cost-of-living" className="text-blue-600 hover:underline">Regional Cost of Living</Link>
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             </div>
 
-          </main>
-        </div>
-      </div>
+      </main>
     </ErrorBoundary>
   )
 }

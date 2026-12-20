@@ -217,8 +217,11 @@ export default function PPPCalculatorRoute() {
       <JsonLd id="schema-article" data={articleSchema} />
       <JsonLd id="schema-dataset" data={datasetSchema} />
       <JsonLd id="schema-faq" data={faqSchema} />
-      <div className="bg-gradient-to-b from-blue-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-24 sm:pt-32">
-        <div className="container mx-auto px-3 sm:px-4 pt-6 sm:pt-8 max-w-7xl">
+      <div
+        className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-24 sm:pt-32"
+        style={{ contain: "layout style" }}
+      >
+        <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8 max-w-7xl">
           <div className="text-center mb-8 sm:mb-12">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white text-balance px-2">
               Purchasing Power Parity Calculator
@@ -227,13 +230,9 @@ export default function PPPCalculatorRoute() {
               Compare salaries and prices across {countryCount} economies with official World Bank household PPP, GDP PPP, market exchange rates, and price level indexes through {latestYear}.
             </p>
           </div>
-        </div>
-      </div>
-      <Suspense fallback={<div className="min-h-screen pt-8 text-center text-gray-500">Loading PPP calculator…</div>}>
-        <PPPCalculatorPage />
-      </Suspense>
-      <div className="bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
-        <div className="container mx-auto px-3 sm:px-4 pb-8 max-w-7xl">
+          <Suspense fallback={<div className="py-8 text-center text-gray-500">Loading PPP calculator…</div>}>
+            <PPPCalculatorPage />
+          </Suspense>
           <PppSsrContent data={WORLD_BANK_PPP} />
           <div className="mt-16 mb-8">
             <FAQ
