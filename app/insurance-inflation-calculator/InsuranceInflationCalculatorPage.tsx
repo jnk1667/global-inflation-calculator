@@ -18,7 +18,6 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContain
 import { Tooltip } from "@/components/loose-tooltip"
 import { MarkdownRenderer } from "@/components/markdown-renderer"
 import FAQ from "@/components/faq"
-import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
 import { dataLastUpdatedDateLabel } from "@/lib/data-coverage"
 
@@ -414,8 +413,10 @@ export default function InsuranceInflationCalculatorPage() {
         setBlogContent(blogEssay)
 
         const faqData = await getCachedContent("insurance_faqs", async () => {
-          const { data } = await supabase.from("faqs").select("*").eq("category", "insurance")
-          return data || []
+          const response = await fetch("/api/faqs?category=insurance")
+          if (!response.ok) return []
+          const data = await response.json()
+          return Array.isArray(data) ? data : []
         })
         setFaqItems(faqData)
 
