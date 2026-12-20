@@ -104,7 +104,8 @@ export const MCP_TOOLS = [
   {
     name: "ppp_calculator",
     title: "PPP calculator",
-    description: "Purchasing-power-parity conversion from the static IMF PPPEX snapshot used by /ppp-calculator.",
+    description:
+      "World Bank PPP conversion for 200+ economies, matching /ppp-calculator. Supports salary (household PPP) and GDP modes, price level index, market FX valuation, batch country comparison, SaaS regional pricing, and historical lookup. Returns canonical deep links and CC-BY 4.0 attribution. No live network calls.",
   },
   {
     name: "education_inflation",

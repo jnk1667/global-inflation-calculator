@@ -203,9 +203,22 @@ test("investment race and deflation return summaries, including user-supplied pr
 })
 
 test("PPP, education, energy, insurance, student loan, and subscriptions compute answers", () => {
-  const ppp = okResult(pppTool(100, "USA", "GBR", 2024), "/ppp-calculator")
+  const ppp = okResult(pppTool({ amount: 100, from_country: "USA", to_country: "GBR", year: 2024, mode: "gdp" }), "/ppp-calculator")
   assert.equal((ppp.data.converted_amount as number) > 0, true)
   assert.equal((ppp.data.converted_amount as number) < 100, true)
+  assert.equal(String(ppp.data.deep_link).includes("from=USA"), true)
+  assert.equal(String(ppp.data.license), "CC-BY 4.0")
+  const india = okResult(pppTool({ amount: 100000, from_country: "USA", to_country: "IND", year: 2025, mode: "salary" }), "/ppp-calculator")
+  assert.equal((india.data.converted_amount as number) > 1_500_000, true)
+  const swiss = okResult(pppTool({ amount: 100, from_country: "USA", to_country: "CHE", year: 2025, mode: "gdp" }), "/ppp-calculator")
+  assert.equal((swiss.data.converted_amount as number) > 80, true)
+  const batch = okResult(
+    pppTool({ amount: 100, from_country: "USA", to_countries: ["IND", "CHE", "GBR"], year: 2025, mode: "salary", action: "compare" }),
+    "/ppp-calculator",
+  )
+  assert.equal((batch.data.results as unknown[]).length, 3)
+  const saas = okResult(pppTool({ from_country: "USA", action: "saas_pricing", base_price: 29, rounding: "charm", year: 2025 }), "/ppp-calculator")
+  assert.equal((saas.data.country_count as number) > 150, true)
 
   const education = okResult(
     educationTool({ currency: "USD", old_tuition: 10000, new_tuition: 18000, from_year: 2010, to_year: 2024 }),

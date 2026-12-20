@@ -1,6 +1,7 @@
 import citiesFile from "../../public/data/cost-of-living/cities-complete.json"
 import housingFile from "../../public/data/housing-affordability.json"
-import pppFile from "../../public/data/imf-ppp-rates.json"
+import pppFile from "../../public/data/worldbank-ppp.json"
+import bigMacFile from "../../public/data/big-mac-index.json"
 import energyIntl from "../../public/data/energy-prices-international.json"
 import educationUsd from "../../public/data/education-inflation.json"
 import educationGbp from "../../public/data/ons-uk-education-cpi.json"
@@ -63,23 +64,120 @@ export function cpiIndex(code: CurrencyCode, year: number): number | null {
   return seriesValueOrNearest(seriesFor(code).indexes, year)?.value ?? null
 }
 
-const PPP = (pppFile as { values: { PPPEX: Record<string, Record<string, number>> }; _meta: { source: string } })
-
-export const PPP_COUNTRIES = ["USA", "GBR", "DEU", "JPN", "CAN", "AUS", "CHE", "FRA"] as const
-
-export function pppRate(country: string, year: number): { year: number; rate: number } | null {
-  const rates = PPP.values.PPPEX[country]
-  if (!rates) return null
-  if (rates[String(year)]) return { year, rate: rates[String(year)] }
-  for (let i = 1; i <= 5; i++) {
-    const candidate = year - i
-    if (rates[String(candidate)]) return { year: candidate, rate: rates[String(candidate)] }
+interface WorldBankCountryFile {
+  iso3: string
+  name: string
+  currency: string
+  currencySymbol: string
+  latest: {
+    year: number | null
+    gdpPpp: number | null
+    privatePpp: number | null
+    gdpPli: number | null
+    privatePli: number | null
+    fx: number | null
   }
-  return null
+  series: {
+    gdpPpp: Record<string, number>
+    privatePpp: Record<string, number>
+    gdpPli: Record<string, number>
+    privatePli: Record<string, number>
+    fx: Record<string, number>
+  }
+}
+
+const PPP = pppFile as {
+  metadata: { source: string; license: string; attribution: string; latestYear: number; countryCount: number }
+  countries: Record<string, WorldBankCountryFile>
+}
+
+const BIG_MAC = bigMacFile as {
+  metadata: { latestDate: string; attribution: string; license: string; countryCount: number }
+  countries: Record<string, { name: string; latest: { impliedPpp: number | null; dollarEx: number | null; usdRaw: number | null; date: string } | null }>
+}
+
+export const PPP_COUNTRIES = Object.keys(PPP.countries)
+
+export function pppCountry(code: string): WorldBankCountryFile | undefined {
+  return PPP.countries[code.toUpperCase()]
+}
+
+export function pppRate(country: string, year: number, mode: "salary" | "gdp" = "gdp"): { year: number; rate: number } | null {
+  const row = pppCountry(country)
+  if (!row) return null
+  const series = mode === "salary" ? row.series.privatePpp : row.series.gdpPpp
+  const exact = series[String(year)]
+  if (typeof exact === "number" && Number.isFinite(exact) && exact !== 0) return { year, rate: exact }
+  const years = Object.keys(series).map(Number).filter((value) => Number.isInteger(value)).sort((a, b) => a - b)
+  if (years.length === 0) return null
+  const earlier = [...years].reverse().find((candidate) => candidate <= year)
+  const chosen = earlier ?? years[years.length - 1]
+  const rate = series[String(chosen)]
+  if (typeof rate !== "number" || !Number.isFinite(rate) || rate === 0) return null
+  return { year: chosen, rate }
+}
+
+export function pppFx(country: string, year: number): { year: number; rate: number } | null {
+  const row = pppCountry(country)
+  if (!row) return null
+  const series = row.series.fx
+  const exact = series[String(year)]
+  if (typeof exact === "number" && Number.isFinite(exact) && exact !== 0) return { year, rate: exact }
+  const years = Object.keys(series).map(Number).filter((value) => Number.isInteger(value)).sort((a, b) => a - b)
+  if (years.length === 0) return null
+  const earlier = [...years].reverse().find((candidate) => candidate <= year)
+  const chosen = earlier ?? years[years.length - 1]
+  const rate = series[String(chosen)]
+  if (typeof rate !== "number" || !Number.isFinite(rate) || rate === 0) return null
+  return { year: chosen, rate }
+}
+
+export function pppPli(country: string, year: number, mode: "salary" | "gdp" = "salary"): { year: number; value: number } | null {
+  const row = pppCountry(country)
+  if (!row) return null
+  const series = mode === "salary" ? row.series.privatePli : row.series.gdpPli
+  const found = pppRateFromSeries(series, year)
+  return found ? { year: found.year, value: found.rate } : null
+}
+
+function pppRateFromSeries(series: Record<string, number>, year: number): { year: number; rate: number } | null {
+  const exact = series[String(year)]
+  if (typeof exact === "number" && Number.isFinite(exact) && exact !== 0) return { year, rate: exact }
+  const years = Object.keys(series).map(Number).filter((value) => Number.isInteger(value)).sort((a, b) => a - b)
+  if (years.length === 0) return null
+  const earlier = [...years].reverse().find((candidate) => candidate <= year)
+  const chosen = earlier ?? years[years.length - 1]
+  const rate = series[String(chosen)]
+  if (typeof rate !== "number" || !Number.isFinite(rate) || rate === 0) return null
+  return { year: chosen, rate }
 }
 
 export function pppSource(): string {
-  return PPP._meta.source
+  return `${PPP.metadata.source} (${PPP.metadata.license})`
+}
+
+export function pppAttribution(): string {
+  return PPP.metadata.attribution
+}
+
+export function pppLatestYear(): number {
+  return PPP.metadata.latestYear
+}
+
+export function pppCountryCount(): number {
+  return PPP.metadata.countryCount
+}
+
+export function bigMacLatest(country: string) {
+  return BIG_MAC.countries[country.toUpperCase()] ?? null
+}
+
+export function bigMacMeta() {
+  return BIG_MAC.metadata
+}
+
+export function listSaasCountries() {
+  return Object.values(PPP.countries).filter((country) => country.latest.privatePpp)
 }
 
 type YearMap = Record<string, number>

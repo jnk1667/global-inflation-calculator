@@ -1,306 +1,230 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { dataLastUpdatedDateLabel, dataThroughLine } from "@/lib/data-coverage"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Switch } from "@/components/ui/switch"
 import {
-  Globe,
-  TrendingUp,
-  DollarSign,
   ArrowRightLeft,
-  Info,
-  BookOpen,
   BarChart3,
+  BookOpen,
   Calculator,
-  Sparkles,
-  RefreshCw,
+  Copy,
+  Download,
+  Globe,
+  Info,
+  Link2,
+  TrendingUp,
 } from "lucide-react"
 import Link from "next/link"
-import FAQ from "@/components/faq"
 import MarkdownRenderer from "@/components/markdown-renderer"
 import ErrorBoundary from "@/components/error-boundary"
 import { supabase } from "@/lib/supabase"
 import { getCachedContent } from "@/lib/cached-content"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer, ReferenceLine } from "recharts"
+import { dataLastUpdatedDateLabel, dataThroughLine } from "@/lib/data-coverage"
+import { ChartFrame, ChartPlot, StatCard } from "@/components/charts/chart-frame"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer } from "recharts"
 import { Tooltip } from "@/components/loose-tooltip"
+import {
+  CPI_CURRENCY_BY_ISO3,
+  POPULAR_PPP_COUNTRIES,
+  formatMoney,
+  formatPct,
+  formatPppNumber,
+  inflateAmount,
+  localizeSaasPrice,
+  marketConvert,
+  pppConvert,
+  valuationVsUsdPct,
+  valueForYear,
+  type PppMode,
+  type SaasRounding,
+} from "@/lib/calc/ppp"
+import type { BigMacFile, WorldBankCountry, WorldBankPppFile } from "@/lib/ppp/dataset"
 
-// ─── Countries ────────────────────────────────────────────────────────────────
-const SUPPORTED_COUNTRIES = [
-  { code: "USA", name: "United States", flag: "🇺🇸", currency: "USD", symbol: "$" },
-  { code: "GBR", name: "United Kingdom", flag: "🇬🇧", currency: "GBP", symbol: "£" },
-  { code: "DEU", name: "Germany",        flag: "🇩🇪", currency: "EUR", symbol: "€" },
-  { code: "JPN", name: "Japan",          flag: "🇯🇵", currency: "JPY", symbol: "¥" },
-  { code: "CAN", name: "Canada",         flag: "🇨🇦", currency: "CAD", symbol: "CA$" },
-  { code: "AUS", name: "Australia",      flag: "🇦🇺", currency: "AUD", symbol: "A$" },
-  { code: "CHE", name: "Switzerland",    flag: "🇨🇭", currency: "CHF", symbol: "CHF" },
-  { code: "FRA", name: "France",         flag: "🇫🇷", currency: "EUR", symbol: "€" },
-]
-
-// Extra countries for PPP extended list (from IMF but not always in our 8-country API set)
-const EXTRA_COUNTRIES = [
-  { code: "CHN", name: "China",   flag: "🇨🇳", currency: "CNY", symbol: "¥" },
-  { code: "IND", name: "India",   flag: "🇮🇳", currency: "INR", symbol: "₹" },
-  { code: "BRA", name: "Brazil",  flag: "🇧🇷", currency: "BRL", symbol: "R$" },
-  { code: "KOR", name: "South Korea", flag: "🇰🇷", currency: "KRW", symbol: "₩" },
-]
-
-const ALL_COUNTRIES = [...SUPPORTED_COUNTRIES, ...EXTRA_COUNTRIES]
-
-// Country colors for chart lines
-const COUNTRY_COLORS: Record<string, string> = {
-  USA: "#2563eb", GBR: "#16a34a", DEU: "#dc2626", JPN: "#9333ea",
-  CAN: "#ea580c", AUS: "#0891b2", CHE: "#db2777", FRA: "#65a30d",
-}
-
-// Current year
-const CURRENT_YEAR = new Date().getFullYear()
-const PROJECTION_START = CURRENT_YEAR + 1
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-interface PPPRates {
-  [countryCode: string]: {
-    [year: string]: number
-  }
-}
-
-interface OECDCountryPPP {
-  countryName: string
-  currency: string
-  latestPPP: number | null
-  latestYear: number | null
-  timeSeries: Record<string, number>
-}
-type OECDPPPData = Record<string, OECDCountryPPP>
-
-// ─── Essay default ────────────────────────────────────────────────────────────
 const DEFAULT_PPP_ESSAY = `## What Is Purchasing Power Parity?
 
-Imagine you earn $100,000 a year in New York. Your friend earns the equivalent in London. Who is actually better off? The answer is not as straightforward as comparing the numbers — because the same amount of money buys very different things depending on where you live. That is the problem Purchasing Power Parity (PPP) was designed to solve.
+Purchasing Power Parity (PPP) compares the real value of money across countries. Instead of converting with today's market exchange rate, PPP asks how much local currency buys the same basket of goods and services.
 
-PPP is a way of comparing the real value of money across countries. Instead of just converting currencies using today's exchange rate, PPP asks: how much would you need to spend in each country to buy the exact same things? Once you know that, you can make a fair comparison.
+## Household PPP vs GDP PPP
 
-## Exchange Rates vs. Purchasing Power
-
-When you convert currencies using a market exchange rate, you are simply measuring what one currency trades for relative to another on financial markets. This rate is influenced by interest rates, investor sentiment, trade flows, and speculation — not by whether a coffee costs $3 in Chicago or £4 in London.
-
-PPP cuts through all of that noise. It focuses purely on the cost of goods and services in each country. If a basket of groceries that costs $100 in the United States costs £72 in the UK, then for the purposes of real purchasing power, £72 = $100 — regardless of what the exchange rate says.
-
-## How the Calculation Works
-
-PPP conversion is straightforward once you have the data. Each country is assigned a PPP factor — a number representing how many units of local currency buy the same amount as 1 US dollar does in the United States.
+Household consumption PPP (\`PA.NUS.PRVT.PP\`) is the right default for salaries, remote work, and cost of living. GDP PPP (\`PA.NUS.PPP\`) is the macroeconomic measure used to compare national output.
 
 **The formula is:**
-*Local equivalent = Your amount × (Target country PPP ÷ Source country PPP)*
+*Local equivalent = Amount × (Target PPP ÷ Source PPP)*
 
-For example, converting $100,000 to UK purchasing power equivalent:
-- US PPP factor: 1.00
-- UK PPP factor: 0.72
-- Result: £72,000 buys the same things in the UK as $100,000 does in the US
+## Why This Matters
 
-This does not mean the exchange rate is 0.72 — it means your real standard of living is equivalent at those amounts, based on what you can actually buy.
-
-## Why This Matters in Real Life
-
-**Relocating for work.** If you are offered a salary abroad, a PPP conversion tells you whether the offer actually maintains your standard of living — or quietly cuts it.
-
-**Remote work from a lower-cost country.** Earning a salary set by a high-cost economy while living somewhere with a lower PPP factor can significantly increase your real quality of life. Your money simply goes further.
-
-**Comparing salaries across cities.** Two job offers with different numbers can be meaningfully compared once you account for local purchasing power. A lower headline salary in a cheaper country can outperform a higher salary in an expensive city.
-
-**Understanding global economics.** When economists compare the size of different economies, they use PPP-adjusted figures rather than raw exchange rates. This gives a clearer picture of how much each economy actually produces and how wealthy its citizens really are.
-
-## What PPP Does Not Capture
-
-PPP is a useful lens, but it has limits worth knowing:
-
-- It uses national averages. London and rural Wales have very different costs of living, but both are covered by the same UK PPP factor.
-- It assumes goods are equivalent. A "standard car" or a "standard meal" may differ in quality or availability across countries.
-- It does not reflect access to public services. Countries with free healthcare or subsidised housing have real advantages that PPP does not fully capture.
-- It is updated periodically, not in real time. Rapid inflation or economic shifts may not be immediately reflected in the data.
-
-Despite these limitations, PPP remains the most practical tool available for comparing real purchasing power across borders — and for making financial decisions that involve more than one country.
-
----
+A salary offer abroad, a remote job paid in dollars, or a SaaS price in another country can look generous or cheap until PPP is applied. Market exchange rates move with interest rates and capital flows. PPP tracks local prices.
 
 *Last updated: ${dataLastUpdatedDateLabel}. ${dataThroughLine("USD")}*`
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-function formatAmount(value: number, countryCode: string, pppRate: number): string {
-  const country = ALL_COUNTRIES.find((c) => c.code === countryCode)
-  // PPP result is in local currency units — divide by PPP rate to get USD equiv, multiply to get LCU
-  const formatted = value.toLocaleString(undefined, { maximumFractionDigits: 0 })
-  return `${country?.symbol ?? ""}${formatted}`
+type SortKey = "name" | "pli" | "householdPpp" | "gdpPpp" | "fx" | "salaryEquivalent"
+
+function downloadFile(filename: string, contents: string, type: string) {
+  const blob = new Blob([contents], { type })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
+function CountrySelect({
+  id,
+  label,
+  value,
+  onChange,
+  countries,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  countries: WorldBankCountry[]
+}) {
+  const [query, setQuery] = useState("")
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    const list = needle
+      ? countries.filter(
+          (country) =>
+            country.name.toLowerCase().includes(needle) ||
+            country.iso3.toLowerCase().includes(needle) ||
+            country.currency.toLowerCase().includes(needle),
+        )
+      : countries
+    const popular = POPULAR_PPP_COUNTRIES.map((code) => list.find((country) => country.iso3 === code)).filter(
+      (country): country is WorldBankCountry => Boolean(country),
+    )
+    const popularSet = new Set(popular.map((country) => country.iso3))
+    const rest = list.filter((country) => !popularSet.has(country.iso3)).sort((a, b) => a.name.localeCompare(b.name))
+    return { popular, rest }
+  }, [countries, query])
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Search country or currency"
+        aria-label={`Search ${label.toLowerCase()}`}
+      />
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger id={id}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent className="max-h-72">
+          {filtered.popular.length > 0 && (
+            <SelectGroup>
+              <SelectLabel>Popular</SelectLabel>
+              {filtered.popular.map((country) => (
+                <SelectItem key={country.iso3} value={country.iso3}>
+                  {country.flag} {country.name}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          )}
+          <SelectGroup>
+            <SelectLabel>All economies</SelectLabel>
+            {filtered.rest.map((country) => (
+              <SelectItem key={country.iso3} value={country.iso3}>
+                {country.flag} {country.name}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
+
 export default function PPPCalculatorPage() {
-  const [amount, setAmount] = useState<string>("100000")
-  const [fromCountry, setFromCountry] = useState<string>("USA")
-  const [toCountry, setToCountry] = useState<string>("GBR")
-  const [selectedYear, setSelectedYear] = useState<number>(CURRENT_YEAR)
-  const [advancedMode, setAdvancedMode] = useState(false)
-  const [startYear, setStartYear] = useState<number>(2000)
-  const [endYear, setEndYear] = useState<number>(CURRENT_YEAR)
-  const [selectedSector, setSelectedSector] = useState<string>("housing")
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const [amount, setAmount] = useState(searchParams.get("amount") || "100000")
+  const [fromCountry, setFromCountry] = useState((searchParams.get("from") || "USA").toUpperCase())
+  const [toCountry, setToCountry] = useState((searchParams.get("to") || "IND").toUpperCase())
+  const [selectedYear, setSelectedYear] = useState(Number(searchParams.get("year") || 2025))
+  const [mode, setMode] = useState<PppMode>(searchParams.get("mode") === "gdp" ? "gdp" : "salary")
   const [blogEssay, setBlogEssay] = useState(DEFAULT_PPP_ESSAY)
-
-  // IMF PPP data state
-  const [pppRates, setPPPRates] = useState<PPPRates>({})
-  const [dataLoading, setDataLoading] = useState(true)
+  const [dataset, setDataset] = useState<WorldBankPppFile | null>(null)
+  const [bigMac, setBigMac] = useState<BigMacFile | null>(null)
+  const [oecd, setOecd] = useState<{ snapshotDate: string; data: Record<string, { pppRates: Record<string, number>; countryName: string }> } | null>(null)
   const [dataError, setDataError] = useState<string | null>(null)
-  const [isLiveData, setIsLiveData] = useState(false)
-  const [snapshotDate, setSnapshotDate] = useState<string | null>(null)
+  const [cpiFrom, setCpiFrom] = useState<Record<string, number> | null>(null)
+  const [comboYear, setComboYear] = useState(2015)
+  const [comboAmount, setComboAmount] = useState("60000")
+  const [tableQuery, setTableQuery] = useState("")
+  const [sortKey, setSortKey] = useState<SortKey>("pli")
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
+  const [saasPrice, setSaasPrice] = useState("29")
+  const [saasRounding, setSaasRounding] = useState<SaasRounding>("charm")
+  const [copied, setCopied] = useState<string | null>(null)
+  const [categoryFiles, setCategoryFiles] = useState<{
+    cities?: { cities: { name: string; country: string; metrics: { overall_cost_index: number; food_monthly: number; housing_rent_monthly: number } }[] }
+    faostat?: { data: Record<string, { foodCpiIndex?: Record<string, number> }> }
+    bis?: { nominalSeries: { country: string; countryName: string; data: Record<string, number> }[] }
+    energy?: { countries: Record<string, { energyCPI?: Record<string, number> }> }
+  }>({})
 
-  // OECD PPP data state
-  const [oecdPPP, setOecdPPP] = useState<OECDPPPData | null>(null)
-
-  // Calculated result
-  const [calculatedValue, setCalculatedValue] = useState<number | null>(null)
-  const [historicalFromValue, setHistoricalFromValue] = useState<number | null>(null)
-  const [historicalToValue, setHistoricalToValue] = useState<number | null>(null)
-
-  // ── Load IMF PPP rates ────────────────────────────────────────────────────
-  const loadPPPData = useCallback(async () => {
-    setDataLoading(true)
-    setDataError(null)
-
-    // Step 1: Load static fallback immediately so the page is never empty
-    try {
-      const fb = await fetch("/data/imf-ppp-rates.json")
-      if (fb.ok) {
-        const json = await fb.json()
-        const countryData = json.values?.PPPEX as Record<string, Record<string, number>> | undefined
-        if (countryData) {
-          const rates: PPPRates = {}
-          for (const [country, yearVals] of Object.entries(countryData)) {
-            rates[country] = yearVals
-          }
-          setPPPRates(rates)
-          setIsLiveData(false)
-          setSnapshotDate(json._meta?.snapshotDate ?? null)
-        }
-      }
-    } catch {
-      // Fallback failed — will try live API below
-    } finally {
-      setDataLoading(false)
-    }
-
-    // Step 2: Refresh from the same-origin IMF proxy / snapshot. Never call imf.org from the browser.
-    try {
-      const res = await fetch("/api/imf?indicator=ppp-rate")
-      if (!res.ok) return
-      const json = await res.json()
-      const payload = json?.data ?? json
-      const series = Array.isArray(payload?.series) ? payload.series : null
-      if (!series) return
-
-      const rates: PPPRates = {}
-      for (const row of series) {
-        if (!row?.country || !row?.observations) continue
-        rates[row.country] = {}
-        for (const [year, observation] of Object.entries(row.observations as Record<string, { value?: number | null } | number>)) {
-          const value = typeof observation === "object" && observation !== null ? observation.value : observation
-          if (value !== null && value !== undefined && Number.isFinite(Number(value))) {
-            rates[row.country][year] = Number(value)
-          }
-        }
-      }
-
-      if (Object.keys(rates).length === 0) return
-      setPPPRates(rates)
-      const usedFallback = Boolean(json?.fallback || payload?.isStaticFallback)
-      setIsLiveData(!usedFallback)
-      if (!usedFallback) {
-        setSnapshotDate(new Date().toISOString().split("T")[0])
-      } else if (typeof payload?.fetchedAt === "string" && payload.fetchedAt !== "static") {
-        setSnapshotDate(payload.fetchedAt)
-      }
-    } catch {
-      // Proxy unavailable — static fallback already loaded above
-    }
-  }, [])
-
-  useEffect(() => { loadPPPData() }, [loadPPPData])
-
-  // ── Load OECD PPP rates for cross-reference ───────────────────────────────
   useEffect(() => {
-    const loadOECD = async () => {
+    const from = searchParams.get("from")
+    const to = searchParams.get("to")
+    const nextAmount = searchParams.get("amount")
+    const year = searchParams.get("year")
+    const nextMode = searchParams.get("mode")
+    if (from) setFromCountry(from.toUpperCase())
+    if (to) setToCountry(to.toUpperCase())
+    if (nextAmount) setAmount(nextAmount)
+    if (year && Number.isFinite(Number(year))) setSelectedYear(Number(year))
+    if (nextMode === "gdp" || nextMode === "salary") setMode(nextMode)
+  }, [searchParams])
+
+  useEffect(() => {
+    const load = async () => {
       try {
-        const res = await fetch("/api/oecd?metric=ppp")
-        if (!res.ok) return
-        const json = await res.json()
-        if (json?.ok && json?.data) {
-          setOecdPPP(json.data as OECDPPPData)
+        const [wb, mac, oecdRes] = await Promise.all([
+          fetch("/data/worldbank-ppp.json"),
+          fetch("/data/big-mac-index.json"),
+          fetch("/data/oecd-ppp.json"),
+        ])
+        if (!wb.ok) throw new Error("World Bank PPP data could not be loaded.")
+        setDataset(await wb.json())
+        if (mac.ok) setBigMac(await mac.json())
+        if (oecdRes.ok) {
+          const json = await oecdRes.json()
+          setOecd({ snapshotDate: json._meta?.snapshotDate ?? "unknown", data: json.data ?? {} })
         }
-      } catch {
-        // Silently ignore — IMF data is the primary source
+        const [cities, faostat, bis, energy] = await Promise.all([
+          fetch("/data/cost-of-living/cities-complete.json").then((res) => (res.ok ? res.json() : null)),
+          fetch("/data/faostat-food-cpi.json").then((res) => (res.ok ? res.json() : null)),
+          fetch("/data/bis-property-prices.json").then((res) => (res.ok ? res.json() : null)),
+          fetch("/data/energy-prices-international.json").then((res) => (res.ok ? res.json() : null)),
+        ])
+        setCategoryFiles({ cities, faostat, bis, energy })
+      } catch (error) {
+        setDataError(error instanceof Error ? error.message : "PPP data could not be loaded.")
       }
     }
-    loadOECD()
+    load()
   }, [])
 
-  // ── Calculate PPP conversion ──────────────────────────────────────────────
-  useEffect(() => {
-    if (!amount || !fromCountry || !toCountry || Object.keys(pppRates).length === 0) return
-
-    const numAmount = parseFloat(amount) || 0
-    const yearStr = selectedYear.toString()
-
-    const fromRates = pppRates[fromCountry]
-    const toRates = pppRates[toCountry]
-
-    // Get closest available year
-    const getRate = (rates: Record<string, number> | undefined, year: string): number | null => {
-      if (!rates) return null
-      if (rates[year]) return rates[year]
-      // Walk backwards up to 5 years to find nearest
-      for (let i = 1; i <= 5; i++) {
-        const y = (parseInt(year) - i).toString()
-        if (rates[y]) return rates[y]
-      }
-      return null
-    }
-
-    const fromPPP = getRate(fromRates, yearStr) ?? 1
-    const toPPP = getRate(toRates, yearStr) ?? 1
-
-    // PPP conversion: result is in terms of "what buys the same in country B as amount in country A"
-    // Since PPPEX is LCU per international dollar, we need to normalise via USD
-    // Amount in countryA → USD equivalent → target country's LCU equivalent
-    // USD equiv = numAmount / fromPPP  (if from is not USD)
-    // But since USA PPPEX = 1.0, we just use the ratio directly
-    const result = numAmount * (toPPP / fromPPP)
-    setCalculatedValue(result)
-
-    // Historical comparison
-    if (advancedMode) {
-      const startStr = startYear.toString()
-      const endStr = endYear.toString()
-      const fromStart = getRate(fromRates, startStr) ?? 1
-      const toEnd = getRate(toRates, endStr) ?? 1
-      setHistoricalFromValue(numAmount)
-      setHistoricalToValue(numAmount * (toEnd / fromStart))
-    }
-  }, [amount, fromCountry, toCountry, selectedYear, pppRates, advancedMode, startYear, endYear])
-
-  // ── Blog essay ────────────────────────────────────────────────────────────
   useEffect(() => {
     const loadBlogContent = async () => {
       try {
         const content = await getCachedContent("ppp_calculator_essay_content", async () => {
-          const { data, error } = await supabase
-            .from("seo_content")
-            .select("content")
-            .eq("id", "ppp_calculator_essay")
-            .single()
+          const { data, error } = await supabase.from("seo_content").select("content").eq("id", "ppp_calculator_essay").single()
           if (error || !data?.content) return DEFAULT_PPP_ESSAY
           return data.content
         })
@@ -312,78 +236,218 @@ export default function PPPCalculatorPage() {
     loadBlogContent()
   }, [])
 
-  // ── Build trend chart data ─────────────────────────────────────────────────
-  const trendChartData = (() => {
-    if (Object.keys(pppRates).length === 0) return []
-    const years = Array.from(
-      { length: 2030 - 1990 + 1 },
-      (_, i) => (1990 + i).toString()
-    )
-    return years
-      .filter((y) => {
-        // Include year if at least one selected country has data
-        const from = pppRates[fromCountry]?.[y]
-        const to = pppRates[toCountry]?.[y]
-        return from !== undefined && to !== undefined
-      })
-      .map((y) => {
-        const fromPPP = pppRates[fromCountry]?.[y] ?? null
-        const toPPP = pppRates[toCountry]?.[y] ?? null
-        const ratio = fromPPP && toPPP ? parseFloat((toPPP / fromPPP).toFixed(4)) : null
-        const numAmount = parseFloat(amount) || 100000
+  const countries = useMemo(() => (dataset ? Object.values(dataset.countries) : []), [dataset])
+  const fromInfo = dataset?.countries[fromCountry]
+  const toInfo = dataset?.countries[toCountry]
+  const latestYear = dataset?.metadata.latestYear ?? 2025
+
+  useEffect(() => {
+    const currency = CPI_CURRENCY_BY_ISO3[fromCountry]
+    if (!currency) {
+      setCpiFrom(null)
+      return
+    }
+    const file = `/data/${currency.toLowerCase()}-inflation.json`
+    fetch(file)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => setCpiFrom(json?.data ?? null))
+      .catch(() => setCpiFrom(null))
+  }, [fromCountry])
+
+  const conversion = useMemo(() => {
+    if (!fromInfo || !toInfo) return null
+    const numAmount = parseFloat(amount)
+    if (!Number.isFinite(numAmount) || numAmount <= 0) return null
+    const fromPpp = valueForYear(mode === "salary" ? fromInfo.series.privatePpp : fromInfo.series.gdpPpp, selectedYear)
+    const toPpp = valueForYear(mode === "salary" ? toInfo.series.privatePpp : toInfo.series.gdpPpp, selectedYear)
+    const fromFx = valueForYear(fromInfo.series.fx, selectedYear)
+    const toFx = valueForYear(toInfo.series.fx, selectedYear)
+    const toPli = valueForYear(mode === "salary" ? toInfo.series.privatePli : toInfo.series.gdpPli, selectedYear)
+    const fromPli = valueForYear(mode === "salary" ? fromInfo.series.privatePli : fromInfo.series.gdpPli, selectedYear)
+    if (!fromPpp || !toPpp) return null
+    const pppAmount = pppConvert(numAmount, fromPpp.value, toPpp.value)
+    const marketAmount = fromFx && toFx ? marketConvert(numAmount, fromFx.value, toFx.value) : null
+    const valuation = toPpp && toFx && fromFx ? valuationVsUsdPct(toPpp.value / fromPpp.value, toFx.value / fromFx.value) : null
+    return { numAmount, fromPpp, toPpp, fromFx, toFx, toPli, fromPli, pppAmount, marketAmount, valuation }
+  }, [amount, fromInfo, toInfo, mode, selectedYear])
+
+  const shareUrl = useMemo(() => {
+    const params = new URLSearchParams({
+      from: fromCountry,
+      to: toCountry,
+      amount: String(parseFloat(amount) || 0),
+      year: String(selectedYear),
+      mode,
+    })
+    return `https://www.globalinflationcalculator.com/ppp-calculator?${params.toString()}`
+  }, [amount, fromCountry, toCountry, selectedYear, mode])
+
+  const syncUrl = useCallback(() => {
+    const params = new URLSearchParams({
+      from: fromCountry,
+      to: toCountry,
+      amount: String(parseFloat(amount) || 0),
+      year: String(selectedYear),
+      mode,
+    })
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+  }, [amount, fromCountry, toCountry, selectedYear, mode, pathname, router])
+
+  useEffect(() => {
+    if (!dataset) return
+    syncUrl()
+  }, [dataset, syncUrl])
+
+  const copyText = async (label: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(label)
+      setTimeout(() => setCopied(null), 2000)
+    } catch {
+      setCopied(null)
+    }
+  }
+
+  const ranking = useMemo(() => {
+    if (!dataset) return []
+    const rows = Object.values(dataset.countries)
+      .map((country) => {
+        const household = valueForYear(country.series.privatePpp, selectedYear)
+        const gdp = valueForYear(country.series.gdpPpp, selectedYear)
+        const fx = valueForYear(country.series.fx, selectedYear)
+        const pli = valueForYear(mode === "salary" ? country.series.privatePli : country.series.gdpPli, selectedYear)
+        if (!household && !gdp) return null
         return {
-          year: y,
-          ratio,
-          equivalent: ratio ? parseFloat((numAmount * ratio).toFixed(0)) : null,
-          isProjection: parseInt(y) >= PROJECTION_START,
+          iso3: country.iso3,
+          name: country.name,
+          flag: country.flag,
+          currency: country.currency,
+          symbol: country.currencySymbol,
+          year: (mode === "salary" ? household : gdp)?.year ?? country.latest.year,
+          householdPpp: household?.value ?? null,
+          gdpPpp: gdp?.value ?? null,
+          fx: fx?.value ?? null,
+          pli: pli?.value ?? null,
+          salaryEquivalent: household ? pppConvert(100000, 1, household.value) : null,
         }
       })
-  })()
+      .filter((row): row is NonNullable<typeof row> => row !== null)
+    const needle = tableQuery.trim().toLowerCase()
+    const filtered = needle
+      ? rows.filter((row) => row.name.toLowerCase().includes(needle) || row.iso3.toLowerCase().includes(needle) || row.currency.toLowerCase().includes(needle))
+      : rows
+    return filtered.sort((a, b) => {
+      const left = a[sortKey]
+      const right = b[sortKey]
+      if (typeof left === "string" && typeof right === "string") {
+        return sortDir === "asc" ? left.localeCompare(right) : right.localeCompare(left)
+      }
+      const ln = typeof left === "number" ? left : Number.POSITIVE_INFINITY
+      const rn = typeof right === "number" ? right : Number.POSITIVE_INFINITY
+      return sortDir === "asc" ? ln - rn : rn - ln
+    })
+  }, [dataset, selectedYear, mode, tableQuery, sortKey, sortDir])
 
-  // ── Multi-country snapshot ────────────────────────────────────────────────
-  const multiCountryData = SUPPORTED_COUNTRIES.map((c) => {
-    const numAmount = parseFloat(amount) || 100000
-    const fromRates = pppRates[fromCountry]
-    const toRates = pppRates[c.code]
-    const yearStr = selectedYear.toString()
-    const fromPPP = fromRates?.[yearStr] ?? fromRates?.["2024"] ?? 1
-    const toPPP = toRates?.[yearStr] ?? toRates?.["2024"] ?? null
-    const equiv = toPPP !== null ? numAmount * (toPPP / fromPPP) : null
-    return { ...c, equiv }
-  }).filter((c) => c.code !== fromCountry)
+  const saasRows = useMemo(() => {
+    if (!dataset) return []
+    const base = parseFloat(saasPrice)
+    if (!Number.isFinite(base) || base <= 0) return []
+    return Object.values(dataset.countries)
+      .map((country) => {
+        const ppp = valueForYear(country.series.privatePpp, selectedYear)
+        const pli = valueForYear(country.series.privatePli, selectedYear)
+        if (!ppp) return null
+        return {
+          iso3: country.iso3,
+          name: country.name,
+          currency: country.currency,
+          symbol: country.currencySymbol,
+          year: ppp.year,
+          pli: pli?.value ?? null,
+          localPrice: localizeSaasPrice(base, ppp.value, country.currency, saasRounding),
+        }
+      })
+      .filter((row): row is NonNullable<typeof row> => row !== null)
+      .sort((a, b) => a.name.localeCompare(b.name))
+  }, [dataset, saasPrice, selectedYear, saasRounding])
 
-  const fromCountryInfo = ALL_COUNTRIES.find((c) => c.code === fromCountry)
-  const toCountryInfo = ALL_COUNTRIES.find((c) => c.code === toCountry)
+  const historyChart = useMemo(() => {
+    if (!toInfo) return []
+    const years = Array.from({ length: latestYear - 1990 + 1 }, (_, i) => 1990 + i)
+    return years
+      .map((year) => {
+        const ppp = valueForYear(mode === "salary" ? toInfo.series.privatePpp : toInfo.series.gdpPpp, year)
+        const fx = valueForYear(toInfo.series.fx, year)
+        const pli = valueForYear(mode === "salary" ? toInfo.series.privatePli : toInfo.series.gdpPli, year)
+        if (!ppp || ppp.year !== year) return null
+        return {
+          year: String(year),
+          ppp: ppp.value,
+          fx: fx?.year === year ? fx.value : null,
+          pli: pli?.year === year ? pli.value : null,
+        }
+      })
+      .filter((row): row is NonNullable<typeof row> => row !== null)
+  }, [toInfo, mode, latestYear])
 
-  // Available years for selector (from IMF data + projections)
-  const availableYears = (() => {
-    const fromRates = pppRates[fromCountry] ?? {}
-    return Object.keys(fromRates)
-      .map(Number)
-      .filter((y) => y >= 1990)
-      .sort((a, b) => a - b)
-  })()
+  const combo = useMemo(() => {
+    if (!fromInfo || !toInfo || !cpiFrom) return null
+    const start = cpiFrom[String(comboYear)]
+    const endYear = Math.max(...Object.keys(cpiFrom).map(Number))
+    const end = cpiFrom[String(endYear)]
+    const amountThen = parseFloat(comboAmount)
+    if (!start || !end || !Number.isFinite(amountThen)) return null
+    const inflated = inflateAmount(amountThen, start, end)
+    const fromPpp = valueForYear(fromInfo.series.privatePpp, latestYear)
+    const toPpp = valueForYear(toInfo.series.privatePpp, latestYear)
+    if (!fromPpp || !toPpp) return null
+    return {
+      endYear,
+      inflated,
+      converted: pppConvert(inflated, fromPpp.value, toPpp.value),
+      fromYearUsed: fromPpp.year,
+      toYearUsed: toPpp.year,
+    }
+  }, [fromInfo, toInfo, cpiFrom, comboYear, comboAmount, latestYear])
+
+  const bigMacRows = useMemo(() => {
+    if (!bigMac || !dataset) return []
+    return Object.values(bigMac.countries)
+      .map((row) => {
+        const wb = dataset.countries[row.iso3]
+        return {
+          ...row,
+          worldBankPpp: wb?.latest.gdpPpp ?? wb?.latest.privatePpp ?? null,
+          worldBankFx: wb?.latest.fx ?? null,
+          worldBankYear: wb?.latest.year ?? null,
+        }
+      })
+      .sort((a, b) => a.name.localeCompare(b.name))
+  }, [bigMac, dataset])
+
+  const years = Array.from({ length: latestYear - 1990 + 1 }, (_, i) => 1990 + i)
+  const resultText =
+    conversion && fromInfo && toInfo
+      ? `${formatMoney(conversion.numAmount, fromInfo.currency, fromInfo.currencySymbol)} in ${fromInfo.name} (${conversion.fromPpp.year}) = ${formatMoney(conversion.pppAmount, toInfo.currency, toInfo.currencySymbol)} purchasing-power equivalent in ${toInfo.name} (${conversion.toPpp.year}, ${mode === "salary" ? "household PPP" : "GDP PPP"}).`
+      : ""
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) setSortDir((dir) => (dir === "asc" ? "desc" : "asc"))
+    else {
+      setSortKey(key)
+      setSortDir(key === "name" ? "asc" : "asc")
+    }
+  }
 
   return (
     <ErrorBoundary>
       <div
-        className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-24 sm:pt-32"
+        className="bg-gradient-to-b from-blue-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900"
         style={{ contain: "layout style" }}
       >
-        <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8 max-w-7xl">
+        <div className="container mx-auto px-3 sm:px-4 pb-6 sm:pb-8 max-w-7xl">
           <main>
-            {/* Header */}
-            <div className="text-center mb-8 sm:mb-12">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white text-balance px-2">
-                Purchasing Power Parity Calculator
-              </h1>
-              <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto text-balance px-4">
-                Compare the real purchasing power of money across major economies using live IMF World Economic Outlook data — including projections through 2029
-              </p>
-            </div>
-
-            {/* Main Calculator Card */}
-            <Card className="shadow-2xl border-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm mb-8">
+            <Card className="shadow-2xl border-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm mb-8" id="ppp-calculator-hero">
               <CardHeader>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div>
@@ -392,134 +456,52 @@ export default function PPPCalculatorPage() {
                       PPP Calculator
                     </CardTitle>
                     <CardDescription className="mt-1">
-                      Calculate purchasing power equivalents between any two countries
+                      Salary / cost-of-living equivalence or GDP PPP, with the published data year shown on every result
                     </CardDescription>
                   </div>
-                  <div className="flex items-center gap-3">
-                    {/* Live data badge */}
-                    {!dataLoading && (
-                      <Badge
-                        variant="outline"
-                        className={`text-xs gap-1.5 ${
-                          isLiveData
-                            ? "border-green-300 text-green-700 dark:border-green-600 dark:text-green-300"
-                            : "border-amber-300 text-amber-700 dark:border-amber-600 dark:text-amber-300"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full inline-block ${
-                            isLiveData ? "bg-green-500" : "bg-amber-500"
-                          }`}
-                        />
-                        {isLiveData
-                          ? "Live IMF Data"
-                          : snapshotDate
-                          ? `IMF Data (${new Date(snapshotDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })})`
-                          : "IMF Static Data"}
-                      </Badge>
-                    )}
-                    <button
-                      onClick={loadPPPData}
-                      disabled={dataLoading}
-                      className="p-1.5 rounded-md text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors disabled:opacity-40"
-                      title="Refresh IMF data"
-                    >
-                      <RefreshCw className={`h-4 w-4 ${dataLoading ? "animate-spin" : ""}`} />
-                    </button>
-                    <div className="flex items-center gap-2">
-                      <Sparkles className={`h-5 w-5 ${advancedMode ? "text-purple-600" : "text-gray-400"}`} />
-                      <Switch
-                        checked={advancedMode}
-                        onCheckedChange={setAdvancedMode}
-                        aria-label="Toggle advanced mode"
-                      />
-                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Advanced</span>
-                    </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="text-xs border-blue-300 text-blue-700 dark:border-blue-600 dark:text-blue-300">
+                      World Bank WDI {latestYear}
+                    </Badge>
+                    <Badge variant="outline" className="text-xs">
+                      CC-BY 4.0
+                    </Badge>
                   </div>
                 </div>
               </CardHeader>
-
               <CardContent className="space-y-6">
                 {dataError && (
                   <Alert className="border-red-200 bg-red-50 dark:bg-red-950 dark:border-red-800">
                     <Info className="h-4 w-4 text-red-600" />
-                    <AlertDescription className="text-sm text-red-700 dark:text-red-300">
-                      {dataError}
-                    </AlertDescription>
+                    <AlertDescription className="text-sm text-red-700 dark:text-red-300">{dataError}</AlertDescription>
                   </Alert>
                 )}
 
-                {/* Amount */}
+                <Tabs value={mode} onValueChange={(value) => setMode(value as PppMode)}>
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="salary">Salary / Cost of Living</TabsTrigger>
+                    <TabsTrigger value="gdp">GDP / Macro PPP</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+
                 <div className="space-y-2">
                   <Label htmlFor="amount">Amount</Label>
-                  <div className="relative">
-                    <DollarSign className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      id="amount"
-                      type="number"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      className="pl-10 text-lg"
-                      placeholder="100000"
-                    />
-                  </div>
+                  <Input id="amount" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="text-lg" placeholder="100000" />
                 </div>
 
-                {/* Country + Year selection */}
                 <div className="grid md:grid-cols-3 gap-4">
+                  <CountrySelect id="from-country" label="From Country" value={fromCountry} onChange={setFromCountry} countries={countries} />
+                  <CountrySelect id="to-country" label="To Country" value={toCountry} onChange={setToCountry} countries={countries} />
                   <div className="space-y-2">
-                    <Label htmlFor="from-country">From Country</Label>
-                    <Select value={fromCountry} onValueChange={setFromCountry}>
-                      <SelectTrigger>
+                    <Label htmlFor="year">Year</Label>
+                    <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
+                      <SelectTrigger id="year">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
-                        {ALL_COUNTRIES.map((c) => (
-                          <SelectItem key={c.code} value={c.code}>
-                            {c.flag} {c.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="to-country">To Country</Label>
-                    <Select value={toCountry} onValueChange={setToCountry}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {ALL_COUNTRIES.map((c) => (
-                          <SelectItem key={c.code} value={c.code}>
-                            {c.flag} {c.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="year">
-                      Year
-                      {selectedYear >= PROJECTION_START && (
-                        <span className="ml-2 text-xs text-purple-600 font-medium">(IMF Projection)</span>
-                      )}
-                    </Label>
-                    <Select
-                      value={selectedYear.toString()}
-                      onValueChange={(v) => setSelectedYear(Number(v))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(availableYears.length > 0
-                          ? availableYears
-                          : Array.from({ length: 2030 - 1990 + 1 }, (_, i) => 1990 + i)
-                        ).map((y) => (
-                          <SelectItem key={y} value={y.toString()}>
-                            {y}{y >= PROJECTION_START ? " (projected)" : ""}
+                      <SelectContent className="max-h-72">
+                        {years.map((year) => (
+                          <SelectItem key={year} value={String(year)}>
+                            {year}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -527,315 +509,429 @@ export default function PPPCalculatorPage() {
                   </div>
                 </div>
 
-                {/* Result */}
-                {calculatedValue !== null && !dataLoading && (
-                  <Alert className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
-                    <ArrowRightLeft className="h-4 w-4" />
-                    <AlertDescription className="text-base font-semibold">
-                      {fromCountryInfo?.flag}{" "}
-                      {parseFloat(amount).toLocaleString()} {fromCountryInfo?.currency} in{" "}
-                      {fromCountryInfo?.name} ({selectedYear}) ={" "}
-                      {toCountryInfo?.flag}{" "}
-                      <span className="text-2xl text-blue-700 dark:text-blue-300">
-                        {toCountryInfo?.symbol}
-                        {calculatedValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                      </span>{" "}
-                      purchasing power equivalent in {toCountryInfo?.name}
-                      {selectedYear >= PROJECTION_START && (
-                        <span className="ml-2 text-xs text-purple-600">(IMF projected)</span>
-                      )}
+                {conversion && fromInfo && toInfo && (
+                  <div className="space-y-4">
+                    <Alert className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+                      <ArrowRightLeft className="h-4 w-4" />
+                      <AlertDescription className="text-base font-semibold">
+                        {fromInfo.flag} {formatMoney(conversion.numAmount, fromInfo.currency, fromInfo.currencySymbol)} in {fromInfo.name} ={" "}
+                        <span className="text-2xl text-blue-700 dark:text-blue-300">
+                          {formatMoney(conversion.pppAmount, toInfo.currency, toInfo.currencySymbol)}
+                        </span>{" "}
+                        purchasing power equivalent in {toInfo.name}
+                      </AlertDescription>
+                    </Alert>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Data year: {fromInfo.name} {conversion.fromPpp.year}
+                      {conversion.fromPpp.usedFallbackYear ? ` (requested ${selectedYear})` : ""}; {toInfo.name} {conversion.toPpp.year}
+                      {conversion.toPpp.usedFallbackYear ? ` (requested ${selectedYear})` : ""}. Mode: {mode === "salary" ? "household consumption PPP" : "GDP PPP"}.
+                    </p>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      <StatCard
+                        label="PPP equivalent"
+                        value={formatMoney(conversion.pppAmount, toInfo.currency, toInfo.currencySymbol)}
+                        hint={`${mode === "salary" ? "Household" : "GDP"} PPP ${conversion.toPpp.year}`}
+                        tone="blue"
+                      />
+                      <StatCard
+                        label="Market FX conversion"
+                        value={conversion.marketAmount != null ? formatMoney(conversion.marketAmount, toInfo.currency, toInfo.currencySymbol) : "Unavailable"}
+                        hint={conversion.toFx ? `Official rate ${conversion.toFx.year}` : "No FX observation"}
+                        tone="orange"
+                      />
+                      <StatCard
+                        label="Price Level Index"
+                        value={conversion.toPli ? formatPppNumber(conversion.toPli.value, 1) : "Unavailable"}
+                        hint="United States = 100"
+                        tone="purple"
+                      />
+                      <StatCard
+                        label="Vs market FX"
+                        value={conversion.valuation != null ? formatPct(conversion.valuation) : "Unavailable"}
+                        hint={conversion.valuation != null && conversion.valuation < 0 ? "Local currency undervalued vs USD" : "Local currency overvalued vs USD"}
+                        tone={conversion.valuation != null && conversion.valuation < 0 ? "green" : "red"}
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => copyText("result", resultText)}>
+                        <Copy className="h-4 w-4 mr-2" />
+                        {copied === "result" ? "Copied" : "Copy Result"}
+                      </Button>
+                      <Button type="button" variant="outline" size="sm" onClick={() => copyText("share", shareUrl)}>
+                        <Link2 className="h-4 w-4 mr-2" />
+                        {copied === "share" ? "Copied" : "Copy Share Link"}
+                      </Button>
+                      <Button type="button" variant="outline" size="sm" asChild>
+                        <Link href="/salary-calculator">Salary Calculator</Link>
+                      </Button>
+                      <Button type="button" variant="outline" size="sm" asChild>
+                        <Link href="/charts">Charts</Link>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {!conversion && dataset && (
+                  <Alert>
+                    <Info className="h-4 w-4" />
+                    <AlertDescription>
+                      PPP factors are not published for this country pair. Choose another economy with World Bank coverage. Missing values are never replaced with 1.
                     </AlertDescription>
                   </Alert>
                 )}
+              </CardContent>
+            </Card>
 
-                {dataLoading && (
-                  <div className="flex items-center justify-center gap-2 py-4 text-gray-500 text-sm">
-                    <RefreshCw className="h-4 w-4 animate-spin" />
-                    Loading IMF PPP data...
-                  </div>
-                )}
+            <Tabs defaultValue="history" className="mb-8">
+              <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 h-auto">
+                <TabsTrigger value="history">History + Inflation</TabsTrigger>
+                <TabsTrigger value="ranking">Price Level Ranking</TabsTrigger>
+                <TabsTrigger value="saas">SaaS Pricing</TabsTrigger>
+                <TabsTrigger value="bigmac">Big Mac Cross-Check</TabsTrigger>
+              </TabsList>
 
-                {/* ── Advanced Mode ───────────────────────────────────────── */}
-                {advancedMode && (
-                  <div className="space-y-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-
-                    {/* PPP Trend Chart */}
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <TrendingUp className="h-5 w-5 text-blue-600" />
-                        <h3 className="text-lg font-semibold">PPP Conversion Rate Trend (1990–2029)</h3>
-                      </div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        How many units of {toCountryInfo?.currency} have the same purchasing power as{" "}
-                        {fromCountryInfo?.currency} 1,000 in {fromCountryInfo?.name}. Dashed portion = IMF projections.
-                      </p>
-                      {trendChartData.length > 0 ? (
-                        <ResponsiveContainer width="100%" height={280}>
-                          <LineChart data={trendChartData} margin={{ top: 4, right: 12, bottom: 4, left: 0 }}>
+              <TabsContent value="history" className="space-y-8 mt-6">
+                <div id="ppp-history-combo">
+                  <ChartFrame
+                    chartId="ppp-history-chart"
+                    title={`Historical PPP, exchange rate, and PLI: ${toInfo?.name ?? "selected country"}`}
+                    subtitle="World Bank annual series from 1990. PPP factor and official exchange rate are local currency per US dollar; PLI uses United States = 100."
+                    filename="ppp-historical-chart"
+                  >
+                    <ChartPlot>
+                      {historyChart.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={historyChart} margin={{ top: 4, right: 12, bottom: 4, left: 0 }}>
                             <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="opacity-10" />
-                            <XAxis
-                              dataKey="year"
-                              tickFormatter={(v) => `'${String(v).slice(2)}`}
-                              tick={{ fontSize: 11 }}
-                              interval={4}
-                            />
-                            <YAxis tick={{ fontSize: 11 }} width={60} />
-                            <Tooltip
-                              formatter={(value: number) => [
-                                `${toCountryInfo?.symbol}${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`,
-                                "Equiv. value",
-                              ]}
-                              labelFormatter={(label) =>
-                                `${label}${parseInt(label) >= PROJECTION_START ? " (projected)" : ""}`
-                              }
-                            />
-                            <ReferenceLine
-                              x={PROJECTION_START.toString()}
-                              stroke="#9333ea"
-                              strokeDasharray="4 4"
-                              label={{ value: "Projections →", position: "insideTopLeft", fontSize: 10, fill: "#9333ea" }}
-                            />
-                            <Line
-                              dataKey="equivalent"
-                              name={`${toCountryInfo?.currency} equiv`}
-                              stroke="#2563eb"
-                              strokeWidth={2}
-                              dot={false}
-                              connectNulls
-                            />
+                            <XAxis dataKey="year" tickFormatter={(value) => `'${String(value).slice(2)}`} tick={{ fontSize: 11 }} interval={4} />
+                            <YAxis yAxisId="left" tick={{ fontSize: 11 }} width={60} />
+                            <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} width={40} />
+                            <Tooltip />
+                            <Legend />
+                            <Line yAxisId="left" type="monotone" dataKey="ppp" name="PPP factor" stroke="#2563eb" strokeWidth={2} dot={false} />
+                            <Line yAxisId="left" type="monotone" dataKey="fx" name="Market FX" stroke="#ea580c" strokeWidth={2} dot={false} />
+                            <Line yAxisId="right" type="monotone" dataKey="pli" name="PLI" stroke="#9333ea" strokeWidth={2} dot={false} />
                           </LineChart>
                         </ResponsiveContainer>
                       ) : (
-                        <p className="text-sm text-gray-400">No trend data available for this country pair.</p>
+                        <p className="text-sm text-gray-500">Historical PPP data is unavailable for this country.</p>
                       )}
-                    </div>
+                    </ChartPlot>
+                  </ChartFrame>
+                </div>
 
-                    {/* Historical Time Machine */}
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <BarChart3 className="h-5 w-5 text-purple-600" />
-                        <h3 className="text-lg font-semibold">Historical Time Machine</h3>
+                <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <TrendingUp className="h-5 w-5 text-blue-600" />
+                      PPP + Inflation Combo
+                    </CardTitle>
+                    <CardDescription>
+                      Inflate a past salary with this site&apos;s CPI series, then convert with {latestYear} household PPP.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="combo-amount">Salary in {fromInfo?.name ?? "source country"}</Label>
+                        <Input id="combo-amount" type="number" value={comboAmount} onChange={(event) => setComboAmount(event.target.value)} />
                       </div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Compare PPP-adjusted purchasing power between two different years using real IMF WEO data.
-                      </p>
-                      <div className="grid md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label>Base Year ({fromCountryInfo?.name})</Label>
-                          <Select value={startYear.toString()} onValueChange={(v) => setStartYear(Number(v))}>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {(availableYears.length > 0 ? availableYears : [1990,1995,2000,2005,2010,2015,2020,2023,2024,2025]).map((y) => (
-                                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2">
-                          <Label>
-                            Target Year ({toCountryInfo?.name})
-                            {endYear >= PROJECTION_START && (
-                              <span className="ml-2 text-xs text-purple-600">(projected)</span>
-                            )}
-                          </Label>
-                          <Select value={endYear.toString()} onValueChange={(v) => setEndYear(Number(v))}>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {(availableYears.length > 0 ? availableYears : [1990,1995,2000,2005,2010,2015,2020,2023,2024,2025,2026,2027,2028,2029]).map((y) => (
-                                <SelectItem key={y} value={y.toString()}>
-                                  {y}{y >= PROJECTION_START ? " (projected)" : ""}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="combo-year">Salary year</Label>
+                        <Select value={String(comboYear)} onValueChange={(value) => setComboYear(Number(value))}>
+                          <SelectTrigger id="combo-year">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {[1990, 2000, 2010, 2015, 2020, 2024, 2025].map((year) => (
+                              <SelectItem key={year} value={String(year)}>
+                                {year}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
-                      {historicalFromValue !== null && historicalToValue !== null && (
-                        <Alert className="bg-purple-50 dark:bg-purple-950 border-purple-200 dark:border-purple-800">
-                          <Info className="h-4 w-4" />
-                          <AlertDescription className="text-sm">
-                            {fromCountryInfo?.symbol}{historicalFromValue.toLocaleString()} in{" "}
-                            {fromCountryInfo?.name} ({startYear}) had the same purchasing power as{" "}
-                            {toCountryInfo?.symbol}
-                            <strong>
-                              {historicalToValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                            </strong>{" "}
-                            in {toCountryInfo?.name} ({endYear})
-                            {endYear >= PROJECTION_START && " — based on IMF projections"}.
-                          </AlertDescription>
-                        </Alert>
-                      )}
                     </div>
-
-                    {/* Multi-Country Snapshot */}
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <Globe className="h-5 w-5 text-orange-600" />
-                        <h3 className="text-lg font-semibold">
-                          Multi-Country Equivalent ({selectedYear})
-                        </h3>
-                      </div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        What {fromCountryInfo?.symbol}{parseFloat(amount).toLocaleString()} in{" "}
-                        {fromCountryInfo?.name} is equivalent to across all 8 supported economies.
+                    {combo && fromInfo && toInfo ? (
+                      <Alert className="bg-purple-50 dark:bg-purple-950 border-purple-200 dark:border-purple-800">
+                        <Info className="h-4 w-4" />
+                        <AlertDescription>
+                          {formatMoney(parseFloat(comboAmount) || 0, fromInfo.currency, fromInfo.currencySymbol)} in {comboYear} equals{" "}
+                          {formatMoney(combo.inflated, fromInfo.currency, fromInfo.currencySymbol)} in {combo.endYear} after CPI inflation, which matches{" "}
+                          <strong>{formatMoney(combo.converted, toInfo.currency, toInfo.currencySymbol)}</strong> in {toInfo.name} at {combo.toYearUsed} household PPP.
+                        </AlertDescription>
+                      </Alert>
+                    ) : (
+                      <p className="text-sm text-gray-500">
+                        Inflation adjustment is available when the source country maps to one of this site&apos;s CPI currencies (USD, GBP, EUR, CAD, AUD, CHF, JPY, NZD).
                       </p>
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        {multiCountryData.map((item) => (
-                          <div
-                            key={item.code}
-                            className="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50"
-                          >
-                            <div className="text-2xl mb-1">{item.flag}</div>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{item.name}</p>
-                            {item.equiv !== null ? (
-                              <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                {item.symbol}
-                                {item.equiv.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                              </p>
-                            ) : (
-                              <p className="text-sm text-gray-400 italic">No data</p>
-                            )}
-                            <p className="text-xs text-gray-400 mt-0.5">{item.currency}</p>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="text-xs text-gray-400">
-                        Source: IMF World Economic Outlook (PPPEX).
-                        {selectedYear >= PROJECTION_START && " Projection years based on IMF WEO forecasts."}
-                      </p>
-                    </div>
-
-                    {/* OECD vs IMF Cross-Reference Panel */}
-                    {oecdPPP && (
-                      <div className="space-y-4">
-                        <div className="flex items-center gap-2">
-                          <Globe className="h-5 w-5 text-teal-600" />
-                          <h3 className="text-lg font-semibold">OECD vs IMF PPP Cross-Reference</h3>
-                          <span className="ml-auto text-xs bg-teal-100 dark:bg-teal-900 text-teal-700 dark:text-teal-300 px-2 py-0.5 rounded-full font-medium">
-                            OECD Live
-                          </span>
-                        </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          The OECD and IMF both publish PPP rates but use different methodologies. The OECD/Eurostat 
-                          PPP Programme uses detailed price surveys across member countries, while the IMF WEO derives 
-                          rates from its macroeconomic models. Divergence between the two signals where the real exchange 
-                          rate may be moving away from purchasing power fundamentals.
-                        </p>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-sm border-collapse">
-                            <thead>
-                              <tr className="bg-gray-100 dark:bg-gray-800">
-                                <th className="text-left p-3 font-semibold rounded-tl-lg">Country</th>
-                                <th className="text-right p-3 font-semibold">OECD PPP ({oecdPPP[fromCountry]?.latestYear ?? "latest"})</th>
-                                <th className="text-right p-3 font-semibold">IMF PPPEX ({selectedYear})</th>
-                                <th className="text-right p-3 font-semibold rounded-tr-lg">Divergence</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {["USA","GBR","DEU","JPN","CAN","AUS","CHE","FRA"].map((iso3, idx) => {
-                                const oecdVal = oecdPPP[iso3]?.latestPPP
-                                const oecdYr  = oecdPPP[iso3]?.latestYear?.toString() ?? selectedYear.toString()
-                                const imfVal  = pppRates[iso3]?.[selectedYear.toString()]
-                                  ?? pppRates[iso3]?.[oecdYr]
-                                const diverge = (oecdVal != null && imfVal != null)
-                                  ? ((oecdVal - imfVal) / imfVal * 100)
-                                  : null
-                                const isFrom = iso3 === fromCountry
-                                const isTo   = iso3 === toCountry
-                                return (
-                                  <tr
-                                    key={iso3}
-                                    className={`border-t border-gray-200 dark:border-gray-700 ${
-                                      isFrom ? "bg-blue-50 dark:bg-blue-950/30" :
-                                      isTo   ? "bg-purple-50 dark:bg-purple-950/30" :
-                                      idx % 2 === 0 ? "bg-white dark:bg-gray-900" : "bg-gray-50 dark:bg-gray-800/50"
-                                    }`}
-                                  >
-                                    <td className="p-3 font-medium">
-                                      {ALL_COUNTRIES.find(c => c.code === iso3)?.flag} {ALL_COUNTRIES.find(c => c.code === iso3)?.name ?? iso3}
-                                      {isFrom && <span className="ml-2 text-xs text-blue-600 font-normal">(from)</span>}
-                                      {isTo   && <span className="ml-2 text-xs text-purple-600 font-normal">(to)</span>}
-                                    </td>
-                                    <td className="p-3 text-right font-mono">
-                                      {oecdVal != null ? oecdVal.toFixed(3) : <span className="text-gray-400">—</span>}
-                                    </td>
-                                    <td className="p-3 text-right font-mono">
-                                      {imfVal != null ? imfVal.toFixed(3) : <span className="text-gray-400">—</span>}
-                                    </td>
-                                    <td className={`p-3 text-right font-semibold ${
-                                      diverge == null ? "text-gray-400" :
-                                      Math.abs(diverge) < 1 ? "text-green-600 dark:text-green-400" :
-                                      Math.abs(diverge) < 3 ? "text-amber-600 dark:text-amber-400" :
-                                      "text-red-600 dark:text-red-400"
-                                    }`}>
-                                      {diverge != null
-                                        ? `${diverge > 0 ? "+" : ""}${diverge.toFixed(1)}%`
-                                        : "—"}
-                                    </td>
-                                  </tr>
-                                )
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                        <p className="text-xs text-gray-400">
-                          OECD: Purchasing Power Parities for GDP (national currency per 1 USD at PPP), OECD/Eurostat Programme.
-                          IMF: Implied PPP conversion rate (LCU per international dollar), WEO {selectedYear >= PROJECTION_START ? "projected" : "actual"}.
-                          Divergence {">"} 3% may indicate exchange rate misalignment.
-                        </p>
-                      </div>
                     )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
 
-                    {/* Sector breakdown */}
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <BarChart3 className="h-5 w-5 text-green-600" />
-                        <h3 className="text-lg font-semibold">Sector-Specific PPP</h3>
+              <TabsContent value="ranking" className="mt-6" id="ppp-ranking-table">
+                <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Globe className="h-5 w-5 text-blue-600" />
+                      Global Price Level & PPP Ranking
+                    </CardTitle>
+                    <CardDescription>
+                      {ranking.length} economies with published World Bank factors. Search, sort, and download the table.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Input value={tableQuery} onChange={(event) => setTableQuery(event.target.value)} placeholder="Search ranking table" />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          downloadFile(
+                            "ppp-ranking.csv",
+                            ["country,iso3,currency,year,household_ppp,gdp_ppp,fx,pli,salary_equivalent_100k", ...ranking.map((row) => [row.name, row.iso3, row.currency, row.year, row.householdPpp, row.gdpPpp, row.fx, row.pli, row.salaryEquivalent].join(","))].join("\n"),
+                            "text/csv",
+                          )
+                        }
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        CSV
+                      </Button>
+                      <Button type="button" variant="outline" size="sm" onClick={() => downloadFile("ppp-ranking.json", JSON.stringify(ranking, null, 2), "application/json")}>
+                        <Download className="h-4 w-4 mr-2" />
+                        JSON
+                      </Button>
+                    </div>
+                    <div className="overflow-x-auto max-h-[32rem]">
+                      <table className="w-full text-sm border-collapse">
+                        <thead>
+                          <tr className="bg-gray-100 dark:bg-gray-800">
+                            <th className="text-left p-3 font-semibold cursor-pointer" onClick={() => toggleSort("name")}>Country</th>
+                            <th className="text-right p-3 font-semibold cursor-pointer" onClick={() => toggleSort("householdPpp")}>Household PPP</th>
+                            <th className="text-right p-3 font-semibold cursor-pointer" onClick={() => toggleSort("gdpPpp")}>GDP PPP</th>
+                            <th className="text-right p-3 font-semibold cursor-pointer" onClick={() => toggleSort("fx")}>Market FX</th>
+                            <th className="text-right p-3 font-semibold cursor-pointer" onClick={() => toggleSort("pli")}>PLI</th>
+                            <th className="text-right p-3 font-semibold cursor-pointer" onClick={() => toggleSort("salaryEquivalent")}>$100k salary eq.</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {ranking.map((row, idx) => (
+                            <tr key={row.iso3} className={`border-t border-gray-200 dark:border-gray-700 ${idx % 2 === 0 ? "bg-white dark:bg-gray-900" : "bg-gray-50 dark:bg-gray-800/50"}`}>
+                              <td className="p-3 font-medium">{row.flag} {row.name} <span className="text-xs text-gray-400">{row.year}</span></td>
+                              <td className="p-3 text-right font-mono">{row.householdPpp != null ? formatPppNumber(row.householdPpp, 4) : "—"}</td>
+                              <td className="p-3 text-right font-mono">{row.gdpPpp != null ? formatPppNumber(row.gdpPpp, 4) : "—"}</td>
+                              <td className="p-3 text-right font-mono">{row.fx != null ? formatPppNumber(row.fx, 4) : "—"}</td>
+                              <td className="p-3 text-right font-mono">{row.pli != null ? formatPppNumber(row.pli, 1) : "—"}</td>
+                              <td className="p-3 text-right font-mono">{row.salaryEquivalent != null ? formatMoney(row.salaryEquivalent, row.currency, row.symbol) : "—"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="saas" className="mt-6" id="ppp-saas-pricing">
+                <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+                  <CardHeader>
+                    <CardTitle>SaaS / App Regional Pricing Table</CardTitle>
+                    <CardDescription>
+                      Localize a US base price with household PPP across {saasRows.length} economies. Copy or export the table.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="saas-price">US base price</Label>
+                        <Input id="saas-price" type="number" value={saasPrice} onChange={(event) => setSaasPrice(event.target.value)} />
                       </div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Estimated purchasing power variation by spending category (based on OECD sector indices).
-                      </p>
-                      <Tabs value={selectedSector} onValueChange={setSelectedSector} className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-1">
-                          <TabsTrigger value="housing"    className="text-xs sm:text-sm">Housing</TabsTrigger>
-                          <TabsTrigger value="food"       className="text-xs sm:text-sm">Food</TabsTrigger>
-                          <TabsTrigger value="healthcare" className="text-xs sm:text-sm">Healthcare</TabsTrigger>
-                          <TabsTrigger value="education"  className="text-xs sm:text-sm">Education</TabsTrigger>
-                        </TabsList>
-                        {[
-                          { key: "housing",    label: "Housing",    color: "blue",   fromIdx: 100, toIdx: 85.3,  diff: 14.7 },
-                          { key: "food",       label: "Food",       color: "green",  fromIdx: 100, toIdx: 92.1,  diff: 7.9  },
-                          { key: "healthcare", label: "Healthcare", color: "red",    fromIdx: 100, toIdx: 78.5,  diff: 21.5 },
-                          { key: "education",  label: "Education",  color: "purple", fromIdx: 100, toIdx: 88.2,  diff: 11.8 },
-                        ].map(({ key, label, color, fromIdx, toIdx, diff }) => (
-                          <TabsContent key={key} value={key} className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                              <div className={`p-4 bg-${color}-50 dark:bg-${color}-950 rounded-lg`}>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">{fromCountryInfo?.name} {label} Index</p>
-                                <p className={`text-2xl font-bold text-${color}-700 dark:text-${color}-300`}>{fromIdx}</p>
-                              </div>
-                              <div className={`p-4 bg-${color}-50 dark:bg-${color}-950 rounded-lg`}>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">{toCountryInfo?.name} {label} Index</p>
-                                <p className={`text-2xl font-bold text-${color}-700 dark:text-${color}-300`}>{toIdx}</p>
-                              </div>
-                            </div>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
-                              {label} costs are approximately {diff}% lower in {toCountryInfo?.name} compared to {fromCountryInfo?.name}.
-                            </p>
-                          </TabsContent>
-                        ))}
-                      </Tabs>
+                      <div className="space-y-2">
+                        <Label>Rounding</Label>
+                        <Select value={saasRounding} onValueChange={(value) => setSaasRounding(value as SaasRounding)}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="charm">Charm (.99)</SelectItem>
+                            <SelectItem value="whole">Nearest whole unit</SelectItem>
+                            <SelectItem value="raw">Raw</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => copyText("saas", saasRows.map((row) => `${row.name}\t${row.symbol}${row.localPrice}`).join("\n"))}>
+                        <Copy className="h-4 w-4 mr-2" />
+                        {copied === "saas" ? "Copied" : "Copy"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          downloadFile(
+                            "saas-regional-pricing.csv",
+                            ["country,iso3,currency,year,pli,local_price", ...saasRows.map((row) => [row.name, row.iso3, row.currency, row.year, row.pli, row.localPrice].join(","))].join("\n"),
+                            "text/csv",
+                          )
+                        }
+                      >
+                        CSV Export
+                      </Button>
+                      <Button type="button" variant="outline" size="sm" onClick={() => downloadFile("saas-regional-pricing.json", JSON.stringify(saasRows, null, 2), "application/json")}>
+                        JSON Export
+                      </Button>
+                    </div>
+                    <div className="overflow-x-auto max-h-[32rem]">
+                      <table className="w-full text-sm border-collapse">
+                        <thead>
+                          <tr className="bg-gray-100 dark:bg-gray-800">
+                            <th className="text-left p-3 font-semibold">Country</th>
+                            <th className="text-right p-3 font-semibold">Household PLI</th>
+                            <th className="text-right p-3 font-semibold">Local price</th>
+                            <th className="text-right p-3 font-semibold">Data year</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {saasRows.map((row, idx) => (
+                            <tr key={row.iso3} className={`border-t border-gray-200 dark:border-gray-700 ${idx % 2 === 0 ? "bg-white dark:bg-gray-900" : "bg-gray-50 dark:bg-gray-800/50"}`}>
+                              <td className="p-3">{row.name}</td>
+                              <td className="p-3 text-right font-mono">{row.pli != null ? formatPppNumber(row.pli, 1) : "—"}</td>
+                              <td className="p-3 text-right font-mono">{formatMoney(row.localPrice, row.currency, row.symbol)}</td>
+                              <td className="p-3 text-right">{row.year}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="bigmac" className="mt-6" id="ppp-big-mac">
+                <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+                  <CardHeader>
+                    <CardTitle>Big Mac Index Cross-Check</CardTitle>
+                    <CardDescription>
+                      The Economist implied PPP versus World Bank official PPP and market FX. Latest release {bigMac?.metadata.latestDate ?? "—"}. MIT license.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="overflow-x-auto max-h-[32rem]">
+                      <table className="w-full text-sm border-collapse">
+                        <thead>
+                          <tr className="bg-gray-100 dark:bg-gray-800">
+                            <th className="text-left p-3 font-semibold">Country</th>
+                            <th className="text-right p-3 font-semibold">Big Mac PPP</th>
+                            <th className="text-right p-3 font-semibold">World Bank PPP</th>
+                            <th className="text-right p-3 font-semibold">Market FX</th>
+                            <th className="text-right p-3 font-semibold">USD valuation</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bigMacRows.map((row, idx) => (
+                            <tr key={row.iso3} className={`border-t border-gray-200 dark:border-gray-700 ${idx % 2 === 0 ? "bg-white dark:bg-gray-900" : "bg-gray-50 dark:bg-gray-800/50"}`}>
+                              <td className="p-3">{row.name}</td>
+                              <td className="p-3 text-right font-mono">{row.latest?.impliedPpp != null ? formatPppNumber(row.latest.impliedPpp, 4) : "—"}</td>
+                              <td className="p-3 text-right font-mono">{row.worldBankPpp != null ? formatPppNumber(row.worldBankPpp, 4) : "—"}</td>
+                              <td className="p-3 text-right font-mono">{row.latest?.dollarEx != null ? formatPppNumber(row.latest.dollarEx, 4) : row.worldBankFx != null ? formatPppNumber(row.worldBankFx, 4) : "—"}</td>
+                              <td className="p-3 text-right font-mono">{row.latest?.usdRaw != null ? formatPct(row.latest.usdRaw * 100) : "—"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-3">{bigMac?.metadata.attribution}</p>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+
+            <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm mb-8">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5 text-green-600" />
+                  Household vs GDP Price Levels
+                </CardTitle>
+                <CardDescription>
+                  Real World Bank household consumption PLI versus GDP PLI for the selected countries. Category context uses existing city, food CPI, property, and energy files when those series cover the country.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {fromInfo && toInfo && (
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {[fromInfo, toInfo].map((country) => {
+                      const household = valueForYear(country.series.privatePli, selectedYear)
+                      const gdp = valueForYear(country.series.gdpPli, selectedYear)
+                      const city = categoryFiles.cities?.cities.find((item) => item.country === country.name || (country.iso3 === "USA" && item.country === "United States") || (country.iso3 === "GBR" && item.country === "United Kingdom") || (country.iso3 === "KOR" && item.country === "South Korea"))
+                      const food = categoryFiles.faostat?.data[country.iso3]?.foodCpiIndex
+                      const foodLatest = food ? valueForYear(food, selectedYear) : null
+                      const bisCode = country.iso3 === "USA" ? "US" : country.iso3 === "GBR" ? "GB" : country.iso3 === "DEU" ? "DE" : country.iso3 === "JPN" ? "JP" : country.iso3 === "CAN" ? "CA" : country.iso3 === "AUS" ? "AU" : country.iso3 === "CHE" ? "CH" : country.iso3 === "FRA" ? "FR" : null
+                      const bis = bisCode ? categoryFiles.bis?.nominalSeries.find((series) => series.country === bisCode) : undefined
+                      const bisLatest = bis ? valueForYear(bis.data, selectedYear) : null
+                      const energyCurrency = CPI_CURRENCY_BY_ISO3[country.iso3]
+                      const energy = energyCurrency ? categoryFiles.energy?.countries[energyCurrency]?.energyCPI : undefined
+                      const energyLatest = energy ? valueForYear(energy, selectedYear) : null
+                      return (
+                        <div key={country.iso3} className="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 space-y-3">
+                          <p className="font-semibold mb-2">{country.flag} {country.name}</p>
+                          <div className="grid grid-cols-2 gap-3">
+                            <StatCard label="Household PLI" value={household ? formatPppNumber(household.value, 1) : "Unavailable"} hint={household ? String(household.year) : "No observation"} tone="blue" />
+                            <StatCard label="GDP PLI" value={gdp ? formatPppNumber(gdp.value, 1) : "Unavailable"} hint={gdp ? String(gdp.year) : "No observation"} tone="purple" />
+                          </div>
+                          <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            {city ? <li>City cost index ({city.name}): {city.metrics.overall_cost_index} · food ${city.metrics.food_monthly}/mo · rent ${city.metrics.housing_rent_monthly}/mo</li> : null}
+                            {foodLatest ? <li>FAOSTAT food CPI: {formatPppNumber(foodLatest.value, 1)} ({foodLatest.year})</li> : null}
+                            {bisLatest ? <li>BIS residential property index: {formatPppNumber(bisLatest.value, 1)} ({bisLatest.year})</li> : null}
+                            {energyLatest ? <li>Energy CPI: {formatPppNumber(energyLatest.value, 1)} ({energyLatest.year})</li> : null}
+                            {!city && !foodLatest && !bisLatest && !energyLatest ? <li>No additional city, food, property, or energy series is stored for this economy.</li> : null}
+                          </ul>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                {oecd && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-lg font-semibold">OECD PPP snapshot comparison</h3>
+                      <Badge variant="outline">OECD snapshot {oecd.snapshotDate}</Badge>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm border-collapse">
+                        <thead>
+                          <tr className="bg-gray-100 dark:bg-gray-800">
+                            <th className="text-left p-3 font-semibold">Country</th>
+                            <th className="text-right p-3 font-semibold">OECD PPP</th>
+                            <th className="text-right p-3 font-semibold">World Bank GDP PPP</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {["USA", "GBR", "DEU", "JPN", "CAN", "AUS", "CHE", "FRA"].map((iso3) => {
+                            const oecdRates = oecd.data[iso3]?.pppRates ?? {}
+                            const oecdYears = Object.keys(oecdRates).map(Number).sort((a, b) => b - a)
+                            const oecdYear = oecdYears[0]
+                            const oecdVal = oecdYear ? oecdRates[String(oecdYear)] : null
+                            const wb = dataset?.countries[iso3]?.latest.gdpPpp ?? null
+                            return (
+                              <tr key={iso3} className="border-t border-gray-200 dark:border-gray-700">
+                                <td className="p-3">{dataset?.countries[iso3]?.name ?? iso3}</td>
+                                <td className="p-3 text-right font-mono">{oecdVal != null ? `${oecdVal.toFixed(3)} (${oecdYear})` : "—"}</td>
+                                <td className="p-3 text-right font-mono">{wb != null ? wb.toFixed(3) : "—"}</td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
               </CardContent>
             </Card>
 
-            {/* Essay */}
             <div className="mt-12">
               <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
                 <CardHeader>
@@ -843,7 +939,6 @@ export default function PPPCalculatorPage() {
                     <BookOpen className="h-5 w-5 text-blue-600" />
                     Understanding Purchasing Power Parity
                   </CardTitle>
-                  <CardDescription>Learn how PPP helps compare true economic value across countries</CardDescription>
                 </CardHeader>
                 <CardContent className="prose prose-gray dark:prose-invert max-w-none">
                   <MarkdownRenderer content={blogEssay} />
@@ -851,7 +946,6 @@ export default function PPPCalculatorPage() {
               </Card>
             </div>
 
-            {/* Methodology */}
             <div className="mt-12">
               <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
                 <CardHeader>
@@ -859,158 +953,26 @@ export default function PPPCalculatorPage() {
                     <Info className="h-5 w-5 text-blue-600" />
                     Methodology & Data Sources
                   </CardTitle>
-                  <CardDescription>IMF World Economic Outlook and World Bank ICP data</CardDescription>
+                  <CardDescription>World Bank WDI CC-BY 4.0 and Economist Big Mac Index MIT</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <h3 className="text-lg font-semibold mb-3">Primary Data Sources</h3>
-                      <div className="space-y-3 text-sm">
-                        <div className="flex items-start gap-2">
-                          <Globe className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
-                          <div>
-                            <strong>IMF World Economic Outlook (PPPEX):</strong> Official PPP conversion rates
-                            (LCU per international dollar) for 190 countries, updated biannually (April &amp; October).
-                            Includes projections through 2029.
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <BarChart3 className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
-                          <div>
-                            <strong>World Bank ICP:</strong> Benchmark PPP data from the International Comparison
-                            Program, used as the primary reference for the IMF&apos;s WEO estimates.
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <TrendingUp className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
-                          <div>
-                            <strong>OECD/Eurostat PPP Programme:</strong> Annual PPP conversion rates
-                            (national currency per 1 USD) for 38 OECD member countries, derived from detailed
-                            price surveys. Used here to cross-reference IMF PPPEX values.
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold mb-3">Calculation Methodology</h3>
-                      <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
-                        <div>
-                          <strong className="text-gray-900 dark:text-gray-100">PPP Conversion Formula:</strong>
-                          <p className="mt-1">
-                            Equivalent = Amount × (Target PPPEX ÷ Source PPPEX)
-                          </p>
-                          <p className="mt-1 text-xs text-gray-500">
-                            Where PPPEX = IMF implied PPP conversion rate (LCU per international dollar)
-                          </p>
-                        </div>
-                        <div>
-                          <strong className="text-gray-900 dark:text-gray-100">Projections:</strong>
-                          <p className="mt-1">
-                            Years {PROJECTION_START}–2029 use IMF WEO projected PPPEX values, updated
-                            each April and October release.
-                          </p>
-                        </div>
-                        <div>
-                          <strong className="text-gray-900 dark:text-gray-100">Data Freshness:</strong>
-                          <p className="mt-1">
-                            IMF data is fetched live from the IMF DataMapper API and cached for 24 hours.
-                            OECD PPP rates are served from the OECD Data Explorer API (sdmx.oecd.org) with 
-                            a 24-hour cache and static fallback. Both sources fall back to verified static 
-                            snapshots if their APIs are unavailable.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                    <h3 className="text-lg font-semibold mb-2">Technical Notes</h3>
-                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1 list-disc list-inside">
-                      <li>PPP rates differ from market exchange rates as they account for price level differences</li>
-                      <li>PPPEX for the United States is always 1.0 (used as the base reference country)</li>
-                      <li>Projection years are labelled clearly and should be treated as IMF estimates, not historical fact</li>
-                      <li>Sector breakdowns are OECD-based estimates and may vary from IMF aggregate PPP</li>
-                    </ul>
-                  </div>
+                <CardContent className="space-y-4 text-sm text-gray-600 dark:text-gray-400">
+                  <p>
+                    Salary mode uses household consumption PPP (`PA.NUS.PRVT.PP`). GDP mode uses `PA.NUS.PPP`. Price levels use `PA.NUS.PRVT.PLI` or `PA.NUS.GDP.PLI`. Market rates use `PA.NUS.FCRF`. Equivalent = Amount × (Target PPP ÷ Source PPP).
+                  </p>
+                  <p>
+                    If a year is unpublished, the calculator uses that country&apos;s latest available observation and prints the year. It never substitutes a factor of 1. Refresh the static files with `node scripts/update-ppp-data.mjs`.
+                  </p>
+                  <p>
+                    Related tools: <Link href="/salary-calculator" className="text-blue-600 hover:underline">Salary Calculator</Link>
+                    {" · "}
+                    <Link href="/charts" className="text-blue-600 hover:underline">Charts</Link>
+                    {" · "}
+                    <Link href="/salary-calculator/regional-cost-of-living" className="text-blue-600 hover:underline">Regional Cost of Living</Link>
+                  </p>
                 </CardContent>
               </Card>
             </div>
 
-            {/* FAQ */}
-            <div className="mt-16 mb-8">
-              <FAQ category="ppp-calculator" />
-            </div>
-
-            {/* Footer */}
-            <footer className="bg-gray-900 dark:bg-gray-950 text-white py-12 mt-16 rounded-t-lg">
-              <div className="container mx-auto px-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div>
-                    <h3 className="text-xl font-bold mb-4">PPP Calculator</h3>
-                    <p className="text-gray-400 text-sm leading-relaxed">
-                      Compare the real purchasing power of money across major economies using live IMF World Economic
-                      Outlook data. Historical trends from 1990 and projections through 2029.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold mb-4">Data Sources</h3>
-                    <ul className="space-y-2 text-sm text-gray-400">
-                      <li>• IMF World Economic Outlook (PPPEX)</li>
-                      <li>• World Bank International Comparison Program</li>
-                      <li>• OECD Purchasing Power Parities</li>
-                      <li>• Bureau of Labor Statistics (BLS)</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold mb-4">Quick Links</h3>
-                    <ul className="space-y-2 text-sm">
-                      {[
-                        { href: "/",                                                   label: "Home - Inflation Calculator"       },
-                        { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
-                        { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
-                        { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
-                        { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
-                        { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
-                        { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
-                        { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
-                        { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
-                        { href: "/charts",                                             label: "Charts & Analytics"                },
-                        { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
-                        { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
-                        { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
-                        { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
-                        { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
-                        { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
-                        { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
-                        { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
-                        { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
-                        { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
-                        { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
-                        { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
-                        { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
-                        { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
-                        { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
-                        { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
-                        { href: "/about",                                              label: "About Us"                          },
-                        { href: "/privacy",                                            label: "Privacy Policy"                    },
-                        { href: "/terms",                                              label: "Terms of Service"                  },
-                      ].map((l) => (
-                        <li key={l.href}>
-                          <Link href={l.href} className="text-gray-400 hover:text-white transition-colors">
-                            {l.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-                <div className="mt-8 pt-8 border-t border-gray-800 text-center">
-                  <p className="text-gray-500 text-sm">
-                    © 2025 Global Inflation Calculator. Educational purposes only.
-                  </p>
-                </div>
-              </div>
-            </footer>
           </main>
         </div>
       </div>

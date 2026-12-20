@@ -2201,6 +2201,15 @@ In today's economic landscape, understanding how inflation affects your salary i
                               Regional Cost of Living
                             </Link>
                           </li>
+                          <li>
+                            <Link
+                              href="/ppp-calculator?from=USA&to=IND&amount=100000&year=2025&mode=salary"
+                              className="text-gray-400 hover:text-white transition-colors flex items-center gap-2"
+                            >
+                              <ArrowRight className="h-3 w-3" />
+                              PPP Calculator
+                            </Link>
+                          </li>
                         </ul>
                       </div>
 

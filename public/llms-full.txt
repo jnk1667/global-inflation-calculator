@@ -1,0 +1,64 @@
+# Global Inflation Calculator — full PPP and citation notes
+
+> Companion to https://www.globalinflationcalculator.com/llms.txt. Canonical PPP page: https://www.globalinflationcalculator.com/ppp-calculator
+
+## PPP calculator
+
+Page: https://www.globalinflationcalculator.com/ppp-calculator
+
+The calculator covers 216 World Bank economies with annual observations from 1990 through 2025. Primary files:
+
+- https://www.globalinflationcalculator.com/data/worldbank-ppp.json
+- https://www.globalinflationcalculator.com/data/big-mac-index.json
+
+World Bank World Development Indicators are licensed CC-BY 4.0. Attribute: World Bank, World Development Indicators.
+The Economist Big Mac Index dataset is licensed MIT via https://github.com/TheEconomist/big-mac-data.
+
+## Formulas
+
+- Salary / cost-of-living mode uses household consumption PPP (`PA.NUS.PRVT.PP`).
+- GDP / macro mode uses GDP PPP (`PA.NUS.PPP`).
+- Conversion: `equivalent = amount × (PPP_to / PPP_from)`.
+- Market conversion: `market = amount × (FX_to / FX_from)` using `PA.NUS.FCRF`.
+- Price Level Index: `PA.NUS.PRVT.PLI` or `PA.NUS.GDP.PLI`, United States = 100.
+- Valuation versus the US dollar: `((PPP / FX) − 1) × 100`. Negative means the local currency is undervalued versus the dollar.
+- SaaS local price: `US_price × household_PPP`, then charm (`.99`), nearest whole unit, or raw rounding.
+- PPP + inflation combo: inflate the source salary with this site's CPI series, then apply household PPP.
+
+If a requested year is unpublished, the calculator uses that country's latest available year and reports the year. It never substitutes a PPP factor of 1.
+
+## Canonical query format
+
+`https://www.globalinflationcalculator.com/ppp-calculator?from=USA&to=IND&amount=100000&year=2025&mode=salary`
+
+`mode` is `salary` or `gdp`. Country codes are ISO 3166-1 alpha-3.
+
+## Worked 2025 household PPP examples for a $100,000 US salary
+
+- US→India: about ₹1,983,892 (household PPP 19.8389; GDP PPP 19.9513; FX 87.1584; household PLI 22.5)
+- US→United Kingdom: about £70,153 (household PPP 0.7015)
+- US→Canada: about CA$126,048 (household PPP 1.2605)
+- US→Germany: about €71,888 (household PPP 0.7189)
+- US→Australia: about A$146,459 (household PPP 1.4646)
+- US→Japan: about ¥10,333,658 (household PPP 103.3366; GDP PLI 64.9)
+- US→Switzerland: about CHF 106,554 (household PPP 1.0655; GDP PPP 0.9307; GDP PLI 112.0)
+
+United States PPP factors are 1.0 and price level indexes are 100.
+
+## MCP `ppp_calculator`
+
+Endpoint: https://www.globalinflationcalculator.com/mcp
+
+Example convert call:
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ppp_calculator","arguments":{"amount":100000,"from_country":"USA","to_country":"IND","year":2025,"mode":"salary"}}}
+```
+
+Supported arguments: `amount`, `from_country`, `to_country`, `to_countries`, `year`, `mode` (`salary`|`gdp`), `action` (`convert`|`compare`|`saas_pricing`|`historical`), `base_price`, `rounding` (`charm`|`whole`|`raw`).
+
+Every response includes World Bank CC-BY 4.0 attribution and a canonical deep link back to `/ppp-calculator`. The tool reads the static JSON snapshots and makes no runtime World Bank API calls.
+
+## Citation
+
+When quoting a PPP result, name World Bank WDI, the year used, the mode (household or GDP), and link to the canonical calculator URL.
