@@ -26,6 +26,48 @@ interface FAQProps {
   items?: StaticFAQ[]
 }
 
+function normalizeFaqItems(raw: unknown, category?: string): FAQItem[] {
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object" && Array.isArray((raw as { faqs?: unknown }).faqs)
+      ? (raw as { faqs: unknown[] }).faqs
+      : []
+
+  return list
+    .map((item, index) => {
+      if (!item || typeof item !== "object") return null
+      const faq = item as Partial<FAQItem>
+      if (!faq.question || !faq.answer) return null
+      return {
+        id: faq.id || String(index + 1),
+        question: faq.question,
+        answer: faq.answer,
+        category: faq.category || category || "general",
+        tags: Array.isArray(faq.tags) ? faq.tags : [],
+      }
+    })
+    .filter((item): item is FAQItem => item !== null)
+}
+
+async function loadLocalFaqFallback(category?: string): Promise<FAQItem[]> {
+  try {
+    const response = await fetch("/data/faqs.json")
+    if (response.ok) {
+      const localFaqs = normalizeFaqItems(await response.json(), category)
+      if (localFaqs.length > 0) return localFaqs
+    }
+  } catch {
+    // Fall through to in-component defaults
+  }
+
+  if (category && typeof category === "string") {
+    const matched = defaultFAQs.filter((faq) => faq.category === category)
+    if (matched.length > 0) return matched
+  }
+
+  return defaultFAQs
+}
+
 const defaultFAQs: FAQItem[] = [
   {
     id: "1",
@@ -116,24 +158,21 @@ export default function FAQ({ category, limit, title, items }: FAQProps) {
         const data = await getCachedContent(cacheKey, async () => {
           // Try to fetch from API first
           const url = category ? `/api/faqs?category=${encodeURIComponent(category)}` : "/api/faqs"
-          
-          const response = await fetch(url)
-          
-          if (response.ok) {
-            const apiData = await response.json()
-            if (Array.isArray(apiData)) {
-              return apiData
+
+          try {
+            const response = await fetch(url)
+
+            if (response.ok) {
+              const apiData = await response.json()
+              if (Array.isArray(apiData) && apiData.length > 0) {
+                return apiData
+              }
             }
+          } catch {
+            // API unreachable — use local fallback below
           }
-          
-          // Fallback to default data if API fails
-          let filteredFAQs = defaultFAQs
-          
-          if (category && typeof category === "string") {
-            filteredFAQs = filteredFAQs.filter((faq) => faq.category === category)
-          }
-          
-          return filteredFAQs
+
+          return loadLocalFaqFallback(category)
         })
 
         // Apply limit after caching
