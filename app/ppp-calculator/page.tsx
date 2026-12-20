@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import Link from "next/link"
 import { JsonLd } from "@/components/json-ld"
+import FAQ from "@/components/faq"
 import PPPCalculatorPage from "./PPPCalculatorPage"
 import { PppSsrContent } from "./ppp-ssr-content"
 import { WORLD_BANK_PPP, BIG_MAC_INDEX } from "@/lib/ppp/dataset"
@@ -234,57 +235,82 @@ export default function PPPCalculatorRoute() {
       <div className="bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
         <div className="container mx-auto px-3 sm:px-4 pb-8 max-w-7xl">
           <PppSsrContent data={WORLD_BANK_PPP} />
+          <div className="mt-16 mb-8">
+            <FAQ
+              category="ppp-calculator"
+              items={faqs.map((faq, index) => ({
+                id: String(index + 1),
+                question: faq.question,
+                answer: faq.answer,
+              }))}
+            />
+          </div>
           <footer className="bg-gray-900 dark:bg-gray-950 text-white py-12 mt-16 rounded-t-lg">
             <div className="container mx-auto px-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
                   <h3 className="text-xl font-bold mb-4">PPP Calculator</h3>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    Compare purchasing power across {countryCount} economies with World Bank PPP factors from 1990 to {latestYear}.
+                    Compare the real purchasing power of money across {countryCount} economies using official World Bank
+                    household PPP and GDP PPP data. Historical trends from 1990 through {latestYear}.
                   </p>
-                  <h4 className="text-lg font-semibold mb-3 mt-6 text-blue-400">Related Tools</h4>
-                  <ul className="space-y-2 text-sm">
-                    <li>
-                      <Link href="/salary-calculator" className="text-gray-400 hover:text-white">
-                        Salary Calculator
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/charts" className="text-gray-400 hover:text-white">
-                        Charts & Analytics
-                      </Link>
-                    </li>
-                  </ul>
                 </div>
                 <div>
                   <h3 className="text-xl font-bold mb-4">Data Sources</h3>
                   <ul className="space-y-2 text-sm text-gray-400">
                     <li>• World Bank World Development Indicators (CC-BY 4.0)</li>
                     <li>• The Economist Big Mac Index (MIT)</li>
-                    <li>• OECD PPP snapshot 2026-04-29</li>
-                    <li>• Site CPI series for the inflation combo</li>
+                    <li>• OECD Purchasing Power Parities</li>
+                    <li>• Bureau of Labor Statistics (BLS)</li>
                   </ul>
                 </div>
                 <div>
                   <h3 className="text-xl font-bold mb-4">Quick Links</h3>
                   <ul className="space-y-2 text-sm">
-                    <li>
-                      <Link href="/salary-calculator" className="text-gray-400 hover:text-white">
-                        Salary Calculator
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/charts" className="text-gray-400 hover:text-white">
-                        Charts & Analytics
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/ppp-calculator" className="text-gray-400 hover:text-white">
-                        PPP Calculator
-                      </Link>
-                    </li>
+                    {[
+                      { href: "/",                                                   label: "Home - Inflation Calculator"       },
+                      { href: "/mortgage-calculator",                                label: "Mortgage Calculator"               },
+                      { href: "/home-affordability-calculator/inflation-adjusted",   label: "Home Affordability Calculator"     },
+                      { href: "/deflation-calculator",                               label: "Deflation Calculator"              },
+                      { href: "/shrinkflation-calculator",                           label: "Shrinkflation Calculator"          },
+                      { href: "/energy-inflation-calculator",                        label: "Energy Inflation Calculator"       },
+                      { href: "/skimpflation-calculator",                            label: "Skimpflation Calculator"           },
+                      { href: "/sneakflation-calculator",                            label: "Sneakflation Calculator"           },
+                      { href: "/subscription-inflation-calculator",                  label: "Subscription Inflation Calculator" },
+                      { href: "/charts",                                             label: "Charts & Analytics"                },
+                      { href: "/investment-race-calculator",                         label: "Investment Race Calculator"        },
+                      { href: "/global-compound-interest",                           label: "Compound Interest Calculator"      },
+                      { href: "/global-net-worth-calculator",                        label: "Global Net Worth Calculator"       },
+                      { href: "/ppp-calculator",                                     label: "PPP Calculator"                    },
+                      { href: "/auto-loan-calculator",                               label: "Auto Loan Calculator"              },
+                      { href: "/salary-calculator",                                  label: "Salary Calculator"                 },
+                      { href: "/retirement-calculator",                              label: "Retirement Calculator"             },
+                      { href: "/student-loan-calculator",                            label: "Student Loan Calculator"           },
+                      { href: "/budget-calculator",                                  label: "Budget Calculator"                 },
+                      { href: "/emergency-fund-calculator",                          label: "Emergency Fund Calculator"         },
+                      { href: "/roi-calculator",                                     label: "ROI Calculator"                    },
+                      { href: "/insurance-inflation-calculator",                     label: "Insurance Inflation Calculator"    },
+                      { href: "/legacy-planner",                                     label: "Legacy Planner"                    },
+                      { href: "/education-inflation-calculator",                     label: "Education Inflation Calculator"    },
+                      { href: "/salary-calculator/regional-cost-of-living",          label: "Regional Cost of Living"           },
+                      { href: "/dateflation-calculator",                             label: "Dateflation Calculator"            },
+                      { href: "/about",                                              label: "About Us"                          },
+                      { href: "/privacy",                                            label: "Privacy Policy"                    },
+                      { href: "/terms",                                              label: "Terms of Service"                  },
+                    ].map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className="text-gray-400 hover:text-white transition-colors">
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 </div>
+              </div>
+              <div className="mt-8 pt-8 border-t border-gray-800 text-center">
+                <p className="text-gray-500 text-sm">
+                  © 2026 Global Inflation Calculator. Educational purposes only.
+                </p>
               </div>
             </div>
           </footer>

@@ -14,6 +14,7 @@ import {
   valueForYear,
 } from "./ppp"
 import { WORLD_BANK_PPP, convertWithWorldBank, factorForYear } from "@/lib/ppp/dataset"
+import { buildPppFaqs } from "@/lib/ppp/faqs"
 
 test("World Bank 2025 sanity checks match official WDI values", () => {
   const india = WORLD_BANK_PPP.countries.IND
@@ -61,6 +62,16 @@ test("PPP defaults and featured pairs lead with United States to United Kingdom"
   assert.equal(POPULAR_PPP_COUNTRIES[1], "GBR")
   assert.ok(WORLD_BANK_PPP.countries.IND)
   assert.ok(POPULAR_PPP_COUNTRIES.includes("IND"))
+})
+
+test("PPP FAQs use United States, United Kingdom, and G7 examples", () => {
+  const faqs = buildPppFaqs()
+  assert.ok(faqs.length >= 6)
+  for (const faq of faqs) {
+    const text = `${faq.question} ${faq.answer}`
+    assert.equal(/India|INR|₹|rupee/i.test(text), false, text)
+  }
+  assert.equal(faqs.some((faq) => /United Kingdom/.test(faq.question) || /United Kingdom/.test(faq.answer)), true)
 })
 
 test("salary and GDP modes use different World Bank factors", () => {

@@ -111,9 +111,19 @@ const defaultFAQs: FAQItem[] = [
   },
 ]
 
+function staticFaqItems(items: StaticFAQ[], category?: string): FAQItem[] {
+  return items.map((item, index) => ({
+    id: item.id || String(index),
+    question: item.question,
+    answer: item.answer,
+    category: category || "general",
+    tags: [],
+  }))
+}
+
 export default function FAQ({ category, limit, title, items }: FAQProps) {
   const heading = title || "Frequently Asked Questions"
-  const [faqs, setFaqs] = useState<FAQItem[]>([])
+  const [faqs, setFaqs] = useState<FAQItem[]>(() => (items ? staticFaqItems(items, category) : []))
   const [loading, setLoading] = useState(!items)
   const [error, setError] = useState<string | null>(null)
   
@@ -133,15 +143,7 @@ export default function FAQ({ category, limit, title, items }: FAQProps) {
 
   useEffect(() => {
     if (items) {
-      setFaqs(
-        items.map((item, index) => ({
-          id: item.id || String(index),
-          question: item.question,
-          answer: item.answer,
-          category: category || "general",
-          tags: [],
-        })),
-      )
+      setFaqs(staticFaqItems(items, category))
       setLoading(false)
       return
     }
