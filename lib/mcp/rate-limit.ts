@@ -1,9 +1,9 @@
 import type { AccessTier } from "@/lib/mcp/auth"
 
 export const BODY_LIMIT = 32 * 1024
-const WINDOW_MS = 10 * 60 * 1000
-const ANON_LIMIT = 30
-const KEY_LIMIT = 300
+export const WINDOW_MS = 10 * 60 * 1000
+export const ANON_LIMIT = 120
+export const KEY_LIMIT = 300
 
 const buckets = new Map<string, number[]>()
 
@@ -27,14 +27,22 @@ export function takeToken(bucket: string, limit: number, windowMs: number): bool
   return true
 }
 
+export function retryAfterSeconds(bucket: string, windowMs: number): number {
+  const now = Date.now()
+  const stamps = (buckets.get(bucket) ?? []).filter((stamp) => now - stamp < windowMs)
+  if (stamps.length === 0) return Math.max(1, Math.ceil(windowMs / 1000))
+  const oldest = Math.min(...stamps)
+  return Math.max(1, Math.ceil((oldest + windowMs - now) / 1000))
+}
+
 export function enforceRateLimit(ip: string, tier: AccessTier, keyHash: string | null): Response | null {
-  const allowed =
-    tier === "api_key" && keyHash
-      ? takeToken(`key:${keyHash}`, KEY_LIMIT, WINDOW_MS)
-      : takeToken(`ip:${ip}`, ANON_LIMIT, WINDOW_MS)
+  const bucket = tier === "api_key" && keyHash ? `key:${keyHash}` : `ip:${ip}`
+  const limit = tier === "api_key" && keyHash ? KEY_LIMIT : ANON_LIMIT
+  const allowed = takeToken(bucket, limit, WINDOW_MS)
   if (allowed) return null
-  return jsonRpcResult(429, -32000, "MCP rate limit exceeded. Try again later.", null, {
-    "retry-after": "60",
+  const retryAfter = retryAfterSeconds(bucket, WINDOW_MS)
+  return jsonRpcResult(429, -32000, `MCP rate limit exceeded. Try again in ${retryAfter} seconds.`, null, {
+    "retry-after": String(retryAfter),
   })
 }
 

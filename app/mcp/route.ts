@@ -18,9 +18,9 @@ const handler = createMcpHandler(
     registerTools(server)
   },
   {
-    serverInfo: { name: "Global Inflation Calculator", version: "1.0.0" },
+    serverInfo: { name: "Global Inflation Calculator", version: "2.0.0" },
     instructions:
-      "Read-only inflation calculations for USD, GBP, EUR, CAD, AUD, CHF, JPY, and NZD. Each tool returns one computed answer and a source note. Do not expect the raw CPI series.",
+      "Read-only calculators for USD, GBP, EUR, CAD, AUD, CHF, JPY, and NZD. Each tool returns computed answers, summary stats, and a credit link to the matching page on https://www.globalinflationcalculator.com. Do not expect raw series or year-by-year dumps.",
   },
 )
 

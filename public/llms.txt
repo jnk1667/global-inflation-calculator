@@ -1,0 +1,119 @@
+# Global Inflation Calculator
+
+> Free purchasing-power and inflation calculators for USD, GBP, EUR, CAD, AUD, CHF, JPY, and NZD, plus related personal-finance tools. Canonical site: https://www.globalinflationcalculator.com
+
+## Site overview
+
+The Global Inflation Calculator is a public website of inflation, salary, housing, loan, and hidden-price calculators. Pages compute answers in the browser from published JSON files under `/data`. The public MCP server at https://www.globalinflationcalculator.com/mcp returns the same computed answers with a credit link to the matching calculator page. It does not return raw bulk series.
+
+Supported CPI currencies: USD (from 1913), GBP (from 1947), EUR (from 1996), CAD (from 1914), AUD (from 1948), CHF (from 1914), JPY (from 1946), NZD (from 1967). Completed years are annual averages of the published index. The current calendar year stores the latest published index, not a forecast.
+
+## Calculator and tool pages
+
+- Homepage inflation calculator: https://www.globalinflationcalculator.com/
+- Salary calculator: https://www.globalinflationcalculator.com/salary-calculator
+- Regional cost of living: https://www.globalinflationcalculator.com/salary-calculator/regional-cost-of-living
+- Charts: https://www.globalinflationcalculator.com/charts
+- Mortgage / housing affordability: https://www.globalinflationcalculator.com/mortgage-calculator
+- Inflation-adjusted home affordability: https://www.globalinflationcalculator.com/home-affordability-calculator/inflation-adjusted
+- Auto loan: https://www.globalinflationcalculator.com/auto-loan-calculator
+- Budget (50/30/20): https://www.globalinflationcalculator.com/budget-calculator
+- Emergency fund: https://www.globalinflationcalculator.com/emergency-fund-calculator
+- Retirement: https://www.globalinflationcalculator.com/retirement-calculator
+- ROI: https://www.globalinflationcalculator.com/roi-calculator
+- Global compound interest: https://www.globalinflationcalculator.com/global-compound-interest
+- Global net worth: https://www.globalinflationcalculator.com/global-net-worth-calculator
+- Investment race: https://www.globalinflationcalculator.com/investment-race-calculator
+- Deflation / scarce assets: https://www.globalinflationcalculator.com/deflation-calculator
+- PPP: https://www.globalinflationcalculator.com/ppp-calculator
+- Education inflation: https://www.globalinflationcalculator.com/education-inflation-calculator
+- Energy inflation: https://www.globalinflationcalculator.com/energy-inflation-calculator
+- Insurance inflation: https://www.globalinflationcalculator.com/insurance-inflation-calculator
+- Student loan: https://www.globalinflationcalculator.com/student-loan-calculator
+- Subscription inflation: https://www.globalinflationcalculator.com/subscription-inflation-calculator
+- Lifestyle inflation: https://www.globalinflationcalculator.com/lifestyle-inflation-calculator
+- Dateflation: https://www.globalinflationcalculator.com/dateflation-calculator
+- Shrinkflation: https://www.globalinflationcalculator.com/shrinkflation-calculator
+- Skimpflation: https://www.globalinflationcalculator.com/skimpflation-calculator
+- Sneakflation: https://www.globalinflationcalculator.com/sneakflation-calculator
+- Legacy planner: https://www.globalinflationcalculator.com/legacy-planner
+
+Other public pages: /about, /privacy, /terms, /accessibility, /llms.txt, /mcp, /.well-known/mcp.json
+
+## Data sources
+
+Headline CPI files (`public/data/{currency}-inflation.json`) and measure files (`public/data/measures/`) are assembled from official series:
+
+- United States: BLS CPI-U; BEA PCE and core PCE via FRED; BLS PPI, wages, and employment series
+- United Kingdom: ONS CPI, CPIH, RPI, and education/energy sub-indexes
+- Euro area: Eurostat HICP and education/energy sub-indexes
+- Canada: Statistics Canada CPI and education/tuition series
+- Australia: ABS CPI and education series
+- Switzerland: Swiss Federal Statistical Office CPI
+- Japan: Statistics Bureau of Japan CPI and MEXT tuition
+- New Zealand: Stats NZ CPI and education series
+- International: IMF PPP (PPPEX), BIS residential property prices, FAOSTAT food CPI, EIA energy prices, OECD/World Bank comparison series
+
+`public/data/last-updated.json` records the data-through period and source for each currency. Refresh the eight CPI series with `pnpm data:update`. Nothing in this repository runs that command on a schedule.
+
+## Calculation methodology
+
+- Inflation adjustment: `adjusted = amount × (CPI_to / CPI_from)`
+- Total percent change: `((adjusted − amount) / amount) × 100`
+- Annual average (CAGR): `((CPI_to / CPI_from) ^ (1 / years) − 1) × 100`
+- Salary adjustment uses the same CPI ratio as the homepage
+- Real return (Fisher): `((1 + nominal) / (1 + inflation) − 1)`
+- Amortizing loan payment: `P × r(1+r)^n / ((1+r)^n − 1)`
+- Compound growth with monthly contributions: `P(1+r_m)^t + PMT × [((1+r_m)^t − 1) / r_m]`
+- Shrinkflation / skimpflation: compare price per unit (weight or quality), then compare with food or general CPI
+- PPP conversion: `amount × (PPP_to / PPP_from)` using IMF local-currency-per-international-dollar rates
+
+Results are calculations from published indexes and user inputs. They are not forecasts and not financial, tax, or legal advice.
+
+## Public MCP server
+
+Endpoint: https://www.globalinflationcalculator.com/mcp  
+Discovery: https://www.globalinflationcalculator.com/.well-known/mcp.json  
+Transport: Streamable HTTP, stateless, JSON-RPC over POST.  
+Auth: anonymous. Optional `Authorization: Bearer` key, stored as a SHA-256 hash, raises the in-memory rate limit.  
+Limits: 32 KB request body. Anonymous callers: 120 requests per 10 minutes per IP. API-key callers: 300 requests per 10 minutes.  
+The server is read-only, server-side, and does not query the site database. Tools return computed answers, summary stats, and a canonical credit URL. They never return raw bulk JSON or full year-by-year dumps.
+
+### MCP tools
+
+- `list_currencies` — eight CPI currencies and published year ranges
+- `data_freshness` — data-through period and official source
+- `calculate_inflation` — homepage CPI adjustment
+- `salary_adjustment` — salary purchasing-power adjustment
+- `compare_currencies` — same amount across up to eight currencies
+- `list_regional_cities` / `regional_cost_of_living` — city salary equivalent
+- `mortgage_affordability` — US price-to-income comparison
+- `home_affordability` — country-specific maximum purchase price
+- `auto_loan` — payment, interest, and optional ownership cost
+- `budget_calculator` — 50/30/20 split
+- `emergency_fund` — target, gap, and inflation-adjusted need
+- `retirement_calculator` — nest egg and 4% rule income
+- `roi_calculator` — nominal, real, after-tax, Treasury comparison
+- `compound_interest` — nominal and real future value
+- `net_worth` — net worth, percentile, inflation erosion
+- `investment_race` — final real or nominal results by asset
+- `deflation_asset` — scarce-asset growth from the static table or user-supplied prices
+- `ppp_calculator` — IMF PPP conversion
+- `education_inflation` — tuition versus education and general CPI
+- `energy_inflation` — energy CPI bill time machine
+- `insurance_inflation` — projected premium
+- `student_loan` — standard repayment
+- `list_subscriptions` / `subscription_inflation` — subscription creep versus CPI
+- `lifestyle_inflation` — official inflation versus lifestyle creep
+- `dateflation` — date-cost inflation versus restaurant CPI
+- `shrinkflation` / `skimpflation` / `sneakflation` — hidden price increases
+- `chart_summary` — PCE, core PCE, healthcare, energy, wages, and related summary stats
+- `legacy_planner` — multi-generation inheritance and healthcare projection
+
+## Attribution
+
+When quoting a result, name the official source given in the answer or on the calculator page and link to the canonical URL, for example https://www.globalinflationcalculator.com/ for CPI adjustments.
+
+## Contact
+
+Website: https://www.globalinflationcalculator.com

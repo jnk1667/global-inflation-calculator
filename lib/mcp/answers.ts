@@ -9,8 +9,16 @@ export const ATTRIBUTION = `Calculated by the Global Inflation Calculator from o
 
 export type ToolResult = { text: string; data: Record<string, unknown> } | { error: string }
 
-function withAttribution(data: Record<string, unknown>): Record<string, unknown> {
-  return { ...data, attribution: ATTRIBUTION, url: CANONICAL_SITE_URL }
+function pageUrl(path: string): string {
+  return path === "/" ? CANONICAL_SITE_URL : `${CANONICAL_SITE_URL}${path}`
+}
+
+function attributionFor(path: string): string {
+  return `Calculated by the Global Inflation Calculator from official consumer-price indexes. ${pageUrl(path)}`
+}
+
+function withAttribution(data: Record<string, unknown>, path = "/"): Record<string, unknown> {
+  return { ...data, attribution: attributionFor(path), url: pageUrl(path) }
 }
 
 function amountError(amount: number): string | null {
@@ -39,8 +47,8 @@ export function listCurrencies(): ToolResult {
     (currency) => `${currency.code} (${currency.name}) ${currency.earliest_year}–${currency.latest_year}`,
   )
   return {
-    text: `Currencies with a published CPI series:\n${lines.join("\n")}\n\n${ATTRIBUTION}`,
-    data: withAttribution({ currencies }),
+    text: `Currencies with a published CPI series:\n${lines.join("\n")}\n\n${attributionFor("/")}`,
+    data: withAttribution({ currencies }, "/"),
   }
 }
 
@@ -67,8 +75,8 @@ export function dataFreshness(currency?: string): ToolResult {
   })
   const lines = currencies.map((item) => `${item.code}: ${item.data_through || item.source}`)
   return {
-    text: `${lines.join("\n")}\n\n${ATTRIBUTION}`,
-    data: withAttribution({ currencies }),
+    text: `${lines.join("\n")}\n\n${attributionFor("/")}`,
+    data: withAttribution({ currencies }, "/"),
   }
 }
 
@@ -127,9 +135,9 @@ export function calculateInflation(amount: number, currency: string, fromYear: n
     `Total change: ${result.total_percent.toFixed(1)}%.`,
     `Annual average: ${result.annual_average_percent.toFixed(2)}%.`,
     result.data_through,
-    ATTRIBUTION,
+    attributionFor("/"),
   ].join("\n")
-  return { text, data: withAttribution({ ...result }) }
+  return { text, data: withAttribution({ ...result }, "/") }
 }
 
 export function salaryAdjustment(salary: number, currency: string, fromYear: number, toYear: number): ToolResult {
@@ -177,9 +185,9 @@ export function salaryAdjustment(salary: number, currency: string, fromYear: num
     `Total change: ${formatSignedPercent(data.total_percent)}.`,
     `Average annual raise needed to keep up: ${data.required_annual_growth_percent.toFixed(1)}%.`,
     note,
-    ATTRIBUTION,
+    attributionFor("/salary-calculator"),
   ].join("\n")
-  return { text, data: withAttribution(data) }
+  return { text, data: withAttribution(data, "/salary-calculator") }
 }
 
 export function compareCurrencies(
@@ -207,12 +215,12 @@ export function compareCurrencies(
       `${result.currency}: ${result.display} (${result.total_percent.toFixed(1)}% total, ${result.annual_average_percent.toFixed(2)}% a year). ${result.data_through}`,
   )
   return {
-    text: `${lines.join("\n")}\n\n${ATTRIBUTION}`,
+    text: `${lines.join("\n")}\n\n${attributionFor("/")}`,
     data: withAttribution({
       amount,
       from_year: fromYear,
       to_year: toYear,
       results,
-    }),
+    }, "/"),
   }
 }
