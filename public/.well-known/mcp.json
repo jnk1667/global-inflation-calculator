@@ -1,0 +1,13 @@
+{
+  "name": "Global Inflation Calculator",
+  "description": "Read-only calculators for inflation, salary, housing, loans, PPP, hidden price increases, and related tools across USD, GBP, EUR, CAD, AUD, CHF, JPY, and NZD. Each tool returns computed answers and a credit link to the matching page. It does not return raw series.",
+  "url": "https://www.globalinflationcalculator.com/mcp",
+  "transport": "streamable-http",
+  "auth": "none",
+  "optionalApiKey": "Bearer token raises the in-memory rate limit only. Omit it for anonymous access.",
+  "docs": "https://www.globalinflationcalculator.com/llms.txt",
+  "rateLimit": {
+    "anonymous": "120 requests per 10 minutes per IP",
+    "apiKey": "300 requests per 10 minutes"
+  }
+}

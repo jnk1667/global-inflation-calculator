@@ -20,7 +20,8 @@ test("salary_adjustment uses the salary-page ratio and does not return a series"
   assert.equal("error" in result, false)
   if ("error" in result) return
   assert.equal(result.data.adjusted_salary, 195.15)
-  assert.equal(result.text.includes("https://www.globalinflationcalculator.com"), true)
+  assert.equal(result.data.url, "https://www.globalinflationcalculator.com/salary-calculator")
+  assert.equal(result.text.includes("https://www.globalinflationcalculator.com/salary-calculator"), true)
 })
 
 test("compare_currencies caps the currency list and returns one row each", () => {
