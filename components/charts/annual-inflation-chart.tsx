@@ -102,7 +102,7 @@ export default function AnnualInflationChart({ startDate, endDate }: AnnualInfla
               {filtered.map((row) => (
                 <Cell
                   key={row.year}
-                  fill={(toFiniteNumber(row.rate) ?? 0) < 0 ? "#3b82f6" : selectedMeta.color}
+                  fill={(toFiniteNumber(row.rate) ?? 0) < 0 ? "#64748b" : selectedMeta.color}
                 />
               ))}
             </Bar>
@@ -134,8 +134,8 @@ export default function AnnualInflationChart({ startDate, endDate }: AnnualInfla
           </div>
         }
       >
-        Bars show the year-over-year change in the official consumer price index for {selectedMeta.name}. Positive
-        bars are inflation; blue bars are years when prices fell. The current calendar year uses the latest published
+        Bars show the year-over-year change in the official consumer price index for {selectedMeta.name}. Colored
+        bars are inflation; slate bars are years when prices fell. The current calendar year uses the latest published
         index and is labeled as partial in the data-through note.
       </ChartExplainer>
     </ChartFrame>
