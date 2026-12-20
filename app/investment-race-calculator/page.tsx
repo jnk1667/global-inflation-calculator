@@ -85,6 +85,7 @@ export default function InvestmentRaceCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Investment Race Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "1243",
       bestRating: "5",
@@ -92,6 +93,7 @@ export default function InvestmentRaceCalculatorRoute() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -110,6 +112,7 @@ export default function InvestmentRaceCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Investment Race Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -129,12 +132,14 @@ export default function InvestmentRaceCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Investment Race Calculator 2026 — Which Asset Beat Inflation? S&P 500, Gold, Bitcoin, Housing, Bonds Compared",
     headline:
       "Investment Race Calculator 2026 — Which Asset Beat Inflation? S&P 500, Gold, Bitcoin, Housing, Bonds Compared",
     description:
       "A comprehensive multi-asset investment comparison calculator showing real, inflation-adjusted returns of S&P 500, gold, Bitcoin, housing, government bonds, and savings accounts. Uses official CPI data for 8 currencies covering 2000–2025.",
     image: {
       "@type": "ImageObject",
+      name: "Investment Race Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -149,6 +154,7 @@ export default function InvestmentRaceCalculatorRoute() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -156,6 +162,7 @@ export default function InvestmentRaceCalculatorRoute() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Investment Race Calculator",
       "@id": `${siteUrl}${PAGE_PATH}`,
     },
   }
@@ -168,6 +175,10 @@ export default function InvestmentRaceCalculatorRoute() {
       "Annual nominal and real (inflation-adjusted) returns for six major asset classes — S&P 500, gold, Bitcoin, residential housing, 10-year government bonds, and savings accounts — covering 2000 to 2025. Paired with annual CPI data for 8 currencies (USD, GBP, EUR, CAD, AUD, CHF, JPY, NZD) to compute purchasing-power-adjusted returns.",
     url: `${siteUrl}${PAGE_PATH}`,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -189,6 +200,10 @@ export default function InvestmentRaceCalculatorRoute() {
         description: "Long-run stock market data for the US S&P 500 index including annual total returns with dividends reinvested, maintained by Nobel Laureate Robert Shiller at Yale University.",
         url: "http://www.econ.yale.edu/~shiller/data.htm",
         creator: { "@type": "Person", name: "Robert Shiller", affiliation: "Yale University" },
+        publisher: {
+          "@type": "Organization",
+          name: "Robert Shiller",
+        },
         license: "http://www.econ.yale.edu/~shiller/data.htm",
       },
       {
@@ -197,6 +212,10 @@ export default function InvestmentRaceCalculatorRoute() {
         description: "Official daily gold price fixings from the London Bullion Market Association, the global reference price for precious metals.",
         url: "https://www.lbma.org.uk/prices-and-data/precious-metal-prices",
         creator: { "@type": "Organization", name: "ICE Benchmark Administration" },
+        publisher: {
+          "@type": "Organization",
+          name: "ICE Benchmark Administration",
+        },
         license: "https://www.lbma.org.uk/prices-and-data/precious-metal-prices",
       },
       {
@@ -205,6 +224,10 @@ export default function InvestmentRaceCalculatorRoute() {
         description: "National residential property price indices for major economies, published quarterly by the Bank for International Settlements.",
         url: "https://www.bis.org/statistics/pp_residential.htm",
         creator: { "@type": "Organization", name: "Bank for International Settlements" },
+        publisher: {
+          "@type": "Organization",
+          name: "Bank for International Settlements",
+        },
         license: "https://www.bis.org/statistics/pp_residential.htm",
       },
       {
@@ -213,6 +236,10 @@ export default function InvestmentRaceCalculatorRoute() {
         description: "Annual consumer price index data for major economies published by the Food and Agriculture Organization of the United Nations.",
         url: "https://www.fao.org/faostat/en/#data/CP",
         creator: { "@type": "Organization", name: "Food and Agriculture Organization of the United Nations" },
+        publisher: {
+          "@type": "Organization",
+          name: "Food and Agriculture Organization of the United Nations",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
     ],
@@ -221,6 +248,7 @@ export default function InvestmentRaceCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Investment Race Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

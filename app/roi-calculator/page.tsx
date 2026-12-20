@@ -50,6 +50,7 @@ export default function Page() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "ROI Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "1432",
       bestRating: "5",
@@ -57,6 +58,7 @@ export default function Page() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -73,11 +75,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "ROI Calculator - Inflation-Adjusted Investment Return Analysis",
     headline: "ROI Calculator - Inflation-Adjusted Investment Return Analysis",
     description:
       "Comprehensive guide to calculating investment returns (ROI) with inflation adjustment across 8 currencies. Compare your real returns against risk-free Treasury rates from 2023-2026.",
     image: {
       "@type": "ImageObject",
+      name: "ROI Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -92,6 +96,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -99,6 +104,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "ROI Calculator",
       "@id": `${siteUrl}/roi-calculator`,
     },
   }
@@ -111,6 +117,10 @@ export default function Page() {
       "Comprehensive dataset of U.S. Treasury yields (3-month bills to 30-year bonds) and Series I/EE Savings Bond rates from 2023-2026, enabling accurate ROI benchmarking against risk-free rates.",
     url: `${siteUrl}/roi-calculator`,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -140,6 +150,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Department of the Treasury",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -149,6 +163,10 @@ export default function Page() {
           "Time series data for Treasury constant maturity rates from 2023-2026, providing historical context for comparing investment returns against risk-free alternatives.",
         url: "https://fred.stlouisfed.org/categories/115",
         creator: {
+          "@type": "Organization",
+          name: "Federal Reserve Bank of St. Louis",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Federal Reserve Bank of St. Louis",
         },
@@ -164,6 +182,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Department of the Treasury - TreasuryDirect",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury - TreasuryDirect",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -173,6 +195,10 @@ export default function Page() {
           "Series EE Savings Bond fixed rates from 2023-2026, currently at 2.9% for bonds issued November 2025 - April 2026, with a guarantee to double in value after 20 years.",
         url: "https://www.treasurydirect.gov/savings-bonds/ee-bonds/ee-bonds-interest-rates/",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury - TreasuryDirect",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Department of the Treasury - TreasuryDirect",
         },
@@ -188,6 +214,10 @@ export default function Page() {
           "@type": "Organization",
           name: "Global Inflation Calculator",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Global Inflation Calculator",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
     ],
@@ -196,6 +226,7 @@ export default function Page() {
   const breadcrumbStructuredData = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "ROI Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -215,6 +246,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "ROI Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

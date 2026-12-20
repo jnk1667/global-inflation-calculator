@@ -16,6 +16,7 @@ const calculatorSchema = {
   browserRequirements: "Requires JavaScript. Requires HTML5.",
   aggregateRating: {
     "@type": "AggregateRating",
+    name: "Global Net Worth Calculator aggregate rating",
     ratingValue: "4.9",
     ratingCount: "843",
     bestRating: "5",
@@ -23,6 +24,7 @@ const calculatorSchema = {
   },
   offers: {
     "@type": "Offer",
+    name: "Free",
     price: "0",
     priceCurrency: "USD",
   },
@@ -40,11 +42,13 @@ const calculatorSchema = {
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
+  name: "Global Net Worth Calculator — Inflation-Adjusted Wealth Tracker",
   headline: "Global Net Worth Calculator — Inflation-Adjusted Wealth Tracker",
   description:
     "Calculate your real net worth with inflation adjustment across 8 major global currencies. Track assets and liabilities, see purchasing power erosion over time, and project future wealth.",
   image: {
     "@type": "ImageObject",
+    name: "Global Net Worth Calculator preview image",
     url: "https://www.globalinflationcalculator.com/opengraph-image",
     width: 1200,
     height: 630,
@@ -59,6 +63,7 @@ const articleSchema = {
     name: "Global Inflation Calculator",
     logo: {
       "@type": "ImageObject",
+      name: "Global Inflation Calculator logo",
       url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
     },
   },
@@ -66,6 +71,7 @@ const articleSchema = {
   dateModified: "2026-04-29T00:00:00Z",
   mainEntityOfPage: {
     "@type": "WebPage",
+    name: "Global Net Worth Calculator",
     "@id": "https://www.globalinflationcalculator.com/global-net-worth-calculator",
   },
 }
@@ -73,6 +79,7 @@ const articleSchema = {
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
+  name: "Global Net Worth Calculator Breadcrumbs",
   itemListElement: [
     {
       "@type": "ListItem",
@@ -92,6 +99,7 @@ const breadcrumbSchema = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  name: "Global Net Worth Calculator FAQ",
   mainEntity: [
     {
       "@type": "Question",
@@ -148,6 +156,11 @@ const datasetSchema = {
       name: "Global Inflation Calculator",
       url: "https://www.globalinflationcalculator.com",
     },
+    publisher: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: "https://www.globalinflationcalculator.com",
+    },
     includedInDataCatalog: {
       "@type": "DataCatalog",
       name: "Global Inflation Calculator Data Repository",
@@ -177,6 +190,10 @@ const datasetSchema = {
           "Official CPI-U data series covering US inflation from 1913 to present, used to calculate inflation-adjusted USD net worth.",
         url: "https://www.bls.gov/cpi/",
         creator: { "@type": "Organization", name: "U.S. Bureau of Labor Statistics" },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -186,6 +203,10 @@ const datasetSchema = {
           "Official UK CPI and RPI data from 1947 to present, used to calculate inflation-adjusted GBP net worth.",
         url: "https://www.ons.gov.uk/economy/inflationandpriceindices",
         creator: { "@type": "Organization", name: "UK Office for National Statistics" },
+        publisher: {
+          "@type": "Organization",
+          name: "UK Office for National Statistics",
+        },
         license: "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
       },
       {
@@ -195,6 +216,10 @@ const datasetSchema = {
           "HICP data for the European Union from 1996 to present, used to calculate inflation-adjusted EUR net worth.",
         url: "https://ec.europa.eu/eurostat/web/hicp",
         creator: { "@type": "Organization", name: "Eurostat — European Commission" },
+        publisher: {
+          "@type": "Organization",
+          name: "Eurostat — European Commission",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
       {
@@ -204,6 +229,10 @@ const datasetSchema = {
           "Official CPI data for Canada from 1913 to present, used to calculate inflation-adjusted CAD net worth.",
         url: "https://www.statcan.gc.ca/en/subjects-start/prices_and_price_indexes/consumer_price_indexes",
         creator: { "@type": "Organization", name: "Statistics Canada" },
+        publisher: {
+          "@type": "Organization",
+          name: "Statistics Canada",
+        },
         license: "https://www.statcan.gc.ca/en/reference/licence",
       },
       {
@@ -213,6 +242,10 @@ const datasetSchema = {
           "Official ABS CPI data for Australia from 1948 to present, used to calculate inflation-adjusted AUD net worth.",
         url: "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia",
         creator: { "@type": "Organization", name: "Australian Bureau of Statistics" },
+        publisher: {
+          "@type": "Organization",
+          name: "Australian Bureau of Statistics",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
       {
@@ -222,6 +255,10 @@ const datasetSchema = {
           "Official FSO CPI data for Switzerland from 1913 to present, used to calculate inflation-adjusted CHF net worth.",
         url: "https://www.bfs.admin.ch/bfs/en/home/statistics/prices/consumer-price-index.html",
         creator: { "@type": "Organization", name: "Swiss Federal Statistical Office" },
+        publisher: {
+          "@type": "Organization",
+          name: "Swiss Federal Statistical Office",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
       {
@@ -231,6 +268,10 @@ const datasetSchema = {
           "Official Japanese CPI data from 1946 to present, used to calculate inflation-adjusted JPY net worth.",
         url: "https://www.stat.go.jp/english/data/cpi/",
         creator: { "@type": "Organization", name: "Statistics Bureau of Japan" },
+        publisher: {
+          "@type": "Organization",
+          name: "Statistics Bureau of Japan",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
       {
@@ -240,6 +281,10 @@ const datasetSchema = {
           "Official New Zealand CPI data from 1960 to present, used to calculate inflation-adjusted NZD net worth.",
         url: "https://www.stats.govt.nz/topics/consumers-price-index",
         creator: { "@type": "Organization", name: "Stats NZ — Statistics New Zealand" },
+        publisher: {
+          "@type": "Organization",
+          name: "Stats NZ — Statistics New Zealand",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
     ],

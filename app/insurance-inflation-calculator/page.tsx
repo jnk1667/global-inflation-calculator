@@ -55,6 +55,7 @@ export default function Page() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Insurance Inflation Calculator aggregate rating",
       ratingValue: "4.7",
       ratingCount: "1256",
       bestRating: "5",
@@ -62,6 +63,7 @@ export default function Page() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -80,11 +82,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Insurance Inflation Calculator - Health Insurance Premium Cost Forecasting",
     headline: "Insurance Inflation Calculator - Health Insurance Premium Cost Forecasting",
     description:
       "Calculate how health insurance premiums will increase over time with medical inflation. Project 5, 10, or 20-year costs based on age, family size, region, and plan type across 8 currencies.",
     image: {
       "@type": "ImageObject",
+      name: "Insurance Inflation Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -99,6 +103,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -106,6 +111,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Insurance Inflation Calculator",
       "@id": `${siteUrl}/insurance-inflation-calculator`,
     },
   }
@@ -118,6 +124,10 @@ export default function Page() {
       "Comprehensive health insurance premium data covering regional variations, age multipliers, family size adjustments, and medical inflation rates across USD, GBP, EUR, CAD, AUD, CHF, JPY, and NZD currencies.",
     url: `${siteUrl}/insurance-inflation-calculator`,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -145,6 +155,10 @@ export default function Page() {
           "@type": "Organization",
           name: "World Health Organization",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "World Health Organization",
+        },
         license: "https://www.who.int/about/policies/publishing/copyright",
       },
       {
@@ -153,6 +167,10 @@ export default function Page() {
         description: "Comprehensive health expenditure data, insurance coverage statistics, and healthcare cost trends across OECD member countries.",
         url: "https://stats.oecd.org/",
         creator: {
+          "@type": "Organization",
+          name: "Organisation for Economic Co-operation and Development",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Organisation for Economic Co-operation and Development",
         },
@@ -167,6 +185,10 @@ export default function Page() {
           "@type": "Organization",
           name: "World Health Organization",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "World Health Organization",
+        },
         license: "https://www.who.int/about/policies/publishing/copyright",
       },
       {
@@ -178,6 +200,10 @@ export default function Page() {
           "@type": "Organization",
           name: "United Nations Statistics Division",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "United Nations Statistics Division",
+        },
         license: "https://www.un.org/en/about-us/terms-of-use",
       },
     ],
@@ -186,6 +212,7 @@ export default function Page() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Insurance Inflation Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -205,6 +232,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Insurance Inflation Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

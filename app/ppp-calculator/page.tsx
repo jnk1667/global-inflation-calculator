@@ -43,6 +43,7 @@ export default function PPPCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "PPP Calculator aggregate rating",
       ratingValue: "4.6",
       ratingCount: "1278",
       bestRating: "5",
@@ -50,6 +51,7 @@ export default function PPPCalculatorRoute() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -66,11 +68,13 @@ export default function PPPCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "PPP Calculator - Compare Purchasing Power Parity Across Global Economies",
     headline: "PPP Calculator - Compare Purchasing Power Parity Across Global Economies",
     description:
       "Comprehensive guide to calculating and comparing purchasing power parity across 200+ countries using World Bank and OECD data from 1990-2023 with sector-specific breakdowns.",
     image: {
       "@type": "ImageObject",
+      name: "PPP Calculator preview image",
       url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
@@ -85,6 +89,7 @@ export default function PPPCalculatorRoute() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
       },
     },
@@ -92,6 +97,7 @@ export default function PPPCalculatorRoute() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "PPP Calculator",
       "@id": "https://www.globalinflationcalculator.com/ppp-calculator",
     },
   }
@@ -104,6 +110,10 @@ export default function PPPCalculatorRoute() {
       "Comprehensive purchasing power parity conversion factors for 200+ countries from 1990-2025, including sector-specific PPP data for 38 OECD member countries covering housing, healthcare, education, food, and transportation.",
     url: "https://www.globalinflationcalculator.com/ppp-calculator",
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -131,6 +141,10 @@ export default function PPPCalculatorRoute() {
           "@type": "Organization",
           name: "The World Bank",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "The World Bank",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
       },
       {
@@ -140,6 +154,10 @@ export default function PPPCalculatorRoute() {
           "Detailed sector-specific purchasing power parity statistics for 38 OECD member countries, including breakdowns for housing, healthcare, education, food, transportation, and other expenditure categories.",
         url: "https://stats.oecd.org/Index.aspx?DataSetCode=PPP",
         creator: {
+          "@type": "Organization",
+          name: "Organisation for Economic Co-operation and Development",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Organisation for Economic Co-operation and Development",
         },
@@ -155,6 +173,10 @@ export default function PPPCalculatorRoute() {
           "@type": "Organization",
           name: "International Monetary Fund",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "International Monetary Fund",
+        },
         license: "https://www.imf.org/external/terms.htm",
       },
     ],
@@ -163,6 +185,7 @@ export default function PPPCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "PPP Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -182,6 +205,7 @@ export default function PPPCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "PPP Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

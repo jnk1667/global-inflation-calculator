@@ -70,12 +70,13 @@ export default function SubscriptionInflationCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Subscription Inflation Calculator aggregate rating",
       ratingValue: "4.9",
       ratingCount: "843",
       bestRating: "5",
       worstRating: "1",
     },
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    offers: { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
     featureList: [
       "Complete price history for 17 major subscription services",
       "Add multiple subscriptions to calculate combined monthly cost",
@@ -91,6 +92,7 @@ export default function SubscriptionInflationCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Subscription Inflation Calculator Breadcrumbs",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
       { "@type": "ListItem", position: 2, name: "Subscription Inflation Calculator", item: `${siteUrl}${PAGE_PATH}` },
@@ -100,6 +102,7 @@ export default function SubscriptionInflationCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Subscription Inflation Calculator 2026 — How Much Have Netflix, Spotify and Amazon Raised Prices Above CPI?",
     headline: "Subscription Inflation Calculator 2026 — How Much Have Netflix, Spotify and Amazon Raised Prices Above CPI?",
     description:
       "A data-driven subscription price inflation tracker showing complete price histories for 17 major services — Netflix, Spotify, Amazon Prime, Disney+, Adobe, Microsoft 365 and more — benchmarked against official US CPI inflation.",
@@ -107,17 +110,18 @@ export default function SubscriptionInflationCalculatorRoute() {
     publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
-      logo: { "@type": "ImageObject", url: `${siteUrl}/favicon-96x96.png` },
+      logo: { "@type": "ImageObject", name: "Global Inflation Calculator logo", url: `${siteUrl}/favicon-96x96.png` },
     },
     image: {
       "@type": "ImageObject",
+      name: "Subscription Inflation Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
     },
     datePublished: "2026-05-09T00:00:00Z",
     dateModified: "2026-05-11T00:00:00Z",
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}${PAGE_PATH}` },
+    mainEntityOfPage: { "@type": "WebPage", name: "Subscription Inflation Calculator", "@id": `${siteUrl}${PAGE_PATH}` },
   }
 
   const datasetSchema = {
@@ -128,6 +132,11 @@ export default function SubscriptionInflationCalculatorRoute() {
       "Complete month-by-month price history for 17 major subscription services including Netflix, Spotify, Amazon Prime, Disney+, Hulu, Max, YouTube Premium, Apple Music, Microsoft 365, Adobe Creative Cloud, Dropbox, Planet Fitness, Peloton, iCloud+, LinkedIn Premium, Duolingo, and New York Times. All prices in USD. Benchmarked against BLS US CPI data.",
     url: `${siteUrl}${PAGE_PATH}`,
     creator: { "@type": "Organization", name: "Global Inflation Calculator", url: siteUrl },
+    publisher: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: siteUrl,
+    },
     temporalCoverage: "2005/2026",
     license: "https://creativecommons.org/licenses/by/4.0/",
     isBasedOn: [
@@ -139,6 +148,11 @@ export default function SubscriptionInflationCalculatorRoute() {
         url: "https://www.bls.gov/cpi/",
         license: "https://www.bls.gov/bls/linksite.htm",
         creator: { "@type": "Organization", name: "Bureau of Labor Statistics", url: "https://www.bls.gov" },
+        publisher: {
+          "@type": "Organization",
+          name: "Bureau of Labor Statistics",
+          url: "https://www.bls.gov",
+        },
       },
     ],
   }
@@ -146,6 +160,7 @@ export default function SubscriptionInflationCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Subscription Inflation Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

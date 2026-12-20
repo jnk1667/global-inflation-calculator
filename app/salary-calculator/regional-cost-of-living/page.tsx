@@ -13,6 +13,7 @@ const toolSchema = {
   url: "https://www.globalinflationcalculator.com/salary-calculator/regional-cost-of-living",
   offers: {
     "@type": "Offer",
+    name: "Free",
     price: "0",
     priceCurrency: "USD",
   },
@@ -26,6 +27,7 @@ const toolSchema = {
   ],
   aggregateRating: {
     "@type": "AggregateRating",
+    name: "Regional Cost of Living Comparison Tool aggregate rating",
     ratingValue: "4.8",
     ratingCount: "1247",
   },
@@ -34,6 +36,7 @@ const toolSchema = {
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
+  name: "Regional Cost of Living Breadcrumbs",
   itemListElement: [
     {
       "@type": "ListItem",
@@ -59,6 +62,7 @@ const breadcrumbSchema = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  name: "Regional Cost of Living FAQ",
   mainEntity: [
     {
       "@type": "Question",
@@ -95,6 +99,11 @@ const datasetSchema = {
     "Comprehensive cost of living data for 80+ cities worldwide covering housing, utilities, food, and transportation costs. Sourced from official government statistical agencies across the United States, United Kingdom, European Union, Canada, Australia, Switzerland, Japan, and New Zealand.",
   url: "https://www.globalinflationcalculator.com/salary-calculator/regional-cost-of-living",
   creator: {
+    "@type": "Organization",
+    name: "Global Inflation Calculator",
+    url: "https://www.globalinflationcalculator.com",
+  },
+  publisher: {
     "@type": "Organization",
     name: "Global Inflation Calculator",
     url: "https://www.globalinflationcalculator.com",

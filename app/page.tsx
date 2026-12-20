@@ -30,6 +30,7 @@ const webAppSchema = {
   url: siteUrl,
   aggregateRating: {
     "@type": "AggregateRating",
+    name: "Global Inflation Calculator aggregate rating",
     ratingValue: "4.9",
     ratingCount: "3847",
     bestRating: "5",
@@ -37,6 +38,7 @@ const webAppSchema = {
   },
   offers: {
     "@type": "Offer",
+    name: "Free",
     price: "0",
     priceCurrency: "USD",
   },
@@ -45,11 +47,13 @@ const webAppSchema = {
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
+  name: "Global Inflation Calculator - Understanding Inflation and Purchasing Power",
   headline: "Global Inflation Calculator - Understanding Inflation and Purchasing Power",
   description:
     `Comprehensive guide to calculating historical inflation and purchasing power across 8 major currencies from ${yearRange} using official government data.`,
   image: {
     "@type": "ImageObject",
+    name: "Global Inflation Calculator preview image",
     url: `${siteUrl}/opengraph-image`,
     width: 1200,
     height: 630,
@@ -64,6 +68,7 @@ const articleSchema = {
     name: "Global Inflation Calculator",
     logo: {
       "@type": "ImageObject",
+      name: "Global Inflation Calculator logo",
       url: `${siteUrl}/favicon-96x96.png`,
     },
   },
@@ -71,6 +76,7 @@ const articleSchema = {
   dateModified: dataLastUpdatedIso,
   mainEntityOfPage: {
     "@type": "WebPage",
+    name: "Global Inflation Calculator",
     "@id": `${siteUrl}/`,
   },
 }
@@ -83,6 +89,10 @@ const datasetSchema = {
     `Comprehensive historical inflation data covering ${currencyCoverageText}.`,
   url: `${siteUrl}/`,
   creator: {
+    "@type": "Organization",
+    name: "Global Inflation Calculator",
+  },
+  publisher: {
     "@type": "Organization",
     name: "Global Inflation Calculator",
   },
@@ -107,6 +117,7 @@ const datasetSchema = {
   distribution: [
     {
       "@type": "DataDownload",
+      name: "Historical Inflation Data JSON download",
       encodingFormat: "application/json",
       contentUrl: `${siteUrl}/data/inflation-calculator.json`,
     },
@@ -122,6 +133,10 @@ const datasetSchema = {
         "@type": "Organization",
         name: "U.S. Bureau of Labor Statistics",
       },
+      publisher: {
+        "@type": "Organization",
+        name: "U.S. Bureau of Labor Statistics",
+      },
       license: "https://www.usa.gov/government-works",
     },
     {
@@ -130,6 +145,10 @@ const datasetSchema = {
       description: "Comprehensive economic time series data including CPI, PCE, GDP deflator, and purchasing power statistics maintained by the Federal Reserve Bank of St. Louis.",
       url: "https://fred.stlouisfed.org/",
       creator: {
+        "@type": "Organization",
+        name: "Federal Reserve Bank of St. Louis",
+      },
+      publisher: {
         "@type": "Organization",
         name: "Federal Reserve Bank of St. Louis",
       },
@@ -144,6 +163,10 @@ const datasetSchema = {
         "@type": "Organization",
         name: "UK Office for National Statistics",
       },
+      publisher: {
+        "@type": "Organization",
+        name: "UK Office for National Statistics",
+      },
       license: "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
     },
     {
@@ -155,6 +178,10 @@ const datasetSchema = {
         "@type": "Organization",
         name: "Eurostat - European Commission",
       },
+      publisher: {
+        "@type": "Organization",
+        name: "Eurostat - European Commission",
+      },
       license: "https://creativecommons.org/licenses/by/4.0/",
     },
   ],
@@ -163,6 +190,7 @@ const datasetSchema = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  name: "Global Inflation Calculator FAQ",
   mainEntity: [
     {
       "@type": "Question",

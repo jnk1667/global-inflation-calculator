@@ -80,6 +80,7 @@ export default function SkimpflationCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Free Skimpflation Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "248",
       bestRating: "5",
@@ -87,6 +88,7 @@ export default function SkimpflationCalculatorRoute() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -108,7 +110,10 @@ export default function SkimpflationCalculatorRoute() {
         reviewBody:
           "I used this to check my gym membership. The classes went from 60 to 45 minutes while the price went up 15% — the calculator showed a 54% effective inflation rate. Incredible how invisible this is without the maths.",
         name: "Revealed the true cost of my gym membership skimpflation",
-        reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5", worstRating: "1" },
+        reviewRating: {
+          "@type": "Rating",
+          name: "Review rating",
+          ratingValue: "5", bestRating: "5", worstRating: "1" },
       },
       {
         "@type": "Review",
@@ -117,7 +122,10 @@ export default function SkimpflationCalculatorRoute() {
         reviewBody:
           "As a textile professional I've been watching cotton percentages drop for years. This is the first tool I've seen that lets you calculate what that quality cut actually costs you in real terms. The CPI comparison is a great addition.",
         name: "Perfect tool for tracking fabric quality drops",
-        reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5", worstRating: "1" },
+        reviewRating: {
+          "@type": "Rating",
+          name: "Review rating",
+          ratingValue: "5", bestRating: "5", worstRating: "1" },
       },
     ],
   }
@@ -125,6 +133,7 @@ export default function SkimpflationCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Skimpflation Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -144,12 +153,14 @@ export default function SkimpflationCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Free Skimpflation Calculator 2026 — Uncover the Hidden Inflation in Quality Cuts",
     headline:
       "Free Skimpflation Calculator 2026 — Uncover the Hidden Inflation in Quality Cuts",
   description:
   "A comprehensive guide to understanding and calculating skimpflation — the hidden inflation caused by companies reducing the quality of products and services while keeping or raising prices. Includes a free interactive calculator with official food CPI benchmarking across 8 currencies.",
   image: {
   "@type": "ImageObject",
+  name: "Skimpflation Calculator preview image",
   url: `${siteUrl}/opengraph-image`,
   width: 1200,
   height: 630,
@@ -164,6 +175,7 @@ export default function SkimpflationCalculatorRoute() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -171,6 +183,7 @@ export default function SkimpflationCalculatorRoute() {
   dateModified: "2026-04-29T00:00:00Z",
   mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Skimpflation Calculator",
       "@id": `${siteUrl}${PAGE_PATH}`,
     },
   }
@@ -239,6 +252,11 @@ export default function SkimpflationCalculatorRoute() {
           name: "Food and Agriculture Organization of the United Nations (FAO)",
           url: "https://www.fao.org",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Food and Agriculture Organization of the United Nations (FAO)",
+          url: "https://www.fao.org",
+        },
         license: "https://creativecommons.org/licenses/by/4.0/",
         url: "https://www.fao.org/faostat/en/#data/CP",
       },
@@ -248,6 +266,11 @@ export default function SkimpflationCalculatorRoute() {
         description:
           "New Zealand annual food group consumer price index data derived from quarterly CPI releases, published by Statistics New Zealand (Stats NZ), covering food and non-alcoholic beverages expenditure class.",
         creator: {
+          "@type": "Organization",
+          name: "Stats NZ (Statistics New Zealand)",
+          url: "https://www.stats.govt.nz",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Stats NZ (Statistics New Zealand)",
           url: "https://www.stats.govt.nz",
@@ -301,6 +324,7 @@ export default function SkimpflationCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Skimpflation Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

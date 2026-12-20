@@ -56,12 +56,13 @@ export default function Page() {
     operatingSystem: "Web Browser",
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     offers: {
-      "@type": "Offer",
+      "@type": "Offer", name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Inflation-Adjusted Home Affordability Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "312",
     },
@@ -78,11 +79,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Inflation-Adjusted Home Affordability Calculator — How Much House Can You Really Afford?",
     headline: "Inflation-Adjusted Home Affordability Calculator — How Much House Can You Really Afford?",
     description:
       "Calculate your true maximum home purchase price factoring in income, debts, rates, and inflation since 2000. Includes country-specific lending rules for US, UK, Canada, Australia, Eurozone, Switzerland, Japan, and New Zealand.",
     image: {
       "@type": "ImageObject",
+      name: "Home Affordability Calculator preview image",
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
@@ -97,6 +100,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -104,6 +108,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Home Affordability Calculator",
       "@id": pageUrl,
     },
   }
@@ -111,6 +116,7 @@ export default function Page() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Home Affordability Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -130,6 +136,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Home Affordability Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",
@@ -190,6 +197,11 @@ export default function Page() {
       "Consumer Price Index data for USD, GBP, EUR, CAD, AUD, CHF, JPY, and NZD from 2000–2026, combined with historical mortgage rate averages and country-specific lending rule parameters (DTI ratios, income multiples, stress tests) for home affordability calculations.",
     url: pageUrl,
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+      url: siteUrl,
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
       url: siteUrl,

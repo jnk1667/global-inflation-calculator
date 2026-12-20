@@ -61,6 +61,7 @@ export default function TermsOfService() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Terms of Service Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",

@@ -41,12 +41,13 @@ export default function ShrinkflationCalculatorRoute() {
     operatingSystem: "Web",
     url: `${siteUrl}/shrinkflation-calculator`,
     offers: {
-      "@type": "Offer",
+      "@type": "Offer", name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Free Shrinkflation Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "312",
       bestRating: "5",
@@ -66,6 +67,7 @@ export default function ShrinkflationCalculatorRoute() {
         name: "Finally reveals the hidden inflation in grocery shopping",
         reviewRating: {
           "@type": "Rating",
+          name: "Review rating",
           ratingValue: "5",
           bestRating: "5",
           worstRating: "1",
@@ -83,6 +85,7 @@ export default function ShrinkflationCalculatorRoute() {
         name: "Best shrinkflation calculator available — CPI comparison is unique",
         reviewRating: {
           "@type": "Rating",
+          name: "Review rating",
           ratingValue: "5",
           bestRating: "5",
           worstRating: "1",
@@ -100,6 +103,7 @@ export default function ShrinkflationCalculatorRoute() {
         name: "Works perfectly for UK shoppers — accurate ONS benchmark data",
         reviewRating: {
           "@type": "Rating",
+          name: "Review rating",
           ratingValue: "5",
           bestRating: "5",
           worstRating: "1",
@@ -120,6 +124,7 @@ export default function ShrinkflationCalculatorRoute() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Free Shrinkflation Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "1247",
       bestRating: "5",
@@ -127,6 +132,7 @@ export default function ShrinkflationCalculatorRoute() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -144,6 +150,7 @@ export default function ShrinkflationCalculatorRoute() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Shrinkflation Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -163,12 +170,14 @@ export default function ShrinkflationCalculatorRoute() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Free Shrinkflation Calculator: Uncover Hidden Price Increases in Grocery Products (2026)",
     headline:
       "Free Shrinkflation Calculator: Uncover Hidden Price Increases in Grocery Products (2026)",
   description:
   "A comprehensive guide to understanding and calculating shrinkflation — the hidden inflation caused by manufacturers reducing package sizes while keeping or raising prices. Includes a free interactive calculator with official food CPI benchmarking across 8 currencies.",
   image: {
   "@type": "ImageObject",
+  name: "Shrinkflation Calculator preview image",
   url: `${siteUrl}/opengraph-image`,
   width: 1200,
   height: 630,
@@ -183,6 +192,7 @@ export default function ShrinkflationCalculatorRoute() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: `${siteUrl}/favicon-96x96.png`,
       },
     },
@@ -190,6 +200,7 @@ export default function ShrinkflationCalculatorRoute() {
   dateModified: "2026-04-29T00:00:00Z",
   mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Shrinkflation Calculator",
       "@id": `${siteUrl}/shrinkflation-calculator`,
     },
   }
@@ -324,6 +335,7 @@ export default function ShrinkflationCalculatorRoute() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Shrinkflation Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

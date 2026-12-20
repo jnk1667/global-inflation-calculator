@@ -35,6 +35,7 @@ export default function AccessibilityPage() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Accessibility Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",

@@ -53,6 +53,7 @@ export default function Page() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Retirement Calculator aggregate rating",
       ratingValue: "4.8",
       ratingCount: "1967",
       bestRating: "5",
@@ -60,6 +61,7 @@ export default function Page() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -77,11 +79,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Retirement Calculator - Complete Financial Planning Tool",
     headline: "Retirement Calculator - Complete Financial Planning Tool",
     description:
       "Comprehensive retirement planning with lifestyle maintenance, crisis analysis, healthcare cost projections, and generational comparisons. Calculate retirement needs with inflation-adjusted projections.",
     image: {
       "@type": "ImageObject",
+      name: "Retirement Calculator preview image",
       url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
@@ -96,6 +100,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
       },
     },
@@ -103,6 +108,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Retirement Calculator",
       "@id": "https://globalinflationcalculator.com/retirement-calculator",
     },
   }
@@ -115,6 +121,10 @@ export default function Page() {
       `Comprehensive dataset combining U.S. inflation (${currencyFreshness("USD")?.annualRate} as of ${currencyFreshness("USD")?.latestPeriod}), healthcare cost inflation, Social Security projections, life expectancy data, and Treasury savings rates for complete retirement planning analysis.`,
     url: "https://globalinflationcalculator.com/retirement-calculator",
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -144,6 +154,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -153,6 +167,10 @@ export default function Page() {
           "Healthcare inflation consistently runs 81% higher than general inflation (approximately 5.1% vs 2.8% for USD), representing the largest retirement expense risk. Couples can expect $300,000+ in healthcare costs over retirement, growing faster than other expenses.",
         url: "https://www.bls.gov/cpi/factsheets/medical-care.htm",
         creator: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
+        publisher: {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
@@ -168,6 +186,10 @@ export default function Page() {
           "@type": "Organization",
           name: "Social Security Administration",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "Social Security Administration",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -177,6 +199,10 @@ export default function Page() {
           "Official Social Security benefit estimates and future solvency projections showing potential 77% benefit levels if trust fund depletes by 2033. Critical for planning retirement income sources beyond personal savings.",
         url: "https://www.ssa.gov/policy/trust-funds-summary.html",
         creator: {
+          "@type": "Organization",
+          name: "Social Security Administration",
+        },
+        publisher: {
           "@type": "Organization",
           name: "Social Security Administration",
         },
@@ -192,6 +218,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Department of the Treasury",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -204,6 +234,10 @@ export default function Page() {
           "@type": "Organization",
           name: "S&P 500 Historical Data",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "S&P 500 Historical Data",
+        },
         license: "https://www.investopedia.com/legal-4768893#toc-license-to-use-website",
       },
     ],
@@ -212,6 +246,7 @@ export default function Page() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Retirement Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -231,6 +266,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Retirement Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",

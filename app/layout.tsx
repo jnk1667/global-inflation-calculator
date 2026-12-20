@@ -207,8 +207,10 @@ export default function RootLayout({
     url: siteUrl,
     potentialAction: {
       "@type": "SearchAction",
+      name: "Search Global Inflation Calculator",
       target: {
         "@type": "EntryPoint",
+        name: "Global Inflation Calculator search",
         urlTemplate: `${siteUrl}/?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",

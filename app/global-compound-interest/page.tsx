@@ -58,6 +58,7 @@ export default function Page() {
     browserRequirements: "Requires JavaScript. Requires HTML5.",
     aggregateRating: {
       "@type": "AggregateRating",
+      name: "Global Compound Interest Calculator aggregate rating",
       ratingValue: "4.9",
       ratingCount: "2143",
       bestRating: "5",
@@ -65,6 +66,7 @@ export default function Page() {
     },
     offers: {
       "@type": "Offer",
+      name: "Free",
       price: "0",
       priceCurrency: "USD",
     },
@@ -82,11 +84,13 @@ export default function Page() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
+    name: "Global Compound Interest Calculator - See Real Returns After Inflation",
     headline: "Global Compound Interest Calculator - See Real Returns After Inflation",
     description:
       "Comprehensive compound interest calculator showing how inflation erodes investment returns across 8 currencies. Calculate real purchasing power using official BLS inflation data from 1913-2026.",
     image: {
       "@type": "ImageObject",
+      name: "Global Compound Interest Calculator preview image",
       url: "https://www.globalinflationcalculator.com/opengraph-image",
       width: 1200,
       height: 630,
@@ -101,6 +105,7 @@ export default function Page() {
       name: "Global Inflation Calculator",
       logo: {
         "@type": "ImageObject",
+        name: "Global Inflation Calculator logo",
         url: "https://www.globalinflationcalculator.com/favicon-96x96.png",
       },
     },
@@ -108,6 +113,7 @@ export default function Page() {
     dateModified: "2026-04-29T00:00:00Z",
     mainEntityOfPage: {
       "@type": "WebPage",
+      name: "Global Compound Interest Calculator",
       "@id": "https://www.globalinflationcalculator.com/global-compound-interest",
     },
   }
@@ -120,6 +126,10 @@ export default function Page() {
       "Comprehensive dataset combining compound interest calculations with official inflation rates across 8 major currencies (USD, EUR, GBP, CAD, AUD, CHF, JPY, NZD). Historical inflation data from 1913-2026, investment return benchmarks, and purchasing power analysis.",
     url: "https://www.globalinflationcalculator.com/global-compound-interest",
     creator: {
+      "@type": "Organization",
+      name: "Global Inflation Calculator",
+    },
+    publisher: {
       "@type": "Organization",
       name: "Global Inflation Calculator",
     },
@@ -148,6 +158,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Bureau of Labor Statistics",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Bureau of Labor Statistics",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -157,6 +171,10 @@ export default function Page() {
           "Long-term stock market returns (10.5% average annual from 1928-2024) used to compare compound interest growth against inflation erosion. Essential for understanding real investment returns.",
         url: "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
         creator: {
+          "@type": "Organization",
+          name: "S&P Dow Jones Indices",
+        },
+        publisher: {
           "@type": "Organization",
           name: "S&P Dow Jones Indices",
         },
@@ -172,6 +190,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Department of the Treasury",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury",
+        },
         license: "https://www.usa.gov/government-works",
       },
       {
@@ -184,6 +206,10 @@ export default function Page() {
           "@type": "Organization",
           name: "U.S. Department of the Treasury",
         },
+        publisher: {
+          "@type": "Organization",
+          name: "U.S. Department of the Treasury",
+        },
         license: "https://www.usa.gov/government-works",
       },
     ],
@@ -192,6 +218,7 @@ export default function Page() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    name: "Global Compound Interest Calculator Breadcrumbs",
     itemListElement: [
       {
         "@type": "ListItem",
@@ -211,6 +238,7 @@ export default function Page() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    name: "Global Compound Interest Calculator FAQ",
     mainEntity: [
       {
         "@type": "Question",
