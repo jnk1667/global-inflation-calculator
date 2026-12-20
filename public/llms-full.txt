@@ -29,19 +29,20 @@ If a requested year is unpublished, the calculator uses that country's latest av
 
 ## Canonical query format
 
-`https://www.globalinflationcalculator.com/ppp-calculator?from=USA&to=IND&amount=100000&year=2025&mode=salary`
+`https://www.globalinflationcalculator.com/ppp-calculator?from=USA&to=GBR&amount=100000&year=2025&mode=salary`
 
 `mode` is `salary` or `gdp`. Country codes are ISO 3166-1 alpha-3.
 
 ## Worked 2025 household PPP examples for a $100,000 US salary
 
-- US→India: about ₹1,983,892 (household PPP 19.8389; GDP PPP 19.9513; FX 87.1584; household PLI 22.5)
-- US→United Kingdom: about £70,153 (household PPP 0.7015)
+The calculator defaults to United States → United Kingdom. Featured pairs:
+
+- US→United Kingdom: about £70,153 (household PPP 0.7015; GDP PPP 0.6771; FX 0.7595; household PLI 92.4)
 - US→Canada: about CA$126,048 (household PPP 1.2605)
 - US→Germany: about €71,888 (household PPP 0.7189)
 - US→Australia: about A$146,459 (household PPP 1.4646)
-- US→Japan: about ¥10,333,658 (household PPP 103.3366; GDP PLI 64.9)
 - US→Switzerland: about CHF 106,554 (household PPP 1.0655; GDP PPP 0.9307; GDP PLI 112.0)
+- US→Japan: about ¥10,333,658 (household PPP 103.3366; GDP PLI 64.9)
 
 United States PPP factors are 1.0 and price level indexes are 100.
 
@@ -52,7 +53,7 @@ Endpoint: https://www.globalinflationcalculator.com/mcp
 Example convert call:
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ppp_calculator","arguments":{"amount":100000,"from_country":"USA","to_country":"IND","year":2025,"mode":"salary"}}}
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ppp_calculator","arguments":{"amount":100000,"from_country":"USA","to_country":"GBR","year":2025,"mode":"salary"}}}
 ```
 
 Supported arguments: `amount`, `from_country`, `to_country`, `to_countries`, `year`, `mode` (`salary`|`gdp`), `action` (`convert`|`compare`|`saas_pricing`|`historical`), `base_price`, `rounding` (`charm`|`whole`|`raw`).

@@ -156,8 +156,8 @@ export const TOOL_SCHEMAS = {
   }),
   ppp_calculator: z.object({
     amount: amount.optional(),
-    from_country: z.string().min(3).max(3),
-    to_country: z.string().min(3).max(3).optional(),
+    from_country: z.string().min(3).max(3).describe("ISO 3166-1 alpha-3 source country. Featured example: USA."),
+    to_country: z.string().min(3).max(3).optional().describe("ISO 3166-1 alpha-3 target country. Featured example: GBR."),
     to_countries: z.array(z.string().min(3).max(3)).max(20).optional(),
     year: year.optional(),
     mode: z.enum(["salary", "gdp"]).optional(),

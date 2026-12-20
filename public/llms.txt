@@ -66,7 +66,7 @@ Headline CPI files (`public/data/{currency}-inflation.json`) and measure files (
 - Amortizing loan payment: `P × r(1+r)^n / ((1+r)^n − 1)`
 - Compound growth with monthly contributions: `P(1+r_m)^t + PMT × [((1+r_m)^t − 1) / r_m]`
 - Shrinkflation / skimpflation: compare price per unit (weight or quality), then compare with food or general CPI
-- PPP conversion: `amount × (PPP_to / PPP_from)` using World Bank local-currency-per-international-dollar rates. Salary mode uses household PPP (`PA.NUS.PRVT.PP`). GDP mode uses `PA.NUS.PPP`. Canonical query: `/ppp-calculator?from=USA&to=IND&amount=100000&year=2025&mode=salary`
+- PPP conversion: `amount × (PPP_to / PPP_from)` using World Bank local-currency-per-international-dollar rates. Salary mode uses household PPP (`PA.NUS.PRVT.PP`). GDP mode uses `PA.NUS.PPP`. The calculator defaults to United States → United Kingdom. Canonical query: `/ppp-calculator?from=USA&to=GBR&amount=100000&year=2025&mode=salary`
 
 Results are calculations from published indexes and user inputs. They are not forecasts and not financial, tax, or legal advice.
 
@@ -98,7 +98,7 @@ The server is read-only, server-side, and does not query the site database. Tool
 - `net_worth` — net worth, percentile, inflation erosion
 - `investment_race` — final real or nominal results by asset
 - `deflation_asset` — scarce-asset growth from the static table or user-supplied prices
-- `ppp_calculator` — World Bank PPP conversion for 200+ economies, with salary/GDP modes, PLI, batch comparison, SaaS pricing, and historical lookup
+- `ppp_calculator` — World Bank PPP conversion for 200+ economies, with salary/GDP modes, PLI, batch comparison, SaaS pricing, and historical lookup. Featured example pair: USA → GBR
 - `education_inflation` — tuition versus education and general CPI
 - `energy_inflation` — energy CPI bill time machine
 - `insurance_inflation` — projected premium

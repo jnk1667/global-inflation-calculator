@@ -5,6 +5,19 @@ import { round2 } from "@/lib/calc/finance"
 export type PppMode = "salary" | "gdp"
 export type SaasRounding = "charm" | "whole" | "raw"
 
+/** Site-wide PPP defaults: United States → United Kingdom. */
+export const DEFAULT_PPP_FROM_COUNTRY = "USA"
+export const DEFAULT_PPP_TO_COUNTRY = "GBR"
+
+export const FEATURED_PPP_PAIRS = [
+  { from: "USA", to: "GBR", label: "US → UK" },
+  { from: "USA", to: "CAN", label: "US → Canada" },
+  { from: "USA", to: "DEU", label: "US → Germany" },
+  { from: "USA", to: "AUS", label: "US → Australia" },
+  { from: "USA", to: "CHE", label: "US → Switzerland" },
+  { from: "USA", to: "JPN", label: "US → Japan" },
+] as const
+
 export const ZERO_DECIMAL_CURRENCIES = new Set([
   "BIF",
   "CLP",
@@ -27,25 +40,25 @@ export const ZERO_DECIMAL_CURRENCIES = new Set([
 export const POPULAR_PPP_COUNTRIES = [
   "USA",
   "GBR",
-  "IND",
   "CAN",
   "AUS",
   "DEU",
   "FRA",
   "JPN",
   "CHE",
+  "NZL",
   "CHN",
   "BRA",
   "KOR",
   "SGP",
   "ARE",
-  "NZL",
   "MEX",
   "ZAF",
   "NLD",
   "SWE",
   "ITA",
   "ESP",
+  "IND",
 ] as const
 
 export const CPI_CURRENCY_BY_ISO3: Record<string, "USD" | "GBP" | "EUR" | "CAD" | "AUD" | "CHF" | "JPY" | "NZD"> = {

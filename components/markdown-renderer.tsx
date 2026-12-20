@@ -28,6 +28,8 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
             {parseInlineFormatting(line.substring(4))}
           </h3>,
         )
+      } else if (line.trim() === "---") {
+        elements.push(<hr key={key++} className="my-6 border-gray-200 dark:border-gray-700" />)
       } else if (line.trim() === "") {
         // Empty line - add spacing
         elements.push(<div key={key++} className="h-4" />)

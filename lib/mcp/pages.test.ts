@@ -208,12 +208,16 @@ test("PPP, education, energy, insurance, student loan, and subscriptions compute
   assert.equal((ppp.data.converted_amount as number) < 100, true)
   assert.equal(String(ppp.data.deep_link).includes("from=USA"), true)
   assert.equal(String(ppp.data.license), "CC-BY 4.0")
+  const uk = okResult(pppTool({ amount: 100000, from_country: "USA", to_country: "GBR", year: 2025, mode: "salary" }), "/ppp-calculator")
+  assert.equal((uk.data.converted_amount as number) > 60000, true)
+  assert.equal((uk.data.converted_amount as number) < 80000, true)
+  assert.equal(String(uk.data.deep_link).includes("to=GBR"), true)
   const india = okResult(pppTool({ amount: 100000, from_country: "USA", to_country: "IND", year: 2025, mode: "salary" }), "/ppp-calculator")
   assert.equal((india.data.converted_amount as number) > 1_500_000, true)
   const swiss = okResult(pppTool({ amount: 100, from_country: "USA", to_country: "CHE", year: 2025, mode: "gdp" }), "/ppp-calculator")
   assert.equal((swiss.data.converted_amount as number) > 80, true)
   const batch = okResult(
-    pppTool({ amount: 100, from_country: "USA", to_countries: ["IND", "CHE", "GBR"], year: 2025, mode: "salary", action: "compare" }),
+    pppTool({ amount: 100, from_country: "USA", to_countries: ["GBR", "CHE", "IND"], year: 2025, mode: "salary", action: "compare" }),
     "/ppp-calculator",
   )
   assert.equal((batch.data.results as unknown[]).length, 3)

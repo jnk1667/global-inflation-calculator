@@ -2,19 +2,18 @@ import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatMoney, formatPppNumber } from "@/lib/calc/ppp"
 import { rankingRows } from "@/lib/ppp/dataset"
-import { buildPppFaqs, salaryEquivalentUsd } from "@/lib/ppp/faqs"
+import { salaryEquivalentUsd } from "@/lib/ppp/faqs"
 import type { WorldBankPppFile } from "@/lib/ppp/dataset"
 
-const FEATURED = ["USA", "IND", "GBR", "CAN", "AUS", "DEU", "FRA", "JPN", "CHE", "CHN", "BRA", "KOR", "SGP", "ARE", "NZL", "MEX", "ZAF", "NLD", "SWE", "ITA", "ESP", "IRL", "NOR", "POL", "TUR", "IDN", "SAU", "ARG", "THA", "MYS", "PHL", "VNM", "EGY", "NGA", "PAK", "BGD", "COL", "CHL", "ISR", "HKG"]
+const FEATURED = ["USA", "GBR", "CAN", "AUS", "DEU", "FRA", "JPN", "CHE", "NZL", "CHN", "BRA", "KOR", "SGP", "ARE", "MEX", "ZAF", "NLD", "SWE", "ITA", "ESP", "IRL", "NOR", "POL", "TUR", "IDN", "SAU", "ARG", "THA", "MYS", "PHL", "VNM", "EGY", "NGA", "PAK", "BGD", "COL", "CHL", "ISR", "HKG", "IND"]
 
 const WORKED = [
-  { iso3: "IND", label: "India" },
   { iso3: "GBR", label: "United Kingdom" },
   { iso3: "CAN", label: "Canada" },
   { iso3: "DEU", label: "Germany" },
   { iso3: "AUS", label: "Australia" },
-  { iso3: "JPN", label: "Japan" },
   { iso3: "CHE", label: "Switzerland" },
+  { iso3: "JPN", label: "Japan" },
 ] as const
 
 export function PppSsrContent({ data }: { data: WorldBankPppFile }) {
@@ -23,7 +22,6 @@ export function PppSsrContent({ data }: { data: WorldBankPppFile }) {
     .filter((row) => FEATURED.includes(row.iso3) || row.iso3 === "USA")
     .sort((a, b) => FEATURED.indexOf(a.iso3) - FEATURED.indexOf(b.iso3))
     .slice(0, 40)
-  const faqs = buildPppFaqs(data)
 
   return (
     <div className="space-y-8 mt-12">
@@ -123,21 +121,6 @@ export function PppSsrContent({ data }: { data: WorldBankPppFile }) {
               </p>
             )
           })}
-        </CardContent>
-      </Card>
-
-      <Card className="shadow-xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle>PPP Calculator FAQ</CardTitle>
-          <CardDescription>Answers that match the structured FAQ data on this page.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {faqs.map((faq) => (
-            <div key={faq.question}>
-              <h3 className="font-semibold text-gray-900 dark:text-white">{faq.question}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{faq.answer}</p>
-            </div>
-          ))}
         </CardContent>
       </Card>
     </div>
