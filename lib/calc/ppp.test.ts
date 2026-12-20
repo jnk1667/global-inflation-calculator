@@ -1,9 +1,13 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import {
+  DEFAULT_PPP_FROM_COUNTRY,
+  DEFAULT_PPP_TO_COUNTRY,
+  FEATURED_PPP_PAIRS,
   inflateAmount,
   localizeSaasPrice,
   marketConvert,
+  POPULAR_PPP_COUNTRIES,
   pppConvert,
   roundSaasPrice,
   valuationVsUsdPct,
@@ -48,14 +52,25 @@ test("missing years use the country's latest available published year", () => {
   assert.equal(beforeStart?.year, 2022)
 })
 
+test("PPP defaults and featured pairs lead with United States to United Kingdom", () => {
+  assert.equal(DEFAULT_PPP_FROM_COUNTRY, "USA")
+  assert.equal(DEFAULT_PPP_TO_COUNTRY, "GBR")
+  assert.equal(FEATURED_PPP_PAIRS[0]?.from, "USA")
+  assert.equal(FEATURED_PPP_PAIRS[0]?.to, "GBR")
+  assert.equal(POPULAR_PPP_COUNTRIES[0], "USA")
+  assert.equal(POPULAR_PPP_COUNTRIES[1], "GBR")
+  assert.ok(WORLD_BANK_PPP.countries.IND)
+  assert.ok(POPULAR_PPP_COUNTRIES.includes("IND"))
+})
+
 test("salary and GDP modes use different World Bank factors", () => {
-  const salary = convertWithWorldBank(100000, "USA", "IND", 2025, "salary")
-  const gdp = convertWithWorldBank(100000, "USA", "IND", 2025, "gdp")
+  const salary = convertWithWorldBank(100000, "USA", "GBR", 2025, "salary")
+  const gdp = convertWithWorldBank(100000, "USA", "GBR", 2025, "gdp")
   assert.ok(salary && gdp)
   assert.notEqual(salary?.converted, gdp?.converted)
-  assert.ok(Math.abs((salary?.converted ?? 0) - 1_983_891.6) < 2)
-  const uk = convertWithWorldBank(100000, "USA", "GBR", 2025, "salary")
-  assert.ok((uk?.converted ?? 0) > 60000 && (uk?.converted ?? 0) < 80000)
+  assert.ok((salary?.converted ?? 0) > 60000 && (salary?.converted ?? 0) < 80000)
+  const india = convertWithWorldBank(100000, "USA", "IND", 2025, "salary")
+  assert.ok(Math.abs((india?.converted ?? 0) - 1_983_891.6) < 2)
   const swiss = factorForYear(WORLD_BANK_PPP.countries.CHE, "gdp", 2025)
   assert.ok(swiss && Math.abs(swiss.value - 0.930746) < 0.0001)
 })
@@ -82,6 +97,6 @@ test("SaaS regional pricing rounds with charm, whole, and raw styles", () => {
 test("inflation combo uses CPI ratios before PPP conversion", () => {
   const inflated = inflateAmount(60000, 23.981484, 32.574334)
   assert.ok(inflated > 80000 && inflated < 83000)
-  const converted = pppConvert(inflated, 1, WORLD_BANK_PPP.countries.IND.latest.privatePpp ?? 0)
-  assert.ok(converted > 1_500_000)
+  const converted = pppConvert(inflated, 1, WORLD_BANK_PPP.countries.GBR.latest.privatePpp ?? 0)
+  assert.ok(converted > 50000 && converted < 70000)
 })

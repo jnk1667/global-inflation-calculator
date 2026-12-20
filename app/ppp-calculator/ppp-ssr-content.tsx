@@ -5,16 +5,15 @@ import { rankingRows } from "@/lib/ppp/dataset"
 import { buildPppFaqs, salaryEquivalentUsd } from "@/lib/ppp/faqs"
 import type { WorldBankPppFile } from "@/lib/ppp/dataset"
 
-const FEATURED = ["USA", "IND", "GBR", "CAN", "AUS", "DEU", "FRA", "JPN", "CHE", "CHN", "BRA", "KOR", "SGP", "ARE", "NZL", "MEX", "ZAF", "NLD", "SWE", "ITA", "ESP", "IRL", "NOR", "POL", "TUR", "IDN", "SAU", "ARG", "THA", "MYS", "PHL", "VNM", "EGY", "NGA", "PAK", "BGD", "COL", "CHL", "ISR", "HKG"]
+const FEATURED = ["USA", "GBR", "CAN", "AUS", "DEU", "FRA", "JPN", "CHE", "NZL", "CHN", "BRA", "KOR", "SGP", "ARE", "MEX", "ZAF", "NLD", "SWE", "ITA", "ESP", "IRL", "NOR", "POL", "TUR", "IDN", "SAU", "ARG", "THA", "MYS", "PHL", "VNM", "EGY", "NGA", "PAK", "BGD", "COL", "CHL", "ISR", "HKG", "IND"]
 
 const WORKED = [
-  { iso3: "IND", label: "India" },
   { iso3: "GBR", label: "United Kingdom" },
   { iso3: "CAN", label: "Canada" },
   { iso3: "DEU", label: "Germany" },
   { iso3: "AUS", label: "Australia" },
-  { iso3: "JPN", label: "Japan" },
   { iso3: "CHE", label: "Switzerland" },
+  { iso3: "JPN", label: "Japan" },
 ] as const
 
 export function PppSsrContent({ data }: { data: WorldBankPppFile }) {

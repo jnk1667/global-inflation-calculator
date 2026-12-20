@@ -15,26 +15,27 @@ function salaryExample(data: WorldBankPppFile, to: string, year: number): string
 export function buildPppFaqs(data: WorldBankPppFile = WORLD_BANK_PPP): PppFaq[] {
   const year = data.metadata.latestYear
   const count = data.metadata.countryCount
-  const india = salaryExample(data, "IND", year)
   const uk = salaryExample(data, "GBR", year)
   const canada = salaryExample(data, "CAN", year)
   const germany = salaryExample(data, "DEU", year)
   const australia = salaryExample(data, "AUS", year)
   const japan = salaryExample(data, "JPN", year)
   const swiss = salaryExample(data, "CHE", year)
-  const indiaGdp = data.countries.IND?.latest.gdpPpp
-  const indiaPli = data.countries.IND?.latest.gdpPli
+  const ukHousehold = data.countries.GBR?.latest.privatePpp
+  const ukFx = data.countries.GBR?.latest.fx
+  const ukGdp = data.countries.GBR?.latest.gdpPpp
+  const ukPli = data.countries.GBR?.latest.gdpPli
   const swissPli = data.countries.CHE?.latest.gdpPli
 
   return [
     {
       question: "What is Purchasing Power Parity (PPP)?",
       answer:
-        "Purchasing Power Parity compares currencies by the local cost of a common basket of goods and services. A PPP conversion factor is local currency units per international dollar. If India's 2025 household PPP is about 19.84, then ₹19.84 buys a similar basket to $1 in the United States.",
+        `Purchasing Power Parity compares currencies by the local cost of a common basket of goods and services. A PPP conversion factor is local currency units per international dollar. If the United Kingdom's ${year} household PPP is about ${ukHousehold != null ? ukHousehold.toFixed(2) : "0.70"}, then £${ukHousehold != null ? ukHousehold.toFixed(2) : "0.70"} buys a similar basket to $1 in the United States.`,
     },
     {
-      question: "What salary in India matches $100,000 in the United States?",
-      answer: `Using World Bank household consumption PPP (PA.NUS.PRVT.PP) for ${year}, $100,000 in the United States matches about ${india} in India. That figure is a national average purchasing-power equivalent, not a market-exchange-rate conversion.`,
+      question: "What salary in the United Kingdom matches $100,000 in the United States?",
+      answer: `Using World Bank household consumption PPP (PA.NUS.PRVT.PP) for ${year}, $100,000 in the United States matches about ${uk} in the United Kingdom. That figure is a national average purchasing-power equivalent, not a market-exchange-rate conversion.`,
     },
     {
       question: "How do I convert a US salary to the UK, Canada, Germany, Australia, Japan, or Switzerland?",
@@ -42,7 +43,7 @@ export function buildPppFaqs(data: WorldBankPppFile = WORLD_BANK_PPP): PppFaq[] 
     },
     {
       question: "Why is PPP different from the market exchange rate?",
-      answer: `Market exchange rates price currencies in financial markets. PPP prices a basket of goods. India's 2025 official exchange rate is about 87.16 rupees per US dollar, while its GDP PPP factor is about ${indiaGdp ?? 19.95} and its GDP price level index is about ${indiaPli ?? 22.6} (United States = 100). Switzerland's 2025 GDP price level index is about ${swissPli ?? 112}.`,
+      answer: `Market exchange rates price currencies in financial markets. PPP prices a basket of goods. The United Kingdom's ${year} official exchange rate is about ${ukFx != null ? ukFx.toFixed(2) : "0.76"} pounds per US dollar, while its GDP PPP factor is about ${ukGdp != null ? ukGdp.toFixed(2) : "0.68"} and its GDP price level index is about ${ukPli != null ? ukPli.toFixed(1) : "89.2"} (United States = 100). Switzerland's ${year} GDP price level index is about ${swissPli ?? 112}.`,
     },
     {
       question: "Should I use household PPP or GDP PPP for salaries?",

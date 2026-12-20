@@ -33,6 +33,9 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContain
 import { Tooltip } from "@/components/loose-tooltip"
 import {
   CPI_CURRENCY_BY_ISO3,
+  DEFAULT_PPP_FROM_COUNTRY,
+  DEFAULT_PPP_TO_COUNTRY,
+  FEATURED_PPP_PAIRS,
   POPULAR_PPP_COUNTRIES,
   formatMoney,
   formatPct,
@@ -153,8 +156,8 @@ export default function PPPCalculatorPage() {
   const searchParams = useSearchParams()
 
   const [amount, setAmount] = useState(searchParams.get("amount") || "100000")
-  const [fromCountry, setFromCountry] = useState((searchParams.get("from") || "USA").toUpperCase())
-  const [toCountry, setToCountry] = useState((searchParams.get("to") || "IND").toUpperCase())
+  const [fromCountry, setFromCountry] = useState((searchParams.get("from") || DEFAULT_PPP_FROM_COUNTRY).toUpperCase())
+  const [toCountry, setToCountry] = useState((searchParams.get("to") || DEFAULT_PPP_TO_COUNTRY).toUpperCase())
   const [selectedYear, setSelectedYear] = useState(Number(searchParams.get("year") || 2025))
   const [mode, setMode] = useState<PppMode>(searchParams.get("mode") === "gdp" ? "gdp" : "salary")
   const [blogEssay, setBlogEssay] = useState(DEFAULT_PPP_ESSAY)
@@ -487,6 +490,29 @@ export default function PPPCalculatorPage() {
                 <div className="space-y-2">
                   <Label htmlFor="amount">Amount</Label>
                   <Input id="amount" type="number" value={amount} onChange={(event) => setAmount(event.target.value)} className="text-lg" placeholder="100000" />
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Quick comparisons</p>
+                  <div className="flex flex-wrap gap-2">
+                    {FEATURED_PPP_PAIRS.map((pair) => {
+                      const active = fromCountry === pair.from && toCountry === pair.to
+                      return (
+                        <Button
+                          key={`${pair.from}-${pair.to}`}
+                          type="button"
+                          variant={active ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => {
+                            setFromCountry(pair.from)
+                            setToCountry(pair.to)
+                          }}
+                        >
+                          {pair.label}
+                        </Button>
+                      )
+                    })}
+                  </div>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-4">
