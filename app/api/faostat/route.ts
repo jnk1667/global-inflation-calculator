@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic"
 const ALL_CODES = Object.keys(FAOSTAT_SUPPORTED_COUNTRIES) as FAOSTATCountryCode[]
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
+  const { searchParams } = new URL(request.url)
 
   // Support both ?country=USA and ?countries=USA,GBR
   const countryParam  = searchParams.get("country")
@@ -61,7 +61,6 @@ export async function GET(request: Request) {
       countries,
       startYear,
       endYear,
-      baseUrl: origin,
     })
 
     // Compact single-country food inflation summary used by the Budget Calculator

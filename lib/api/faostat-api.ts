@@ -81,23 +81,15 @@ interface FAOSTATRawJSON {
 let _cachedData: FAOSTATRawJSON | null = null
 
 /**
- * Load FAOSTAT food CPI data from the static JSON snapshot.
+ * Load FAOSTAT food CPI data from the static JSON snapshot on disk.
  * Cached in-memory after first load (per server instance).
- *
- * @param baseUrl  The origin URL — used to fetch the static file in server context.
- *                 Pass `process.env.NEXT_PUBLIC_SITE_URL` or request.url origin.
+ * Server-only: reads /public/data instead of fetching a request-derived origin.
  */
-export async function loadFAOSTATData(baseUrl?: string): Promise<FAOSTATRawJSON> {
+export async function loadFAOSTATData(): Promise<FAOSTATRawJSON> {
   if (_cachedData) return _cachedData
 
-  // In a Next.js server context we can fetch from the public directory
-  const origin = baseUrl ?? "https://www.globalinflationcalculator.com"
-  const url = `${origin}/data/faostat-food-cpi.json`
-
-  const res = await fetch(url, { next: { revalidate: 86400 } })
-  if (!res.ok) throw new Error(`FAOSTAT static data unavailable: ${res.status} ${url}`)
-
-  const raw = await res.json() as FAOSTATRawJSON
+  const { readPublicDataJson } = await import("@/lib/read-public-data-json")
+  const raw = await readPublicDataJson<FAOSTATRawJSON>("faostat-food-cpi.json")
 
   // Normalise: the bulk-CSV script writes { data: { ISO3: {...} } }
   // but older versions write { countries: [...] }
@@ -127,10 +119,9 @@ export async function fetchFAOSTATConsumerPrices(opts?: {
   countries?: FAOSTATCountryCode[]
   startYear?: number
   endYear?:   number
-  baseUrl?:   string
 }): Promise<FAOSTATResult> {
-  const { countries, startYear = 2000, endYear, baseUrl } = opts ?? {}
-  const raw = await loadFAOSTATData(baseUrl)
+  const { countries, startYear = 2000, endYear } = opts ?? {}
+  const raw = await loadFAOSTATData()
 
   const filtered = (raw.countries ?? []).filter((c) => {
     if (countries && !countries.includes(c.iso3 as FAOSTATCountryCode)) return false

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useMemo, useEffect } from "react"
+import { useState, useCallback, useMemo, useEffect, type ReactNode } from "react"
 import {
   TrendingUp,
   TrendingDown,
@@ -273,6 +273,21 @@ Lifestyle creep dynamics differ meaningfully by currency. In Switzerland (CHF), 
     )
   }, [])
 
+  const renderInlineBold = (text: string): ReactNode => {
+    const nodes: ReactNode[] = []
+    const regex = /\*\*(.+?)\*\*/g
+    let lastIndex = 0
+    let match: RegExpExecArray | null
+    let boldIndex = 0
+    while ((match = regex.exec(text)) !== null) {
+      if (match.index > lastIndex) nodes.push(text.slice(lastIndex, match.index))
+      nodes.push(<strong key={`b-${boldIndex++}`}>{match[1]}</strong>)
+      lastIndex = match.index + match[0].length
+    }
+    if (lastIndex < text.length) nodes.push(text.slice(lastIndex))
+    return nodes.length > 0 ? nodes : text
+  }
+
   const renderBlogContent = (content: string) => {
     return content.split("\n").map((line, index) => {
       if (line.startsWith("## "))
@@ -280,10 +295,10 @@ Lifestyle creep dynamics differ meaningfully by currency. In Switzerland (CHF), 
       if (line.startsWith("### "))
         return <h4 key={index} className="text-lg font-medium text-gray-800 dark:text-gray-100 mt-4 mb-2">{line.substring(4)}</h4>
       if (line.trim().startsWith("- "))
-        return <li key={index} className="text-gray-700 dark:text-gray-200 leading-relaxed ml-6 mb-2" dangerouslySetInnerHTML={{ __html: line.trim().substring(2).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>") }} />
+        return <li key={index} className="text-gray-700 dark:text-gray-200 leading-relaxed ml-6 mb-2">{renderInlineBold(line.trim().substring(2))}</li>
       if (line.trim() === "")
         return <br key={index} />
-      return <p key={index} className="text-gray-700 dark:text-gray-200 leading-relaxed mb-4" dangerouslySetInnerHTML={{ __html: line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>") }} />
+      return <p key={index} className="text-gray-700 dark:text-gray-200 leading-relaxed mb-4">{renderInlineBold(line)}</p>
     })
   }
 

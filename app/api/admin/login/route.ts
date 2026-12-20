@@ -12,9 +12,18 @@ const MAX_FAILURES = 8
 const failures = new Map<string, { count: number; resetAt: number }>()
 
 function clientKey(request: Request): string {
+  // Prefer the platform-provided client IP. On Vercel, x-real-ip is trusted and
+  // the rightmost x-forwarded-for hop is the connecting client; the leftmost
+  // entry is attacker-controlled and must not key the rate limiter.
+  const real = request.headers.get("x-real-ip")?.trim()
+  if (real) return real
   const forwarded = request.headers.get("x-forwarded-for")
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown"
-  return request.headers.get("x-real-ip") || "unknown"
+  if (forwarded) {
+    const parts = forwarded.split(",").map((part) => part.trim()).filter(Boolean)
+    const last = parts[parts.length - 1]
+    if (last) return last
+  }
+  return "unknown"
 }
 
 function isRateLimited(key: string): boolean {

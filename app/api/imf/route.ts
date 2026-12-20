@@ -11,33 +11,35 @@ import {
   IMF_SUPPORTED_COUNTRIES,
   type IMFCountryCode,
 } from "@/lib/api/imf-api"
+import { readPublicDataJson } from "@/lib/read-public-data-json"
 
 // ─── Static fallback file map ─────────────────────────────────────────────────
 // Real IMF WEO data snapshots stored in /public/data/ — used when the live API
 // is unavailable. Updated from actual API responses (October 2025 WEO).
 const FALLBACK_FILES: Partial<Record<string, string>> = {
-  inflation: "/data/imf-inflation.json",
-  "gdp-growth": "/data/imf-gdp-growth.json",
-  unemployment: "/data/imf-unemployment.json",
-  "ppp-rate": "/data/imf-ppp-rates.json",
+  inflation: "imf-inflation.json",
+  "gdp-growth": "imf-gdp-growth.json",
+  unemployment: "imf-unemployment.json",
+  "ppp-rate": "imf-ppp-rates.json",
 }
 
 /**
  * Load a static fallback JSON file from /public/data/ and transform it
  * into the same shape as the live IMF API response.
  */
-async function loadIMFFallback(indicator: string, baseUrl: string) {
+async function loadIMFFallback(indicator: string) {
   const filePath = FALLBACK_FILES[indicator]
   if (!filePath) return null
 
   try {
-    const res = await fetch(`${baseUrl}${filePath}`)
-    if (!res.ok) return null
-    const json = await res.json()
+    const json = await readPublicDataJson<{
+      values?: Record<string, Record<string, Record<string, number>>>
+      _meta?: { label?: string; snapshotDate?: string }
+    }>(filePath)
     // Fallback files store { values: { [INDICATOR]: { [COUNTRY]: { [YEAR]: value } } } }
     // Transform into the same IMFDataResult shape the live API returns
     const indicatorKey = Object.keys(json.values ?? {})[0]
-    if (!indicatorKey) return null
+    if (!indicatorKey || !json.values) return null
     const countryValues = json.values[indicatorKey] as Record<string, Record<string, number>>
 
     const series = Object.entries(countryValues).map(([country, yearValues]) => {
@@ -216,8 +218,7 @@ export async function GET(request: NextRequest) {
     // Try serving a static fallback before returning an error
     if (indicator !== "all") {
       try {
-        const origin = new URL(request.url).origin
-        const fallback = await loadIMFFallback(indicator, origin)
+        const fallback = await loadIMFFallback(indicator)
         if (fallback) {
           return NextResponse.json(
             { success: true, data: fallback, fallback: true },

@@ -282,10 +282,10 @@ export async function fetchOECDPPP(
     }
   }
 
-  // Static fallback
+  // Static fallback — read from disk so a request Host header cannot steer the load
   try {
-    const res = await fetch("/data/oecd-ppp.json", { next: { revalidate: 86400 } })
-    const staticData: StaticPPPFile = await res.json()
+    const { readPublicDataJson } = await import("@/lib/read-public-data-json")
+    const staticData = await readPublicDataJson<StaticPPPFile>("oecd-ppp.json")
 
     const series: OECDSeriesData[] = countries
       .filter(c => staticData.data[c])
@@ -392,10 +392,10 @@ export async function fetchOECDWages(
     }
   }
 
-  // Static fallback
+  // Static fallback — read from disk so a request Host header cannot steer the load
   try {
-    const res = await fetch("/data/oecd-wages.json", { next: { revalidate: 86400 } })
-    const staticData: StaticWagesFile = await res.json()
+    const { readPublicDataJson } = await import("@/lib/read-public-data-json")
+    const staticData = await readPublicDataJson<StaticWagesFile>("oecd-wages.json")
 
     const series: OECDSeriesData[] = countries
       .filter(c => staticData.data[c])
