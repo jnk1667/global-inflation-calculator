@@ -63,13 +63,15 @@ export default function HousingAffordabilityChart({ startDate, endDate }: Housin
       })
       .filter(Boolean) as Array<{ year: number; caseShiller: number; income: number; ratio: number }>
 
+    const visible = points.filter((row) => row.year >= startYear && row.year <= endYear)
+    const baseYear = visible[0]?.year ?? points[0]?.year ?? 1987
     const priceRebased = rebaseSeries(
       points.map((row) => ({ year: row.year, value: row.caseShiller })),
-      points[0]?.year ?? 1987,
+      baseYear,
     )
     const incomeRebased = rebaseSeries(
       points.map((row) => ({ year: row.year, value: row.income })),
-      points[0]?.year ?? 1987,
+      baseYear,
     )
     const priceMap = Object.fromEntries(priceRebased.map((row) => [row.year, row.value]))
     const incomeMap = Object.fromEntries(incomeRebased.map((row) => [row.year, row.value]))
@@ -254,7 +256,7 @@ export default function HousingAffordabilityChart({ startDate, endDate }: Housin
               <StatCard
                 label="Home prices"
                 value={formatFixed(latestUs?.homePrices, 1)}
-                hint="Rebased to the first year in the affordability file"
+                hint="Rebased to the first year in the selected range"
                 tone="blue"
               />
               <StatCard
@@ -285,7 +287,7 @@ export default function HousingAffordabilityChart({ startDate, endDate }: Housin
         }
       >
         {view === "us"
-          ? "US home prices and median household income are rebased to the first year in the affordability file so their growth can be compared directly. The red line is the price-to-income ratio: when it rises, houses are becoming less affordable relative to incomes."
+          ? "US home prices and median household income are rebased to the first year in the selected date range so their growth can be compared directly. The red line is the price-to-income ratio: when it rises, houses are becoming less affordable relative to incomes."
           : "International lines use the BIS residential property price index. Toggle nominal versus inflation-adjusted prices and pick up to five countries. A reading of 180 means prices are 80% above the 2010 base."}
       </ChartExplainer>
     </ChartFrame>
