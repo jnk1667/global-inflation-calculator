@@ -21,6 +21,43 @@ const CurrencyComparisonChart = dynamic(() => import("@/components/currency-comp
   ),
 })
 
+const chartLoading = () => (
+  <div className="mb-12 rounded-lg bg-white dark:bg-gray-800 shadow-lg animate-pulse" style={{ minHeight: 704 }} />
+)
+
+const AnnualInflationChart = dynamic(() => import("@/components/charts/annual-inflation-chart"), {
+  ssr: false,
+  loading: chartLoading,
+})
+const SpendingCategoryChart = dynamic(() => import("@/components/charts/spending-category-chart"), {
+  ssr: false,
+  loading: chartLoading,
+})
+const FoodVsGeneralChart = dynamic(() => import("@/components/charts/food-vs-general-chart"), {
+  ssr: false,
+  loading: chartLoading,
+})
+const HousingAffordabilityChart = dynamic(() => import("@/components/charts/housing-affordability-chart"), {
+  ssr: false,
+  loading: chartLoading,
+})
+const CoreHeadlineChart = dynamic(() => import("@/components/charts/core-headline-chart"), {
+  ssr: false,
+  loading: chartLoading,
+})
+const InterestVsInflationChart = dynamic(() => import("@/components/charts/interest-vs-inflation-chart"), {
+  ssr: false,
+  loading: chartLoading,
+})
+const UkInflationMeasuresChart = dynamic(() => import("@/components/charts/uk-inflation-measures-chart"), {
+  ssr: false,
+  loading: chartLoading,
+})
+const SubscriptionInflationChart = dynamic(() => import("@/components/charts/subscription-inflation-chart"), {
+  ssr: false,
+  loading: chartLoading,
+})
+
 function toFiniteNumber(value: unknown): number | null {
   const numeric = typeof value === "number" ? value : Number(value)
   return Number.isFinite(numeric) ? numeric : null
@@ -925,6 +962,11 @@ export default function ChartsPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Annual Inflation Rate by Year — Search Console's top /charts query group */}
+        <LazyChartSection chartId="annual-inflation-rate-chart" minHeight={760}>
+          <AnnualInflationChart startDate={startDate} endDate={endDate} />
+        </LazyChartSection>
 
         {/* Healthcare vs General Inflation Gap Chart */}
         <div className="mb-12">
@@ -2459,6 +2501,34 @@ export default function ChartsPage() {
           </Card>
         </div>
 
+        </LazyChartSection>
+
+        <LazyChartSection chartId="spending-category-chart" minHeight={760}>
+          <SpendingCategoryChart startDate={startDate} endDate={endDate} />
+        </LazyChartSection>
+
+        <LazyChartSection chartId="food-vs-general-chart" minHeight={760}>
+          <FoodVsGeneralChart startDate={startDate} endDate={endDate} />
+        </LazyChartSection>
+
+        <LazyChartSection chartId="housing-affordability-chart" minHeight={760}>
+          <HousingAffordabilityChart startDate={startDate} endDate={endDate} />
+        </LazyChartSection>
+
+        <LazyChartSection chartId="core-headline-chart" minHeight={760}>
+          <CoreHeadlineChart startDate={startDate} endDate={endDate} />
+        </LazyChartSection>
+
+        <LazyChartSection chartId="interest-vs-inflation-chart" minHeight={760}>
+          <InterestVsInflationChart startDate={startDate} endDate={endDate} />
+        </LazyChartSection>
+
+        <LazyChartSection chartId="uk-inflation-measures-chart" minHeight={760}>
+          <UkInflationMeasuresChart startDate={startDate} endDate={endDate} />
+        </LazyChartSection>
+
+        <LazyChartSection chartId="subscription-inflation-chart" minHeight={760}>
+          <SubscriptionInflationChart startDate={startDate} endDate={endDate} />
         </LazyChartSection>
 
         {chartsEssay && (

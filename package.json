@@ -7,7 +7,7 @@
     "dev": "next dev",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/calc/inflation.test.ts lib/calc/calculators.test.ts lib/mcp/auth.test.ts lib/mcp/rate-limit.test.ts lib/mcp/answers.test.ts lib/mcp/pages.test.ts lib/mcp/registry.test.ts lib/structured-data.test.ts",
+    "test": "tsx --test lib/calc/inflation.test.ts lib/calc/calculators.test.ts lib/charts/chart-transforms.test.ts lib/mcp/auth.test.ts lib/mcp/rate-limit.test.ts lib/mcp/answers.test.ts lib/mcp/pages.test.ts lib/mcp/registry.test.ts lib/structured-data.test.ts",
     "data:update": "node scripts/update-cpi-data.mjs",
     "start": "next start"
   },

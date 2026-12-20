@@ -166,10 +166,14 @@ export default function Page() {
       "Annual Inflation Rate",
       "Cumulative Inflation",
       "Purchasing Power Index",
-      "Currency Stability Score",
       "Healthcare Inflation",
-      "Real Estate Inflation",
       "Wage Growth",
+      "Food and Grocery CPI",
+      "House Prices and Incomes",
+      "Core and Headline Inflation",
+      "Real Interest Rate",
+      "UK CPI RPI and CPIH",
+      "Subscription Prices",
     ],
     license: "https://creativecommons.org/licenses/by/4.0/",
     isBasedOn: [
@@ -330,17 +334,31 @@ export default function Page() {
                 <section aria-label="Available charts">
                   <h3 className="font-semibold mb-2">Available Charts:</h3>
                   <ul className="space-y-2">
-                    <li>• USD Century of Inflation (1913-2025)</li>
-                    <li>• Healthcare vs General Inflation</li>
-                    <li>• Real Estate vs Inflation</li>
-                    <li>• Wage Growth vs Inflation</li>
-                    <li>• Commodity Price Correlation</li>
+                    <li>• USD Inflation Journey</li>
+                    <li>• Annual Inflation Rate by Year</li>
+                    <li>• Healthcare vs General Inflation Gap</li>
+                    <li>• Cost of Living Analysis</li>
                     <li>• Multi-Currency Comparison</li>
-                    <li>• Cost of Living Trends (PCE)</li>
-                    <li>• Decade-by-Decade Analysis</li>
-                    <li>• Currency Stability Rankings</li>
+                    <li>• Decade-by-Decade Inflation Analysis</li>
                     <li>• Inflation Rate Distribution</li>
+                    <li>• Cross-Currency Correlation Matrix</li>
                     <li>• Regional Inflation Comparison</li>
+                    <li>• Energy Price Inflation</li>
+                    <li>• Real Wages vs Inflation</li>
+                    <li>• Asset Returns vs Inflation</li>
+                    <li>• Education Cost Explosion</li>
+                    <li>• Healthcare Cost Deep Dive</li>
+                    <li>• Investment Race: Which Asset Beat Inflation?</li>
+                    <li>• Compound Interest: Nominal vs Real Growth</li>
+                    <li>• Car Price Inflation vs General CPI</li>
+                    <li>• Hidden Inflation: What Official CPI Misses</li>
+                    <li>• Inflation by Spending Category</li>
+                    <li>• Food &amp; Grocery Inflation vs General Inflation</li>
+                    <li>• House Prices vs Incomes</li>
+                    <li>• Core vs Headline Inflation</li>
+                    <li>• Interest Rates vs Inflation</li>
+                    <li>• UK CPI vs RPI vs CPIH</li>
+                    <li>• Subscription Price Increases vs Inflation</li>
                   </ul>
                 </section>
 
