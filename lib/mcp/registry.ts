@@ -155,10 +155,15 @@ export const TOOL_SCHEMAS = {
     end_price: z.number().positive().max(MAX_AMOUNT).optional(),
   }),
   ppp_calculator: z.object({
-    amount,
-    from_country: z.enum(["USA", "GBR", "DEU", "JPN", "CAN", "AUS", "CHE", "FRA"]),
-    to_country: z.enum(["USA", "GBR", "DEU", "JPN", "CAN", "AUS", "CHE", "FRA"]),
-    year,
+    amount: amount.optional(),
+    from_country: z.string().min(3).max(3),
+    to_country: z.string().min(3).max(3).optional(),
+    to_countries: z.array(z.string().min(3).max(3)).max(20).optional(),
+    year: year.optional(),
+    mode: z.enum(["salary", "gdp"]).optional(),
+    action: z.enum(["convert", "compare", "saas_pricing", "historical"]).optional(),
+    base_price: amount.optional(),
+    rounding: z.enum(["charm", "whole", "raw"]).optional(),
   }),
   education_inflation: z.object({
     currency,
@@ -305,7 +310,7 @@ export function registerTools(server: ToolServer) {
   defineTool(server, "investment_race", { ...tool("investment_race"), inputSchema: TOOL_SCHEMAS.investment_race }, (input) => investmentRaceTool(input))
   defineTool(server, "deflation_asset", { ...tool("deflation_asset"), inputSchema: TOOL_SCHEMAS.deflation_asset }, (input) => deflationTool(input))
   defineTool(server, "ppp_calculator", { ...tool("ppp_calculator"), inputSchema: TOOL_SCHEMAS.ppp_calculator }, (input) =>
-    pppTool(input.amount, input.from_country, input.to_country, input.year),
+    pppTool(input),
   )
   defineTool(server, "education_inflation", { ...tool("education_inflation"), inputSchema: TOOL_SCHEMAS.education_inflation }, (input) => educationTool(input))
   defineTool(server, "energy_inflation", { ...tool("energy_inflation"), inputSchema: TOOL_SCHEMAS.energy_inflation }, (input) => energyTool(input))

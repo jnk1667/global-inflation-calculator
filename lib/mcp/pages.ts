@@ -18,7 +18,7 @@ import {
   MEDICAL_INFLATION,
   mortgageAffordabilityYear,
   netWorthSummary,
-  pppConvert,
+  pppConvert as legacyPppConvert,
   regionalCostOfLivingEquivalent,
   retirementProjection,
   roiMetrics,
@@ -30,6 +30,7 @@ import {
 import { HOME_AFFORDABILITY_CONFIG } from "@/lib/calc/calculators"
 import { seriesValueOrNearest } from "@/lib/calc/finance"
 import { CANONICAL_SITE_URL } from "@/lib/site-url"
+import { localizeSaasPrice } from "@/lib/calc/ppp"
 import { type ToolResult } from "@/lib/mcp/answers"
 import { isCurrencyCode, type CurrencyCode } from "@/lib/mcp/currencies"
 import {
@@ -45,6 +46,15 @@ import {
   investmentRaceInputs,
   listCitySummaries,
   listSubscriptionServices,
+  bigMacLatest,
+  bigMacMeta,
+  listSaasCountries,
+  pppAttribution,
+  pppCountry,
+  pppCountryCount,
+  pppFx,
+  pppLatestYear,
+  pppPli,
   pppRate,
   pppSource,
   subscriptionCpi,
@@ -343,21 +353,174 @@ export function deflationTool(input: {
   }
 }
 
-export function pppTool(amount: number, fromCountry: string, toCountry: string, year: number): ToolResult {
-  const from = pppRate(fromCountry, year)
-  const to = pppRate(toCountry, year)
-  if (!from || !to) return { error: "PPP rates are not published for that country pair and year." }
-  const converted = pppConvert(amount, from.rate, to.rate)
-  return ok("/ppp-calculator", `${amount} in ${fromCountry} equals about ${converted.toFixed(2)} in ${toCountry} at PPP.`, {
-    amount,
-    from_country: fromCountry,
-    to_country: toCountry,
-    year,
-    from_ppp_year: from.year,
-    to_ppp_year: to.year,
-    converted_amount: converted,
-    source: pppSource(),
-  })
+function pppDeepLink(params: Record<string, string | number | undefined>): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") search.set(key, String(value))
+  }
+  return `${CANONICAL_SITE_URL}/ppp-calculator?${search.toString()}`
+}
+
+function convertPair(amount: number, fromCountry: string, toCountry: string, year: number, mode: "salary" | "gdp") {
+  const from = pppRate(fromCountry, year, mode)
+  const to = pppRate(toCountry, year, mode)
+  const fromCountryRow = pppCountry(fromCountry)
+  const toCountryRow = pppCountry(toCountry)
+  if (!from || !to || !fromCountryRow || !toCountryRow) return null
+  const converted = legacyPppConvert(amount, from.rate, to.rate)
+  const fromFx = pppFx(fromCountry, year)
+  const toFx = pppFx(toCountry, year)
+  const pli = pppPli(toCountry, year, mode)
+  const market = fromFx && toFx ? amount * (toFx.rate / fromFx.rate) : null
+  const valuation = to.rate > 0 && toFx && from.rate > 0 && fromFx ? ((to.rate / from.rate) / (toFx.rate / fromFx.rate) - 1) * 100 : null
+  return { from, to, fromCountryRow, toCountryRow, converted, fromFx, toFx, pli, market, valuation }
+}
+
+export function pppTool(input: {
+  amount?: number
+  from_country: string
+  to_country?: string
+  to_countries?: string[]
+  year?: number
+  mode?: "salary" | "gdp"
+  action?: "convert" | "compare" | "saas_pricing" | "historical"
+  base_price?: number
+  rounding?: "charm" | "whole" | "raw"
+}): ToolResult {
+  const mode = input.mode ?? "salary"
+  const year = input.year ?? pppLatestYear()
+  const action = input.action ?? (input.to_countries?.length ? "compare" : input.base_price ? "saas_pricing" : "convert")
+  const fromCountry = input.from_country.toUpperCase()
+  const license = `${pppSource()}. ${pppAttribution()}`
+
+  if (action === "saas_pricing") {
+    const base = input.base_price ?? input.amount
+    if (!base || base <= 0) return { error: "base_price or amount must be greater than zero for SaaS pricing." }
+    const rounding = input.rounding ?? "charm"
+    const rows = listSaasCountries()
+      .slice(0, 200)
+      .map((country) => {
+        const factor = pppRate(country.iso3, year, "salary")
+        if (!factor) return null
+        return {
+          country: country.iso3,
+          name: country.name,
+          currency: country.currency,
+          year: factor.year,
+          local_price: localizeSaasPrice(base, factor.rate, country.currency, rounding),
+        }
+      })
+      .filter((row): row is NonNullable<typeof row> => row !== null)
+    const deepLink = pppDeepLink({ from: "USA", amount: base, year, mode: "salary" })
+    const url = `${CANONICAL_SITE_URL}/ppp-calculator`
+    return {
+      text: `Localized ${base} USD across ${rows.length} economies with World Bank household PPP and ${rounding} rounding.\n\n${license} ${deepLink}`,
+      data: {
+        action,
+        base_price: base,
+        rounding,
+        year,
+        country_count: rows.length,
+        prices: rows.slice(0, 25),
+        source: pppSource(),
+        license: "CC-BY 4.0",
+        attribution: `${license} ${url}`,
+        url,
+        deep_link: deepLink,
+      },
+    }
+  }
+
+  if (action === "compare" || (input.to_countries && input.to_countries.length > 0)) {
+    const amount = input.amount
+    if (!amount || amount <= 0) return { error: "Amount must be greater than zero." }
+    const targets = (input.to_countries ?? (input.to_country ? [input.to_country] : [])).map((code) => code.toUpperCase())
+    if (targets.length === 0) return { error: "Provide to_country or to_countries." }
+    if (targets.length > 20) return { error: "Compare at most 20 countries per call." }
+    const results = targets.map((code) => {
+      const converted = convertPair(amount, fromCountry, code, year, mode)
+      if (!converted) return { country: code, error: "PPP data unavailable" }
+      return {
+        country: code,
+        name: converted.toCountryRow.name,
+        converted_amount: converted.converted,
+        ppp_year: converted.to.year,
+        pli: converted.pli?.value ?? null,
+        market_amount: converted.market,
+        valuation_pct: converted.valuation,
+      }
+    })
+    const deepLink = pppDeepLink({ from: fromCountry, to: targets[0], amount, year, mode })
+    const url = `${CANONICAL_SITE_URL}/ppp-calculator`
+    return {
+      text: `PPP comparison from ${fromCountry} for ${amount} across ${results.length} countries in ${mode} mode.\n\n${license} ${deepLink}`,
+      data: { action: "compare", amount, from_country: fromCountry, year, mode, results, source: pppSource(), license: "CC-BY 4.0", attribution: `${license} ${url}`, url, deep_link: deepLink },
+    }
+  }
+
+  const toCountry = (input.to_country ?? "").toUpperCase()
+  if (!toCountry) return { error: "to_country is required unless to_countries or saas_pricing is used." }
+  const amount = input.amount
+  if (!amount || amount <= 0) return { error: "Amount must be greater than zero." }
+  const converted = convertPair(amount, fromCountry, toCountry, year, mode)
+  if (!converted) return { error: "PPP rates are not published for that country pair and year." }
+
+  if (action === "historical") {
+    const start = pppRate(toCountry, 1990, mode)
+    const latest = pppRate(toCountry, pppLatestYear(), mode)
+    const deepLink = pppDeepLink({ from: fromCountry, to: toCountry, amount, year, mode })
+    const url = `${CANONICAL_SITE_URL}/ppp-calculator`
+    return {
+      text: `${toCountry} ${mode} PPP moved from ${start?.rate ?? "n/a"} in ${start?.year ?? 1990} to ${latest?.rate ?? "n/a"} in ${latest?.year ?? pppLatestYear()}. ${amount} in ${fromCountry} equals about ${converted.converted.toFixed(2)} in ${toCountry}.\n\n${license} ${deepLink}`,
+      data: {
+        action,
+        amount,
+        from_country: fromCountry,
+        to_country: toCountry,
+        year,
+        mode,
+        converted_amount: converted.converted,
+        from_ppp_year: converted.from.year,
+        to_ppp_year: converted.to.year,
+        historical_start: start,
+        historical_latest: latest,
+        source: pppSource(),
+        license: "CC-BY 4.0",
+        attribution: `${license} ${url}`,
+        url,
+        deep_link: deepLink,
+        country_count: pppCountryCount(),
+      },
+    }
+  }
+
+  const bigMac = bigMacLatest(toCountry)
+  const deepLink = pppDeepLink({ from: fromCountry, to: toCountry, amount, year, mode })
+  const url = `${CANONICAL_SITE_URL}/ppp-calculator`
+  return {
+    text: `${amount} in ${fromCountry} equals about ${converted.converted.toFixed(2)} ${converted.toCountryRow.currency} in ${toCountry} at ${mode} PPP (${converted.to.year}).\n\n${license} ${deepLink}`,
+    data: {
+      amount,
+      from_country: fromCountry,
+      to_country: toCountry,
+      year,
+      mode,
+      from_ppp_year: converted.from.year,
+      to_ppp_year: converted.to.year,
+      converted_amount: converted.converted,
+      market_amount: converted.market,
+      price_level_index: converted.pli?.value ?? null,
+      valuation_pct: converted.valuation,
+      big_mac_implied_ppp: bigMac?.latest?.impliedPpp ?? null,
+      big_mac_date: bigMacMeta().latestDate,
+      source: pppSource(),
+      license: "CC-BY 4.0",
+      attribution: `${license} ${url}`,
+      url,
+      deep_link: deepLink,
+      country_count: pppCountryCount(),
+    },
+  }
 }
 
 export function educationTool(input: {

@@ -31,6 +31,7 @@ export async function GET() {
     { loc: `${baseUrl}/charts`,                                                        lastmod: now, changefreq: "weekly",  priority: "0.9" },
     { loc: `${baseUrl}/about`,                                                         lastmod: now, changefreq: "monthly", priority: "0.6" },
     { loc: `${baseUrl}/llms.txt`,                                                      lastmod: now, changefreq: "monthly", priority: "0.5" },
+    { loc: `${baseUrl}/llms-full.txt`,                                                 lastmod: now, changefreq: "monthly", priority: "0.5" },
     { loc: `${baseUrl}/sitemap.xml`,                                                   lastmod: now, changefreq: "monthly", priority: "0.5" },
     { loc: `${baseUrl}/accessibility`,                                                 lastmod: now, changefreq: "monthly", priority: "0.5" },
     { loc: `${baseUrl}/privacy`,                                                       lastmod: now, changefreq: "yearly",  priority: "0.3" },

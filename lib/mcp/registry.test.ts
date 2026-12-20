@@ -113,6 +113,8 @@ test("zod schemas accept valid calculator inputs and reject invalid ones", () =>
   assert.equal(TOOL_SCHEMAS.deflation_asset.safeParse({ amount: 100, asset: "gold", start_year: 2000, end_year: 2020 }).success, true)
   assert.equal(TOOL_SCHEMAS.deflation_asset.safeParse({ amount: 100, asset: "dogecoin", start_year: 2000, end_year: 2020 }).success, false)
   assert.equal(TOOL_SCHEMAS.ppp_calculator.safeParse({ amount: 50, from_country: "USA", to_country: "JPN", year: 2022 }).success, true)
+  assert.equal(TOOL_SCHEMAS.ppp_calculator.safeParse({ from_country: "USA", to_country: "IND", mode: "salary" }).success, true)
+  assert.equal(TOOL_SCHEMAS.ppp_calculator.safeParse({ from_country: "USA", action: "saas_pricing", base_price: 29 }).success, true)
   assert.equal(
     TOOL_SCHEMAS.education_inflation.safeParse({
       currency: "AUD",

@@ -191,6 +191,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
+      url: `${baseUrl}/llms-full.txt`,
+      lastModified: dataModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
       url: `${baseUrl}/sitemap.xml`,
       lastModified: dataModified,
       changeFrequency: "monthly",

@@ -20,16 +20,15 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin-manage-content/", "/admin-blog/", "/api/"],
       },
       {
-        // User-triggered fetchers may read the MCP endpoint and its discovery file only.
-        userAgent: ["ChatGPT-User", "Claude-User"],
-        allow: ["/mcp", "/.well-known"],
+        // Search and live-fetch assistants may read the PPP calculator, MCP, and discovery files.
+        userAgent: ["OAI-SearchBot", "ChatGPT-User", "Claude-User", "PerplexityBot"],
+        allow: ["/ppp-calculator", "/mcp", "/.well-known", "/llms.txt", "/llms-full.txt", "/data/worldbank-ppp.json", "/data/big-mac-index.json"],
         disallow: ["/"],
       },
       {
         // Training and bulk crawlers, site-wide.
         userAgent: [
           "GPTBot",
-          "OAI-SearchBot",
           "ClaudeBot",
           "Claude-Web",
           "anthropic-ai",
